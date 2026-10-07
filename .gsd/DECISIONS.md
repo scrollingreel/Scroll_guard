@@ -1,0 +1,131 @@
+# DECISIONS.md — Architecture Decision Records
+
+> **Purpose**: Log significant technical and architectural decisions, trade-offs, and rationale for ScrollGuard.
+
+---
+
+## Decisions
+
+### [DECISION-001] Use `TYPE_ACCESSIBILITY_OVERLAY` for All Overlays
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+Android apps displaying floating UI over other applications normally request `SYSTEM_ALERT_WINDOW` (`android.permission.SYSTEM_ALERT_WINDOW`), which requires the user to toggle "Display over other apps" in deep system settings. This creates significant onboarding friction and attracts intense scrutiny during Google Play policy review.
+
+#### Decision
+Use `WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY` anchored directly within `ScrollGuardAccessibilityService` for both the floating counter pill and the full-viewport blocking overlay. Do NOT declare or request `SYSTEM_ALERT_WINDOW`.
+
+#### Rationale
+- An active `AccessibilityService` inherently has system privileges to add views of type `TYPE_ACCESSIBILITY_OVERLAY`.
+- Eliminates a second invasive permission prompt from onboarding.
+- Dramatically increases likelihood of Google Play Store approval by keeping permission count to the absolute minimum.
+
+#### Consequences
+- Floating views must be managed from the `AccessibilityService` process/lifecycle rather than an arbitrary foreground service.
+- Requires robust window token lifecycle management inside the accessibility service.
+
+#### Alternatives Considered
+- `SYSTEM_ALERT_WINDOW` with `TYPE_APPLICATION_OVERLAY`: Rejected due to redundant permissions, excessive user friction, and Play Store policy risk.
+
+---
+
+### [DECISION-002] Context-Aware Hard Blocking Limited to Short-Video Surface
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+When a user exhausts their daily quota for Instagram Reels, YouTube Shorts, or Facebook Reels, blocking the entire host app would break legitimate communication (e.g., answering direct messages on Instagram or watching educational long-form videos on YouTube).
+
+#### Decision
+Block only the short-form video viewport/container. Normal host-app functionality (DMs, feeds, search, profiles) remains completely accessible. The block is a hard block until midnight (00:00 local time) with no 5-minute bypass pass in V1.
+
+#### Rationale
+- Delivers on the specific promise of combating doom-scrolling without being overly aggressive or destructive to general utility.
+- Prevents user frustration and keeps uninstall rates low.
+- Eliminating the "emergency pass" in V1 preserves the psychological friction needed to form healthier habits.
+
+#### Consequences
+- Detector must continuously monitor whether the user has navigated away from the short-video player to dismiss the blocking overlay promptly.
+
+---
+
+### [DECISION-003] Versioned State Machine Detector with Confidence Scoring
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+Social media apps (Instagram, YouTube, Facebook) obfuscate resource IDs and frequently modify view hierarchies, layouts, and node class names. Rigid ID-matching breaks rapidly upon app updates.
+
+#### Decision
+Implement an abstract `ShortVideoDetector` interface with decoupled, versioned implementations per platform (`InstagramReelsDetector`, `YouTubeShortsDetector`, `FacebookReelsDetector`). The detection engine evaluates multi-signal heuristics (Strong, Structural, Fallback) producing a confidence score.
+**Golden Rule:** False Negatives > False Positives. If confidence is below threshold, do NOT increment counter or block.
+
+#### Rationale
+- False positives break trust immediately (e.g., counting a comment scroll as a video).
+- Versioned strategies isolate platform UI changes so updates to Instagram's detector do not risk breaking YouTube or Facebook.
+- Fallback heuristics provide graceful degradation until platform-specific updates are pushed.
+
+#### Consequences
+- Requires synthetic event simulation tests and a diagnostic developer mode for testing on real devices without capturing private text.
+
+---
+
+### [DECISION-004] Local-First Architecture with Zero Internet Permission
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+Users granting `AccessibilityService` access are placing extraordinary trust in an app. Sending accessibility data or telemetry to a remote backend creates severe privacy vulnerabilities and triggers intense Google Play Data Safety scrutiny.
+
+#### Decision
+ScrollGuard is 100% local-first. It does not declare `android.permission.INTERNET` in `AndroidManifest.xml`. All data (limits, daily stats, streaks, profile) is persisted locally via Room and Jetpack DataStore.
+
+#### Rationale
+- Guaranteed security boundary: with zero internet permission declared, it is technically impossible for the app to exfiltrate user data.
+- Streamlines Google Play Data Safety declaration ("No data collected or shared with third parties").
+- Builds immediate consumer trust.
+
+#### Consequences
+- Cloud backup and cross-device sync are out of scope for V1.
+
+---
+
+### [DECISION-005] Dual Limit Granularity (Per-App and Optional Global Cap)
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+Some users want granular controls (e.g., 100 IG Reels, 50 YT Shorts), while others want a strict aggregate limit across all platforms (e.g., max 120 total short videos daily) regardless of where they are consumed.
+
+#### Decision
+Support both per-app limits and an optional global daily cap. Evaluation condition:
+`isBlocked = (appCount >= appLimit) || (globalLimitEnabled && totalCount >= globalLimit)`.
+
+#### Rationale
+- Empowers users with flexibility: prevents platform-hopping (e.g., hitting Instagram limit and switching to YouTube Shorts to continue doom-scrolling).
+
+---
+
+### [DECISION-006] Detector Health and Anomaly Telemetry System
+
+**Date**: 2026-10-08  
+**Status**: Accepted  
+
+#### Context
+When a third-party app releases a major UI overhaul, accessibility node signatures might shift significantly, causing detection confidence to drop.
+
+#### Decision
+Implement an internal rolling confidence monitor for each detector. If confidence persistently drops below baseline across multiple sessions, ScrollGuard marks that detector as degraded and surfaces a gentle in-app notification: *"Detection may be temporarily unavailable for Instagram"* rather than silently miscounting or over-blocking.
+
+#### Rationale
+- Prevents erratic behavior and maintains transparent communication with the user.
+
+---
+
+*Last updated: 2026-10-08*

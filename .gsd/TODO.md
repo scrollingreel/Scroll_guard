@@ -1,0 +1,34 @@
+# TODO.md — Pending Items
+
+> Quick capture of ideas, tasks, and issues.
+>
+> Use `/add-todo` to add items, `/check-todos` to view.
+
+## Format
+
+```markdown
+- [ ] Description `priority` — YYYY-MM-DD
+- [x] Completed item `priority` — YYYY-MM-DD ✓ YYYY-MM-DD
+```
+
+## Priority Levels
+
+| Level | Use For |
+|-------|---------|
+| `high` 🔴 | Blocking issues, urgent fixes |
+| `medium` 🟡 | Normal priority (default) |
+| `low` 🟢 | Nice-to-have, future ideas |
+
+---
+
+## Items
+
+- [x] Initialize GSD project structure and finalize SPEC.md `high` — 2026-10-08 ✓ 2026-10-08
+- [ ] Create Phase 1 execution plans for UI/UX & Design System `high` — 2026-10-08
+- [ ] Set up Jetpack Compose Material 3 dark-first design tokens and preview catalog `high` — 2026-10-08
+- [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
+- [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
+
+---
+
+*Last updated: 2026-10-08*

@@ -1,0 +1,190 @@
+---
+milestone: v1.0
+version: 1.0.0
+updated: 2026-10-08T01:20:30Z
+---
+
+# Roadmap — ScrollGuard v1.0
+
+> **Current Phase:** Phase 0 — Product and Technical Specification
+> **Status:** 🔄 In Progress (Completing initialization)
+
+## Must-Haves (from SPEC)
+
+- [ ] Accurate short-video view detection for Instagram Reels, YouTube Shorts, and Facebook Reels with confidence-based heuristics (false negatives > false positives).
+- [ ] Read-only floating counter pill (`TYPE_ACCESSIBILITY_OVERLAY`) rendering current usage vs. limit in real-time.
+- [ ] Hard blocking overlay (`TYPE_ACCESSIBILITY_OVERLAY`) engaging strictly when per-app or global daily limits are reached without locking host app feeds/DMs.
+- [ ] Midnight (00:00 local time) daily reset engine resilient to device restarts and timezone alterations.
+- [ ] 100% on-device local persistence (Room + DataStore) with zero internet permission and zero private content logging.
+- [ ] Detector health monitoring alerting users when third-party UI mutations reduce detection accuracy.
+- [ ] High-contrast, dark-first Material 3 UI with local dashboard, analytics charts, and local profile metrics.
+- [ ] Google Play-ready Prominent Disclosure and affirmative consent architecture.
+
+---
+
+## Phases
+
+### Phase 0: Product and Technical Specification
+**Status:** 🔄 In Progress  
+**Objective:** Establish core requirements, architecture decisions, threat model, and GSD governance.  
+**Requirements:** SPEC.md, REQUIREMENTS.md, DECISIONS.md  
+**Plans:**
+- [x] Plan 0.1: Project initialization, requirements mapping, and architecture decisions.
+
+---
+
+### Phase 1: UI/UX and Design System
+**Status:** ⬜ Not Started  
+**Objective:** Construct dark-first Material 3 design system in Jetpack Compose, including color tokens, typography, glassmorphic card surfaces, counter pill styles, and preview catalog.  
+**Depends on:** Phase 0  
+**Plans:**
+- [ ] Plan 1.1: Material 3 dark-first theme, color palette, typography, and elevation tokens.
+- [ ] Plan 1.2: Reusable UI component library (stat cards, progress rings, pill badges, buttons).
+
+---
+
+### Phase 2: Android Project Foundation
+**Status:** ⬜ Not Started  
+**Objective:** Set up Gradle multi-layer build configuration targeting Android 16 (API 36), Hilt dependency injection, Navigation Compose scaffolding, and baseline Application class.  
+**Requirements:** NFR-01, CON-01  
+**Depends on:** Phase 1  
+**Plans:**
+- [ ] Plan 2.1: Android project scaffolding, Gradle build scripts, dependencies (Hilt, Compose, Room, DataStore), and zero-internet manifest.
+- [ ] Plan 2.2: DI modules (Hilt) and Navigation Compose graph scaffolding.
+
+---
+
+### Phase 3: Local Database and Domain Architecture
+**Status:** ⬜ Not Started  
+**Objective:** Implement Room database schemas (UsageRecord, DailyStat, StreakRecord), DataStore preferences (AppLimits, GlobalLimit, UserProfile), repositories, and the midnight reset manager.  
+**Requirements:** REQ-01, REQ-02, REQ-11, REQ-12  
+**Depends on:** Phase 2  
+**Plans:**
+- [ ] Plan 3.1: Room entities, DAOs, migrations, and DataStore preferences repository.
+- [ ] Plan 3.2: Domain use cases (CheckLimitUseCase, IncrementUsageUseCase, ResetDailyUsageUseCase) and midnight reset worker.
+
+---
+
+### Phase 4: AccessibilityService Foundation
+**Status:** ⬜ Not Started  
+**Objective:** Implement `ScrollGuardAccessibilityService` lifecycle, package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), safe event dispatcher, and service state observer.  
+**Requirements:** REQ-03, NFR-03  
+**Depends on:** Phase 3  
+**Plans:**
+- [ ] Plan 4.1: AccessibilityService configuration XML, manifest registration, lifecycle management, and service health broadcast.
+- [ ] Plan 4.2: Package-filtered event router and node lifecycle memory safety guard.
+
+---
+
+### Phase 5: Reel/Short Detection Engine
+**Status:** ⬜ Not Started  
+**Objective:** Build versioned state-machine detectors for Instagram Reels, YouTube Shorts, and Facebook Reels with confidence scoring, false-positive protection, and detector-health telemetry.  
+**Requirements:** REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-17  
+**Depends on:** Phase 4  
+**Plans:**
+- [ ] Plan 5.1: Core detector interfaces, state machine contracts, confidence evaluator, and diagnostic dev mode.
+- [ ] Plan 5.2: Platform-specific detectors (`InstagramReelsDetector`, `YouTubeShortsDetector`, `FacebookReelsDetector`).
+- [ ] Plan 5.3: Detector health observer and anomaly fallback reporting.
+
+---
+
+### Phase 6: Floating Counter and Blocking Overlay
+**Status:** ⬜ Not Started  
+**Objective:** Implement `TYPE_ACCESSIBILITY_OVERLAY` view controllers for the floating counter pill and the short-video blocking screen, tied to reactive domain state.  
+**Requirements:** REQ-09, REQ-10, NFR-06, CON-02  
+**Depends on:** Phase 5  
+**Plans:**
+- [ ] Plan 6.1: Floating counter overlay window manager, styling, and position management.
+- [ ] Plan 6.2: Blocking overlay window manager with "Back to Feed" intent and quota messaging.
+
+---
+
+### Phase 7: Dashboard, Profile and Analytics
+**Status:** ⬜ Not Started  
+**Objective:** Build high-polish Jetpack Compose screens: Today's Dashboard, Usage Breakdown, Historical Trends charts, and Local Profile with reclaimed time metrics.  
+**Requirements:** REQ-13, REQ-14, REQ-15  
+**Depends on:** Phase 6  
+**Plans:**
+- [ ] Plan 7.1: Dashboard UI with live animated counters, per-app breakdown, and quick limit adjustments.
+- [ ] Plan 7.2: Historical Trends screen with Compose Canvas bar and line charts.
+- [ ] Plan 7.3: Local Profile screen with achievements, reclaimed time calculations, and streak badges.
+
+---
+
+### Phase 8: Onboarding, Privacy and Accessibility Disclosure
+**Status:** ⬜ Not Started  
+**Objective:** Implement Google Play-compliant onboarding flow featuring prominent AccessibilityService disclosure, explicit affirmative consent modal, and permission verification.  
+**Requirements:** REQ-16, NFR-07  
+**Depends on:** Phase 7  
+**Plans:**
+- [ ] Plan 8.1: Multi-step interactive onboarding flow and educational value proposition.
+- [ ] Plan 8.2: Prominent disclosure dialog with affirmative consent button and deep-link to Accessibility Settings.
+
+---
+
+### Phase 9: Security Hardening
+**Status:** ⬜ Not Started  
+**Objective:** Eliminate raw text extraction, verify zero network socket allocation, audit ProGuard/R8 obfuscation rules, and ensure privacy boundary compliance.  
+**Requirements:** NFR-01, NFR-03  
+**Depends on:** Phase 8  
+**Plans:**
+- [ ] Plan 9.1: Privacy audit of accessibility event handlers and strict node recycle guarantees.
+- [ ] Plan 9.2: ProGuard/R8 configuration, manifest audit, and offline verification suite.
+
+---
+
+### Phase 10: Automated Testing and Performance Testing
+**Status:** ⬜ Not Started  
+**Objective:** Deliver comprehensive unit tests, synthetic node tree detector benchmarks, memory leak audits (<60MB), and latency benchmarks (<16ms).  
+**Requirements:** NFR-02, NFR-04, NFR-05  
+**Depends on:** Phase 9  
+**Plans:**
+- [ ] Plan 10.1: Unit test suite for domain use cases, DAOs, and state machines.
+- [ ] Plan 10.2: Synthetic accessibility event simulation tests for detector edge cases.
+- [ ] Plan 10.3: Performance benchmarking (memory, CPU, battery footprint, overlay inflation speed).
+
+---
+
+### Phase 11: Google Play Release Preparation
+**Status:** ⬜ Not Started  
+**Objective:** Prepare Google Play Console declaration assets: AccessibilityService declaration video script, Data Safety questionnaire answers, privacy policy, and signed release bundle.  
+**Requirements:** NFR-07  
+**Depends on:** Phase 10  
+**Plans:**
+- [ ] Plan 11.1: Privacy Policy document and Google Play Data Safety declaration mapping.
+- [ ] Plan 11.2: Accessibility declaration video script and Play Store copy.
+- [ ] Plan 11.3: Release signing config and Android App Bundle (.aab) generation.
+
+---
+
+### Phase 12: Closed Testing and Production Launch
+**Status:** ⬜ Not Started  
+**Objective:** Execute closed internal testing track, collect telemetry from real test devices, address edge-case UI variations, and finalize store publishing.  
+**Depends on:** Phase 11  
+**Plans:**
+- [ ] Plan 12.1: Closed testing checklist, feedback triage, and bug fixes.
+- [ ] Plan 12.2: Production release checklist and Play Store publication.
+
+---
+
+## Progress Summary
+
+| Phase | Title | Status | Plans | Complete |
+|-------|-------|--------|-------|----------|
+| 0 | Product & Technical Spec | 🔄 | 1/1 | 100% |
+| 1 | UI/UX & Design System | ⬜ | 0/2 | 0% |
+| 2 | Android Project Foundation | ⬜ | 0/2 | 0% |
+| 3 | Local Database & Domain | ⬜ | 0/2 | 0% |
+| 4 | AccessibilityService Foundation | ⬜ | 0/2 | 0% |
+| 5 | Reel/Short Detection Engine | ⬜ | 0/3 | 0% |
+| 6 | Floating Counter & Overlay | ⬜ | 0/2 | 0% |
+| 7 | Dashboard, Profile & Analytics | ⬜ | 0/3 | 0% |
+| 8 | Onboarding & Play Disclosure | ⬜ | 0/2 | 0% |
+| 9 | Security Hardening | ⬜ | 0/2 | 0% |
+| 10 | Testing & Performance | ⬜ | 0/3 | 0% |
+| 11 | Play Release Preparation | ⬜ | 0/3 | 0% |
+| 12 | Closed Testing & Launch | ⬜ | 0/2 | 0% |
+
+---
+
+*Last updated: 2026-10-08*
