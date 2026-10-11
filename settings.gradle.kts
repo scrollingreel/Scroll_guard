@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 rootProject.name = "ScrollGuard"
 include(":app")
 include(":core:designsystem")
+include(":core:domain")
