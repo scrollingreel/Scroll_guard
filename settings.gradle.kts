@@ -24,3 +24,4 @@ rootProject.name = "ScrollGuard"
 include(":app")
 include(":core:designsystem")
 include(":core:domain")
+include(":core:data")

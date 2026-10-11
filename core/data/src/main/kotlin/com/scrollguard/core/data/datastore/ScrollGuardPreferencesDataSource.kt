@@ -1,0 +1,116 @@
+package com.scrollguard.core.data.datastore
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.scrollguard.core.domain.model.ShortVideoApp
+import com.scrollguard.core.domain.model.UsageLimit
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * DataStore Preferences data source for ScrollGuard.
+ *
+ * Persists user-defined daily limits, global cap settings, and timezone tracking.
+ * Includes automatic corruption recovery via [emptyPreferences()] upon [IOException].
+ */
+@Singleton
+class ScrollGuardPreferencesDataSource @Inject constructor(
+    private val dataStore: DataStore<Preferences>
+) {
+
+    private val preferencesFlow: Flow<Preferences> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+
+    val usageLimitFlow: Flow<UsageLimit> = preferencesFlow.map { prefs ->
+        mapPreferencesToUsageLimit(prefs)
+    }
+
+    suspend fun getLimits(): UsageLimit {
+        val prefs = preferencesFlow.first()
+        return mapPreferencesToUsageLimit(prefs)
+    }
+
+    suspend fun setAppLimit(app: ShortVideoApp, limit: Int) {
+        require(limit > 0) { "Limit must be greater than 0" }
+        dataStore.edit { prefs ->
+            when (app) {
+                ShortVideoApp.INSTAGRAM -> prefs[KEY_LIMIT_INSTAGRAM] = limit
+                ShortVideoApp.YOUTUBE -> prefs[KEY_LIMIT_YOUTUBE] = limit
+                ShortVideoApp.FACEBOOK -> prefs[KEY_LIMIT_FACEBOOK] = limit
+            }
+        }
+    }
+
+    suspend fun setGlobalLimit(enabled: Boolean, limit: Int) {
+        require(limit > 0) { "Limit must be greater than 0" }
+        dataStore.edit { prefs ->
+            prefs[KEY_GLOBAL_LIMIT_ENABLED] = enabled
+            prefs[KEY_GLOBAL_LIMIT_COUNT] = limit
+        }
+    }
+
+    suspend fun getLastKnownTimezone(): String {
+        val prefs = preferencesFlow.first()
+        return prefs[KEY_LAST_KNOWN_TIMEZONE] ?: ZoneId.systemDefault().id
+    }
+
+    suspend fun setLastKnownTimezone(zoneId: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_LAST_KNOWN_TIMEZONE] = zoneId
+        }
+    }
+
+    suspend fun getLastReconciledDate(): String {
+        val prefs = preferencesFlow.first()
+        return prefs[KEY_LAST_RECONCILED_DATE] ?: ""
+    }
+
+    suspend fun setLastReconciledDate(dateKey: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_LAST_RECONCILED_DATE] = dateKey
+        }
+    }
+
+    suspend fun resetToDefaults() {
+        dataStore.edit { prefs ->
+            prefs.clear()
+        }
+    }
+
+    private fun mapPreferencesToUsageLimit(prefs: Preferences): UsageLimit {
+        return UsageLimit(
+            instagramLimit = prefs[KEY_LIMIT_INSTAGRAM] ?: UsageLimit.DEFAULT_INSTAGRAM_LIMIT,
+            youtubeLimit = prefs[KEY_LIMIT_YOUTUBE] ?: UsageLimit.DEFAULT_YOUTUBE_LIMIT,
+            facebookLimit = prefs[KEY_LIMIT_FACEBOOK] ?: UsageLimit.DEFAULT_FACEBOOK_LIMIT,
+            globalLimitEnabled = prefs[KEY_GLOBAL_LIMIT_ENABLED] ?: false,
+            globalLimitCount = prefs[KEY_GLOBAL_LIMIT_COUNT] ?: UsageLimit.DEFAULT_GLOBAL_LIMIT
+        )
+    }
+
+    companion object {
+        val KEY_LIMIT_INSTAGRAM = intPreferencesKey("limit_instagram")
+        val KEY_LIMIT_YOUTUBE = intPreferencesKey("limit_youtube")
+        val KEY_LIMIT_FACEBOOK = intPreferencesKey("limit_facebook")
+        val KEY_GLOBAL_LIMIT_ENABLED = booleanPreferencesKey("global_limit_enabled")
+        val KEY_GLOBAL_LIMIT_COUNT = intPreferencesKey("global_limit_count")
+        val KEY_LAST_KNOWN_TIMEZONE = stringPreferencesKey("last_known_timezone")
+        val KEY_LAST_RECONCILED_DATE = stringPreferencesKey("last_reconciled_date")
+    }
+}
