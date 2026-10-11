@@ -17,7 +17,8 @@ user_setup: []
 
 must_haves:
   truths:
-    - "Gradle Version Catalog (libs.versions.toml) defines verified, compatible versions for AGP 8.8.x, Kotlin 2.0.x, Compose BOM, Hilt, and Navigation Compose"
+    - "Gradle Version Catalog (libs.versions.toml) defines verified, compatible versions for AGP 8.10.2, Kotlin 2.0.21, Compose BOM 2024.12.01, Hilt 2.54, and Navigation Compose 2.8.5"
+    - "Gradle wrapper uses version 8.11.1 configured for execution under JDK 17"
     - "Root settings.gradle.kts registers :app and :core:designsystem modules with Google and Maven Central repositories"
     - "core:designsystem module build script links existing Phase 1 tokens, components, and previews without modifying source files"
   artifacts:
@@ -56,7 +57,7 @@ Load for context:
   </files>
   <action>
     1. Create `gradle/libs.versions.toml` with version catalog:
-       - Versions: `agp = "8.8.2"`, `kotlin = "2.0.21"`, `compose-bom = "2024.12.01"`, `hilt = "2.54"`, `navigation-compose = "2.8.5"`, `core-ktx = "1.15.0"`, `lifecycle-runtime-ktx = "2.8.7"`, `activity-compose = "1.9.3"`, `junit = "4.13.2"`, `kotlinx-coroutines = "1.9.0"`
+       - Versions: `agp = "8.10.2"`, `kotlin = "2.0.21"`, `compose-bom = "2024.12.01"`, `hilt = "2.54"`, `navigation-compose = "2.8.5"`, `core-ktx = "1.15.0"`, `lifecycle-runtime-ktx = "2.8.7"`, `activity-compose = "1.9.3"`, `junit = "4.13.2"`, `kotlinx-coroutines = "1.9.0"`
        - Libraries: Compose BOM, Compose UI, UI Tooling, UI Tooling Preview, Foundation, Material 3, Activity Compose, Navigation Compose, Hilt Android, Hilt Navigation Compose, JUnit, Coroutines Test
        - Plugins: `android-application`, `android-library`, `kotlin-android`, `compose-compiler`, `hilt`
     2. Create `settings.gradle.kts` including `:app` and `:core:designsystem`, binding plugin and dependency repositories (`google()`, `mavenCentral()`).

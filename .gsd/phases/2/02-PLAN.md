@@ -15,6 +15,7 @@ must_haves:
   truths:
     - "app/build.gradle.kts configures applicationId 'com.scrollguard.android', targetSdk 36, minSdk 26, Hilt, Compose, and depends on :core:designsystem"
     - "AndroidManifest.xml strictly excludes android.permission.INTERNET and declares single non-exported MainActivity"
+    - "Release and debug merged manifests contain zero INTERNET permission, zero unnecessary permissions, and no unintended exported components"
     - "Release build type enables R8 code shrinking and resource shrinking with security-hardened proguard rules"
   artifacts:
     - "app/build.gradle.kts exists"

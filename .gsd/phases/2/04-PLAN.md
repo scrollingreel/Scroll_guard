@@ -72,23 +72,31 @@ Load for context:
   </files>
   <action>
     1. Create `scripts/verify-android-env.ps1`:
-       - Step 1: Check Java runtime version (verifying Java 17+ / Java 24 availability).
-       - Step 2: Check Gradle wrapper files (`gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`).
-       - Step 3: Check Android SDK presence (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, `local.properties`), outputting clear status and guidance for local development.
-       - Step 4: Audit `app/src/main/AndroidManifest.xml` to verify:
-         - ZERO `<uses-permission android:name="android.permission.INTERNET" />`
-         - `MainActivity` has `android:exported="true"` with `MAIN`/`LAUNCHER` intent filter
-         - All other components are non-exported
-       - Step 5: Verify all Kotlin source files in `app/` and `core/designsystem/` have balanced braces.
+       - Step 1: Check Java runtime version:
+         - Inspect system PATH Java.
+         - Inspect Gradle runtime JDK (`JAVA_HOME` and `org.gradle.java.home`).
+         - Flag Java 24 incompatibility and verify that JDK 17 is configured for Gradle execution.
+       - Step 2: Check Gradle wrapper files:
+         - Confirm `gradlew`, `gradlew.bat`, and `gradle/wrapper/gradle-wrapper.properties` (Gradle 8.11.1).
+       - Step 3: Check Android SDK Platform 36 and Build Tools:
+         - Inspect `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and `local.properties` (`sdk.dir`).
+         - Check for `platforms/android-36` and `build-tools/36.0.0` (or `35.0.0`).
+         - If missing, output precise setup instructions: `sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmdline-tools;latest"`.
+       - Step 4: Audit Source and Merged Manifests:
+         - Verify ZERO `<uses-permission android:name="android.permission.INTERNET" />`.
+         - Verify ZERO unauthorized or invasive permissions (e.g., SYSTEM_ALERT_WINDOW).
+         - Verify `MainActivity` is the sole exported component (`android:exported="true"`).
+         - Verify `android:allowBackup="false"` to prevent unencrypted local backups.
+       - Step 5: Verify all Kotlin source files in `app/` and `core/designsystem/` have balanced braces and clean syntax.
     
     AVOID: Fabricating successful compilation when the Android SDK is not yet linked.
-    USE: Honest, comprehensive environment diagnostic tool that gives transparent feedback.
+    USE: Honest, comprehensive environment diagnostic tool that gives transparent feedback and setup guidance.
   </action>
   <verify>
     powershell -ExecutionPolicy Bypass -File scripts/verify-android-env.ps1
   </verify>
   <done>
-    `scripts/verify-android-env.ps1` executes and accurately reports environment status, manifest security, and code integrity.
+    `scripts/verify-android-env.ps1` executes and accurately audits JDK 17 configuration, SDK 36 presence, merged manifest security, and code integrity.
   </done>
 </task>
 
