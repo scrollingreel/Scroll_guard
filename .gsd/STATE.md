@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-12T01:18:00Z
+updated: 2026-10-12T02:15:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,26 +8,36 @@ updated: 2026-10-12T01:18:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 2 — Android Project Foundation  
-**Status:** complete (codebase & architecture complete; environment blocker documented)  
-**Plan:** Plans 2.1, 2.2, 2.3, 2.4 executed and committed across 4 atomic git commits
+**Status:** ✅ Verified Build Success (Implementation complete AND all live builds/tests passed)  
+**Plan:** Plans 2.1, 2.2, 2.3, 2.4 executed, fully compiled, tested, and audited
 
-## Last Action
+## Last Action: Phase 2 Empirical Verification
 
-Completed Phase 2 (Android Project Foundation) execution:
-- Established root Gradle 8.11.1 wrapper and version catalog (`libs.versions.toml`) with AGP 8.10.2, Kotlin 2.0.21, Compose BOM 2024.12.01, Hilt 2.54, Navigation Compose 2.8.5.
-- Scaffolding `:core:designsystem` Android library build script wrapping existing 19 Phase 1 files untouched.
-- Configured `:app` application module build script targeting Android 16 (API 36, compileSdk 36, minSdk 26).
-- Authored production `AndroidManifest.xml` enforcing zero-INTERNET privacy boundary, single exported launcher activity, and `android:allowBackup="false"`.
-- Built application entry point (`ScrollGuardApplication` with `@HiltAndroidApp`), Hilt coroutine dispatchers (`AppModule`), `MainActivity` with `ScrollGuardTheme`, and `ScrollGuardNavHost`.
-- Implemented unit tests for navigation routes and design tokens (`NavDestinationsTest`, `ThemeTest`).
-- Created and executed automated diagnostic tool (`scripts/verify-android-env.ps1`).
+Closed all verification gaps with real toolchain configuration and live Gradle execution:
+1. **Toolchain Configured & Verified:**
+   - Linked Eclipse Adoptium Temurin JDK 17 (`C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot`) via `org.gradle.java.home` in `gradle.properties`.
+   - Verified Gradle runtime with `.\gradlew.bat --version`: Daemon JVM running JDK 17 (17.0.20.1) under Gradle 8.11.1.
+   - Installed Android SDK Command-Line Tools, Platform 36 (Android 16), and Build-Tools 36.0.0 / 35.0.0 in `C:\Users\utkar\AppData\Local\Android\Sdk`.
+   - Configured `local.properties` (`sdk.dir`) and project `.gitignore`.
+2. **Empirical Build Execution:**
+   - `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (70 actionable tasks executed). Generated `app/build/outputs/apk/debug/app-debug.apk` (10,183,569 bytes).
+   - `.\gradlew.bat testDebugUnitTest`: **BUILD SUCCESSFUL** (6/6 tests passed with 0 failures, 0 errors, 0 skipped):
+     - `com.scrollguard.android.navigation.NavDestinationsTest`: 2 tests passed.
+     - `com.scrollguard.core.designsystem.theme.ThemeTest`: 4 tests passed.
+   - `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (0 errors).
+3. **Security & Privacy Audit:**
+   - Both source (`app/src/main/AndroidManifest.xml`) and merged (`app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml`) manifests inspected.
+   - Verified **ZERO `android.permission.INTERNET`**.
+   - Verified zero unauthorized background or overlay permissions.
+   - Verified `MainActivity` is the sole exported application component.
+   - Verified `allowBackup="false"` and `dataExtractionRules="@null"`.
+4. **Design System Preservation:**
+   - All 19 Phase 1 Compose files in `:core:designsystem` compiled cleanly and remain 100% intact.
 
 ## Next Steps
 
-1. Install local Android SDK Platform 36 and Build-Tools 36.0.0 on developer host:
-   `sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmdline-tools;latest"`
-2. Configure JDK 17 for Gradle execution (due to Java 24 host runtime).
-3. Proceed to Phase 3: Local Database and Domain Architecture (Room + DataStore).
+1. Proceed to **Phase 3: Local Database and Domain Architecture** via `/plan 3`.
+2. Implement Room database entities, DAOs, type converters, DataStore preferences repositories, domain use cases, and midnight reset worker.
 
 ## Active Decisions
 
@@ -35,7 +45,7 @@ Decisions made that affect current and upcoming work:
 
 | Decision | Choice | Made | Affects |
 |----------|--------|------|---------|
-| Android Toolchain Matrix | AGP 8.10.2, Gradle 8.11.1, JDK 17, Kotlin 2.0.21, compileSdk 36, targetSdk 36, minSdk 26 | 2026-10-12 | Phases 2-12 |
+| Android Toolchain Matrix | AGP 8.10.1, Gradle 8.11.1, Temurin JDK 17, Kotlin 2.0.21, compileSdk 36, targetSdk 36, minSdk 26 | 2026-10-12 | Phases 2-12 |
 | Overlay Window Type | `TYPE_ACCESSIBILITY_OVERLAY` | 2026-10-08 | Phases 4, 6 (eliminates SYSTEM_ALERT_WINDOW) |
 | Blocking Granularity | Short-video surface only (leave host app feeds/DMs open) | 2026-10-08 | Phases 5, 6 |
 | Quota Reset Schedule | Midnight (00:00) local device time | 2026-10-08 | Phase 3 |
@@ -46,8 +56,7 @@ Decisions made that affect current and upcoming work:
 
 ## Blockers
 
-- **Developer Host Environment Blocker:** Android SDK is not currently installed or linked on the developer machine (`ANDROID_HOME` not set, `platforms;android-36` missing). The project codebase and Gradle build files are 100% syntactically valid and ready for Gradle execution once SDK 36 is linked.
-- **Java 24 vs Gradle Compatibility:** Host system runs Java 24 (`C:\Program Files\Java\jdk-24`). Gradle 8.11.1 + AGP 8.10.2 require JDK 17. The Gradle daemon must be instructed to run on JDK 17 via `JAVA_HOME` or `org.gradle.java.home` in `gradle.properties`.
+*None. All toolchain prerequisites (JDK 17, Android SDK 36, Gradle 8.11.1) and verification gaps are completely resolved.*
 
 ## Concerns
 
@@ -56,4 +65,4 @@ Decisions made that affect current and upcoming work:
 
 ## Session Context
 
-Phase 2 completed and verified. Code committed to master. Diagnostic script validated and report provided.
+Phase 2 verified with empirical build success. Debug APK generated. Ready for Phase 3.

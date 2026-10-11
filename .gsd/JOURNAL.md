@@ -76,8 +76,42 @@ Execute Phase 2 of ScrollGuard: Android Project Foundation across 3 dependency w
 
 #### Handoff Notes
 - Phase 2 foundation is complete and committed.
-- When ready, developer will install Android SDK Platform 36 and configure JDK 17 for Gradle to execute `./gradlew test` and `./gradlew assembleDebug`.
 - Proceed to Phase 3 (Local Database & Domain Architecture: Room + DataStore).
+
+---
+
+### Session: 2026-10-12 02:15
+
+#### Objective
+Close Phase 2 verification gaps: configure JDK 17 runtime, install Android SDK 36, verify Gradle runtime via `.\gradlew.bat --version`, run real compilation (`assembleDebug`), test execution (`testDebugUnitTest`), lint check (`lintDebug`), inspect merged manifest, and verify debug APK generation.
+
+#### Accomplished
+- ✅ Configured JDK 17: Linked existing Eclipse Adoptium Temurin JDK 17 (`C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot`) via `org.gradle.java.home` in `gradle.properties`.
+- ✅ Configured Android SDK: Installed Android Command-Line Tools, Platform 36 (Android 16), and Build-Tools 36.0.0 / 35.0.0 in `C:\Users\utkar\AppData\Local\Android\Sdk`. Configured `local.properties` (`sdk.dir`) and project `.gitignore`.
+- ✅ Verified Gradle Runtime: `.\gradlew.bat --version` confirmed Daemon JVM running JDK 17 (17.0.20.1) under Gradle 8.11.1.
+- ✅ Executed `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (70 actionable tasks executed). Generated `app/build/outputs/apk/debug/app-debug.apk` (10,183,569 bytes).
+- ✅ Executed `.\gradlew.bat testDebugUnitTest`: **BUILD SUCCESSFUL** (51 tasks, 6/6 unit tests passed with 0 failures):
+  - `NavDestinationsTest`: 2 tests passed.
+  - `ThemeTest`: 4 tests passed.
+- ✅ Executed `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (71 tasks, 0 errors). Added `consumer-rules.pro` to `:core:designsystem` and configured `lint` block in `:app`.
+- ✅ Audited Merged Manifest: Inspected `app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml` and verified:
+  - ZERO `android.permission.INTERNET`.
+  - ZERO unauthorized background or overlay permissions.
+  - `MainActivity` is the sole exported application component (`android:exported="true"`).
+  - `allowBackup="false"` and `dataExtractionRules="@null"` enforced.
+- ✅ Preserved `:core:designsystem`: All 19 Phase 1 Compose files compiled cleanly and remain 100% untouched.
+
+#### Verification
+- [x] `.\gradlew.bat --version` verified.
+- [x] `.\gradlew.bat assembleDebug` verified (10.18 MB APK generated).
+- [x] `.\gradlew.bat testDebugUnitTest` verified (6/6 passing).
+- [x] `.\gradlew.bat lintDebug` verified (0 errors).
+- [x] Merged manifest privacy audit verified (0 INTERNET).
+- [x] `scripts/verify-android-env.ps1` all 7/7 checks passed.
+
+#### Handoff Notes
+- Phase 2 is now fully implemented AND empirically verified with real builds.
+- Ready to proceed to **Phase 3: Local Database and Domain Architecture**.
 
 ---
 

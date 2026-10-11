@@ -27,8 +27,10 @@
 - [x] Create Phase 1 execution plans for UI/UX & Design System `high` — 2026-10-08 ✓ 2026-10-12
 - [x] Set up Jetpack Compose Material 3 dark-first design tokens and preview catalog `high` — 2026-10-08 ✓ 2026-10-12
 - [x] Create Phase 2 execution plans for Android Project Foundation (Gradle, Hilt, Navigation) `high` — 2026-10-12 ✓ 2026-10-12
-- [x] Execute Phase 2 Android Project Foundation (AGP 8.10.2, Gradle 8.11.1, zero-internet manifest, Hilt, Navigation Compose) `high` — 2026-10-12 ✓ 2026-10-12
-- [ ] Install Android SDK Platform 36 & JDK 17 for Gradle execution on host machine `high` — 2026-10-12
+- [x] Execute Phase 2 Android Project Foundation (AGP 8.10.1, Gradle 8.11.1, zero-internet manifest, Hilt, Navigation Compose) `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Configure JDK 17 & install Android SDK Platform 36 for live Gradle execution `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Empirically verify Phase 2 (assembleDebug, testDebugUnitTest, lintDebug, merged manifest) `high` — 2026-10-12 ✓ 2026-10-12
+- [ ] Plan Phase 3 Local Database and Domain Architecture (Room + DataStore) `high` — 2026-10-12
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 
