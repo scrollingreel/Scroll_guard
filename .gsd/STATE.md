@@ -8,26 +8,29 @@ updated: 2026-10-12T02:15:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 3 — Local Database and Domain Architecture  
-**Status:** planning complete (ready for execution)  
-**Plan:** Plans 3.1, 3.2, 3.3, 3.4 authored and verified
+**Status:** in progress (Wave 1 complete)  
+**Plan:** Plans 3.1 completed; Plans 3.2, 3.3, 3.4 ready for execution
 
-## Last Action: Phase 3 Planning Amended per Review
+## Last Action: Phase 3 Wave 1 Complete & Empirically Verified
 
-Amended GSD implementation plans (`01-PLAN.md`, `02-PLAN.md`, `03-PLAN.md`, `04-PLAN.md`), `RESEARCH.md`, and `DECISIONS.md` (`DECISION-007`) for Phase 3 (Local Database and Domain Architecture) following user review:
-1. **Event Idempotency**: Replaced blanket 5s suppression with opaque `eventId` uniqueness constraint in SQLite + transactional duplicate rejection. Distinct events count immediately regardless of temporal proximity.
-2. **Room Single Source of Truth**: Observable `Flow<DailyUsageSummary>` is derived directly from Room DAO query flows. Eliminated secondary mutable `StateFlow`.
-3. **Non-Destructive Daily Reset**: Calendar day bucketing (`YYYY-MM-DD`). Midnight transitions preserve historical rows for streaks and analytics while querying today's bucket.
-4. **Dependency & KSP Compatibility**: Room 2.6.1 and DataStore 1.1.1 configured with KSP plugin `2.0.21-1.0.28` and schema compiler args.
-5. **Canonical vs Derived Consistency**: Canonical `usage_events` vs derived `daily_stats` updated atomically; added data purging and recovery use cases.
-6. **Tiered Testing**: Pure JVM domain tests vs Robolectric-backed in-memory persistence tests vs documented on-device instrumented test boundaries.
+Executed Plan 3.1 (Domain Core & Build Configuration) and verified with pure JVM tests:
+- Configured version catalog with Room 2.6.1, DataStore 1.1.1, KSP 2.0.21-1.0.28, and Robolectric 4.14.1.
+- Configured root `build.gradle.kts` and `settings.gradle.kts` with `:core:domain`.
+- Scaffolding `:core:domain` as a pure Kotlin JVM library targeting JVM 17 with ZERO Android SDK/Room dependencies.
+- Implemented immutable domain models: `ShortVideoApp`, `UsageLimit`, `QuotaState`, `RecordEventResult`, `DailyUsageSummary`, `UsageRecord` (preserving UTC epoch timestamp and persisted local `dateKey`), `StreakRecord`, and `ReclaimedTimeMetrics`.
+- Implemented injectable `TimeProvider` interface and `SystemTimeProvider` using standard `java.time`.
+- Implemented repository contracts `UsageRepository` and `PreferencesRepository`.
+- Implemented use cases: `CheckLimitUseCase`, `IncrementUsageUseCase`, `GetUsageStatsUseCase`, `UpdateAppLimitUseCase`, `SetGlobalLimitUseCase`, `RebuildDailyStatsUseCase` (preserving historical dateKey integrity), and `PurgeOldUsageUseCase`.
+- Implemented 21 pure JUnit tests across `QuotaStateTest` (8 tests), `TimeProviderTest` (5 tests), and `CheckLimitUseCaseTest` (8 tests).
+- Verified build and tests: `.\gradlew.bat :core:domain:test` passed (21/21 passing), `.\gradlew.bat testDebugUnitTest` passed across all modules.
+- Committed changes: `f060a88` (`feat(phase-3): core domain models, contracts, and use cases`).
 
 ## Next Steps
 
-1. Present amended Phase 3 plan summary for final confirmation.
-2. Execute Wave 1 (Plan 3.1: Domain Core & Build Configuration).
-3. Execute Wave 2 (Plan 3.2: Data Persistence — Room & DataStore).
-4. Execute Wave 3 (Plan 3.3: Repositories, Midnight Engine, Single Source of Truth & Hilt DI).
-5. Execute Wave 4 (Plan 3.4: Concurrency Stress Tests, Event Idempotency, Boundary Tests & Verification).
+1. Await user review and approval of Wave 1 results before proceeding to Wave 2.
+2. Execute Wave 2 (Plan 3.2: Data Persistence — Room & DataStore).
+3. Execute Wave 3 (Plan 3.3: Repositories, Midnight Engine, Single Source of Truth & Hilt DI).
+4. Execute Wave 4 (Plan 3.4: Concurrency Stress Tests, Event Idempotency, Boundary Tests & Verification).
 
 ## Active Decisions
 

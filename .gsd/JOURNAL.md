@@ -164,4 +164,44 @@ Incorporate user review amendments for Phase 3: Event idempotency replacing blan
 
 ---
 
+### Session: 2026-10-12 03:25
+
+#### Objective
+Execute Phase 3, Wave 1 — Plan 3.1: Domain Core & Build Configuration, establishing the pure Kotlin `:core:domain` module, models, contracts, injectable `TimeProvider`, use cases, and pure JVM unit tests.
+
+#### Accomplished
+- ✅ Configured version catalog (`gradle/libs.versions.toml`) with Room `2.6.1`, DataStore `1.1.1`, KSP `2.0.21-1.0.28`, and Robolectric `4.14.1`.
+- ✅ Configured `build.gradle.kts` (adding KSP plugin) and `settings.gradle.kts` (including `:core:domain`).
+- ✅ Scaffolding `core/domain/build.gradle.kts` as a pure Kotlin JVM library targeting JVM 17 with 0 Android SDK/Room dependencies.
+- ✅ Implemented domain models:
+  - `ShortVideoApp` enum (Instagram, YouTube, Facebook).
+  - `UsageLimit` (defaults IG 100, YT 75, FB 50, global 150).
+  - `QuotaState` (Normal, Warning >=80%, Exceeded >=100%, dual-limit block evaluation).
+  - `RecordEventResult` (`Success` vs `Duplicate`).
+  - `DailyUsageSummary` per-app and global aggregates.
+  - `UsageRecord` canonical event model (preserving UTC timestamp and local calendar `dateKey` without PII).
+  - `StreakRecord` (current and best streak).
+  - `ReclaimedTimeMetrics` (~35s per avoided video).
+- ✅ Implemented time abstractions: `TimeProvider` interface and `SystemTimeProvider` using standard `java.time`.
+- ✅ Implemented repository interfaces: `UsageRepository` and `PreferencesRepository`.
+- ✅ Implemented domain use cases:
+  - `CheckLimitUseCase`, `IncrementUsageUseCase`, `GetUsageStatsUseCase`, `UpdateAppLimitUseCase`, `SetGlobalLimitUseCase`.
+  - `RebuildDailyStatsUseCase` (enforcing data integrity by rebuilding derived stats using persisted `dateKey`).
+  - `PurgeOldUsageUseCase` (purging canonical events older than retention cutoff).
+- ✅ Implemented pure JVM test suites in `core/domain/src/test/kotlin/`:
+  - `QuotaStateTest`: 8 tests verifying thresholds, global caps, and metrics.
+  - `TimeProviderTest`: 5 tests verifying dateKey generation across UTC, Tokyo, London, and Honolulu timezones, leap years, and midnight boundaries.
+  - `CheckLimitUseCaseTest`: 8 tests verifying limit checks, idempotency delegation, and argument validations.
+
+#### Verification
+- [x] Verified zero Android SDK/Room imports in `:core:domain/src/main`.
+- [x] Ran `.\gradlew.bat :core:domain:test`: 21/21 tests passed.
+- [x] Ran `.\gradlew.bat testDebugUnitTest`: all modules passed.
+- [x] Committed changes: `f060a88` (`feat(phase-3): core domain models, contracts, and use cases`).
+
+#### Handoff Notes
+- Wave 1 is complete and verified. Ready for Wave 2 (Plan 3.2: Data Persistence — Room & DataStore).
+
+---
+
 *Last updated: 2026-10-12*
