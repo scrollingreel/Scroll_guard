@@ -65,8 +65,10 @@ android {
 }
 
 dependencies {
-    // Design System Module
+    // Core Modules
     implementation(project(":core:designsystem"))
+    implementation(project(":core:domain"))
+    implementation(project(":core:data"))
 
     // AndroidX Core & Lifecycle
     implementation(libs.androidx.core.ktx)

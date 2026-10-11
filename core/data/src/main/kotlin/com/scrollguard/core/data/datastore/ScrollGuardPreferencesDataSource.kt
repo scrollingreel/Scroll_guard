@@ -49,7 +49,7 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
 
     suspend fun setAppLimit(app: ShortVideoApp, limit: Int) {
         require(limit > 0) { "Limit must be greater than 0" }
-        dataStore.edit { prefs ->
+        editWithRetry { prefs ->
             when (app) {
                 ShortVideoApp.INSTAGRAM -> prefs[KEY_LIMIT_INSTAGRAM] = limit
                 ShortVideoApp.YOUTUBE -> prefs[KEY_LIMIT_YOUTUBE] = limit
@@ -60,7 +60,7 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
 
     suspend fun setGlobalLimit(enabled: Boolean, limit: Int) {
         require(limit > 0) { "Limit must be greater than 0" }
-        dataStore.edit { prefs ->
+        editWithRetry { prefs ->
             prefs[KEY_GLOBAL_LIMIT_ENABLED] = enabled
             prefs[KEY_GLOBAL_LIMIT_COUNT] = limit
         }
@@ -72,7 +72,7 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
     }
 
     suspend fun setLastKnownTimezone(zoneId: String) {
-        dataStore.edit { prefs ->
+        editWithRetry { prefs ->
             prefs[KEY_LAST_KNOWN_TIMEZONE] = zoneId
         }
     }
@@ -83,14 +83,36 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
     }
 
     suspend fun setLastReconciledDate(dateKey: String) {
-        dataStore.edit { prefs ->
+        editWithRetry { prefs ->
+            prefs[KEY_LAST_RECONCILED_DATE] = dateKey
+        }
+    }
+
+    suspend fun updateTimezoneAndReconciledDate(zoneId: String, dateKey: String) {
+        editWithRetry { prefs ->
+            prefs[KEY_LAST_KNOWN_TIMEZONE] = zoneId
             prefs[KEY_LAST_RECONCILED_DATE] = dateKey
         }
     }
 
     suspend fun resetToDefaults() {
-        dataStore.edit { prefs ->
+        editWithRetry { prefs ->
             prefs.clear()
+        }
+    }
+
+    private suspend fun editWithRetry(transform: suspend (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        var attempts = 0
+        while (true) {
+            try {
+                dataStore.edit(transform)
+                return
+            } catch (e: IOException) {
+                attempts++
+                if (attempts >= 5) throw e
+                kotlinx.coroutines.yield()
+                Thread.sleep(30L * attempts)
+            }
         }
     }
 

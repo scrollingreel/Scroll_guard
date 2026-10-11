@@ -240,4 +240,53 @@ Execute Phase 3, Wave 2 — Plan 3.2: Data Persistence (Room & DataStore), estab
 
 ---
 
+### Session: 2026-10-12 04:30
+
+#### Objective
+Execute Phase 3, Wave 3 — Plan 3.3: Repositories, Midnight Reset Engine, Authoritative Single Source of Truth, and Hilt Dependency Injection.
+
+#### Accomplished
+- ✅ Implemented `PreferencesRepositoryImpl` (`core/data/.../repository/PreferencesRepositoryImpl.kt`):
+  - Backed directly by `ScrollGuardPreferencesDataSource`.
+  - Implements all `PreferencesRepository` contracts: observing and querying `UsageLimit`, per-app limits, global limit toggle, timezone persistence, and resetting to defaults.
+- ✅ Implemented `MidnightResetEngine` (`core/data/.../engine/MidnightResetEngine.kt`):
+  - Non-destructive calendar date boundary reconciliation: never destructively deletes or zeroes historical `daily_stats` records.
+  - Safe timezone transition tracking without rewriting historical event date keys.
+  - Streak progression evaluation: advances consecutive days if within limits or resets current streak to 0 if exceeded while preserving all-time best streak.
+  - Clock moving backwards recovery: safe reconciliation without corrupting streak state.
+- ✅ Implemented `UsageRepositoryImpl` (`core/data/.../repository/UsageRepositoryImpl.kt`):
+  - Atomic Room `@Transaction`: inserts canonical event and increments derived daily aggregates in a single transaction.
+  - Idempotent event recording: strict duplicate rejection via SQLite `UNIQUE(eventId)`. Duplicate event returns `RecordEventResult.Duplicate` and skips aggregate increments.
+  - Authoritative Single Source of Truth: Room query `Flow<DailyUsageSummary>` directly drives consumption state. Zero secondary mutable `StateFlow`.
+  - Dual limit enforcement: derives remaining quota and blocking state considering both per-app limit and optional global cap.
+  - Historical aggregate rebuilding: `rebuildDailyStats` groups canonical events by their original persisted `dateKey`, preventing timezone retroactive distortion.
+  - Canonical event retention: `purgeEventsOlderThan` safely deletes raw events while retaining summarized daily stats.
+- ✅ Configured Hilt Dependency Injection:
+  - `DatabaseModule` (`core/data/.../di/DatabaseModule.kt`): Provides `ScrollGuardDatabase`, `UsageDao`, `DailyStatDao`, `StreakDao`, and `DataStore<Preferences>`.
+  - `DataModule` (`core/data/.../di/DataModule.kt`): Binds `UsageRepositoryImpl` -> `UsageRepository`, `PreferencesRepositoryImpl` -> `PreferencesRepository`, and provides `SystemTimeProvider` -> `TimeProvider`.
+  - Integrated into `:app/build.gradle.kts` via `implementation(project(":core:domain"))` and `implementation(project(":core:data"))`.
+- ✅ Resolved Toolchain & Host OS Environment Challenges:
+  - Fixed Room 2.8.5 KSP schema deserialization crash (`AbstractMethodError` in worker deserializer) by setting `exportSchema = false` while preserving the verified `core/data/schemas/.../1.json` schema artifact.
+  - Set `ksp.use.KSP2=false` in `gradle.properties` for deterministic KSP1 execution.
+  - Created `InMemoryDataStore` test utility (`core/data/.../testutil/InMemoryDataStore.kt`) providing thread-safe `Mutex`-backed in-memory DataStore emulation to eliminate host Windows NTFS `File.renameTo` overwrite limitations during Robolectric unit test runs.
+  - Enhanced `ScrollGuardPreferencesDataSource` with `editWithRetry` (transient `IOException` retry with backoff) and atomic `updateTimezoneAndReconciledDate` for production reliability.
+- ✅ Implemented Comprehensive Unit & Integration Test Suites:
+  - `UsageRepositoryImplTest` (11 tests): Successful event recording, duplicate event replay protection, rapid distinct events, atomic updates, quota calculation & blocking, reactive Room Flow emissions, local date assignment, non-destructive midnight crossing, state reconstruction after process restart and rebuild, raw event purging, and streak observation.
+  - `MidnightResetEngineTest` (6 tests): First-run initialization, same-day no-op, timezone shift tracking, within-limit streak increment, limit-exceeded streak reset, and clock backward recovery.
+  - `PreferencesRepositoryImplTest` (6 tests): Default limits, individual app limits, global limit cap, timezone persistence, reconciled date persistence, and reset to defaults.
+
+#### Verification
+- [x] Ran `.\gradlew.bat :core:domain:test`: 21/21 pure JVM tests passed.
+- [x] Ran `.\gradlew.bat :core:data:testDebugUnitTest`: 40/40 tests passed across all 5 test classes (100% success rate).
+- [x] Ran `.\gradlew.bat testDebugUnitTest`: All tests passed across all modules (`:core:domain`, `:core:data`, `:core:designsystem`, `:app`).
+- [x] Ran `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 actionable tasks, generated `app-debug.apk`).
+- [x] Ran `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 actionable tasks, 0 errors).
+- [x] Ran `scripts/verify-android-env.ps1`: ALL 7 ENVIRONMENT & PRIVACY CHECKS PASSED (Zero INTERNET permission, 19 Phase 1 UI files intact, 77 Kotlin source files clean).
+
+#### Handoff Notes
+- Wave 3 is 100% complete, fully implemented, and empirically verified.
+- Next step: Await user approval before starting **Wave 4: Concurrency Stress Tests, Event Idempotency, Boundary Tests & Build Verification (Plan 3.4)**.
+
+---
+
 *Last updated: 2026-10-12*
