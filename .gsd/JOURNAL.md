@@ -204,4 +204,40 @@ Execute Phase 3, Wave 1 — Plan 3.1: Domain Core & Build Configuration, establi
 
 ---
 
+### Session: 2026-10-12 03:55
+
+#### Objective
+Execute Phase 3, Wave 2 — Plan 3.2: Data Persistence (Room & DataStore), establishing Room 2.8.5 with KSP, DataStore Preferences 1.2.1, canonical usage events with `UNIQUE(eventId)`, derived daily stats, streaks, corruption recovery, and Robolectric in-memory persistence tests.
+
+#### Accomplished
+- ✅ Configured `:core:data` Android library module with AGP 8.10.1, Kotlin 2.0.21, KSP 2.0.21-1.0.28, compileSdk 36, minSdk 26.
+- ✅ Updated version catalog (`gradle/libs.versions.toml`) to Room `2.8.5` and DataStore Preferences `1.2.1`, verifying resolution against Gradle 8.11.1 and Temurin JDK 17.
+- ✅ Implemented Room entities:
+  - `UsageEventEntity` (`usage_events`): Canonical event entity enforcing `UNIQUE(eventId)` index, `(dateKey, app)` index, and `timestamp` index. Strictly 0 PII, video URLs, titles, captions, or comments stored.
+  - `DailyStatEntity` (`daily_stats`): Derived daily aggregates keyed by `dateKey` with atomic platform counts.
+  - `StreakEntity` (`streaks`): Single-row table (id = 1) tracking consecutive quota adherence.
+  - `AppCountAggregate`: Query carrier model for grouping counts by platform.
+  - `Converters`: TypeConverters for `ShortVideoApp` enum mapping.
+- ✅ Implemented Room DAOs:
+  - `UsageDao`: `@Insert(onConflict = OnConflictStrategy.IGNORE)` returning -1L on duplicate eventId, `hasEvent`, `observeEvents`, `aggregateCountsForDate`, `purgeOldEvents`, and `clearAllEvents`.
+  - `DailyStatDao`: `observeDailyStat` Flow query, `getDailyStat`, `@Upsert upsertDailyStat`, `observeRecentStats`, and `incrementBlockedAttempts`.
+  - `StreakDao`: `observeStreak`, `getStreak`, and `@Upsert upsertStreak`.
+- ✅ Configured `ScrollGuardDatabase` Room database v1 with KSP schema export verified under `core/data/schemas/.../1.json`.
+- ✅ Implemented `ScrollGuardPreferencesDataSource` with DataStore Preferences keys, Flow emissions, and `emptyPreferences()` corruption recovery on `IOException`.
+- ✅ Implemented Robolectric in-memory tests:
+  - `RoomUsageDaoTest`: 10 tests covering unique event IDs, duplicate rejection, rapid distinct events (< 1000ms), reverse chronological ordering, aggregate calculation, retention purging, and streaks.
+  - `PreferencesDataSourceTest`: 7 tests covering default limits, individual platform updates, global cap toggle, timezone/reconciled date, reset to defaults, and simulated disk corruption recovery.
+
+#### Verification
+- [x] Ran `.\gradlew.bat :core:data:testDebugUnitTest`: 17/17 tests passed (10 in RoomUsageDaoTest, 7 in PreferencesDataSourceTest).
+- [x] Ran `.\gradlew.bat :core:domain:test`: 21/21 tests passed.
+- [x] Ran `.\gradlew.bat assembleDebug`: 100/100 tasks executed/up-to-date, verified `app-debug.apk` generated (10,183,569 bytes).
+- [x] Verified zero network dependencies or INTERNET permissions in `:core:data`.
+- [x] Committed changes: `5e5b920` (`feat(phase-3): room database entities, daos, and datastore preferences`).
+
+#### Handoff Notes
+- Wave 2 is complete, tested, and verified. Ready for Wave 3 (Plan 3.3: Repositories, Midnight Engine, Single Source of Truth & Hilt DI).
+
+---
+
 *Last updated: 2026-10-12*
