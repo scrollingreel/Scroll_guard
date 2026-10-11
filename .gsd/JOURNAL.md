@@ -138,4 +138,30 @@ Author comprehensive, executable implementation plans for Phase 3: Local Databas
 
 ---
 
+### Session: 2026-10-12 03:10
+
+#### Objective
+Incorporate user review amendments for Phase 3: Event idempotency replacing blanket 5s suppression, Room as authoritative single source of truth without secondary StateFlow, non-destructive calendar day bucketing, KSP 2.0.21-1.0.28 Room compiler configuration, canonical vs derived consistency with recovery/purging, and tiered testing architecture.
+
+#### Accomplished
+- ✅ Logged `DECISION-007` in `.gsd/DECISIONS.md` establishing unique eventId idempotency, Room query flow single source of truth, and calendar day bucketing.
+- ✅ Updated `.gsd/phases/3/RESEARCH.md`: Detailed event idempotency with SQLite `UNIQUE(eventId)` and `OnConflictStrategy.IGNORE`, KSP compiler configuration, Room derived query flows, non-destructive midnight reset, and canonical vs derived data consistency.
+- ✅ Updated `.gsd/phases/3/01-PLAN.md` (Wave 1): Version catalog updates for KSP `2.0.21-1.0.28`, Robolectric `4.14.1`, `RecordEventResult` (`Success`/`Duplicate`), derived repository flows, and pure JVM unit tests.
+- ✅ Updated `.gsd/phases/3/02-PLAN.md` (Wave 2): Configured `:core:data` with KSP, Room schema args, `UsageEventEntity` with `UNIQUE(eventId)`, derived `DailyStatEntity`, `AppCountAggregate`, and Robolectric in-memory tests.
+- ✅ Updated `.gsd/phases/3/03-PLAN.md` (Wave 3): `UsageRepositoryImpl` with Room `@Transaction` idempotency, single source of truth `Flow` combining Room DAO queries with DataStore limits, non-destructive `MidnightResetEngine`, and Hilt DI wiring.
+- ✅ Updated `.gsd/phases/3/04-PLAN.md` (Wave 4): `EventIdempotencyTest` (verifying distinct rapid events < 1s both count while duplicates return Duplicate), `UsageRepositoryConcurrencyTest` (50 coroutines), `MidnightResetSemanticsTest` (historical preservation), `ProcessRestartTest`, and data recovery/purging tests.
+- ✅ Updated `implementation_plan.md` artifact with `request_feedback = true` and refreshed `task.md`.
+
+#### Verification
+- [x] Verified zero blanket 5s suppression; event idempotency enforced strictly via opaque `eventId` uniqueness.
+- [x] Verified Room query flow is sole source of truth; no duplicate mutable `StateFlow`.
+- [x] Verified calendar day bucketing preserves historical records non-destructively.
+- [x] Verified strict privacy boundary: 0 internet, 0 PII, 0 video titles/captions/URLs.
+- [x] Verified tiered test separation (pure JVM domain vs Robolectric local persistence vs on-device).
+
+#### Handoff Notes
+- Amended Phase 3 plans are complete and ready for final user confirmation before execution.
+
+---
+
 *Last updated: 2026-10-12*

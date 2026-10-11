@@ -128,4 +128,24 @@ Implement an internal rolling confidence monitor for each detector. If confidenc
 
 ---
 
-*Last updated: 2026-10-08*
+### [DECISION-007] Canonical Event Idempotency & Room Single Source of Truth
+
+**Date**: 2026-10-12  
+**Status**: Accepted  
+
+#### Context
+A naive 5,000ms blanket event suppression window incorrectly drops legitimate quick swipes when a user rapidly skips through short videos. Furthermore, maintaining an in-memory `StateFlow` alongside SQLite creates dual sources of truth that can diverge during race conditions, concurrency spikes, or process restarts.
+
+#### Decision
+1. **Event Idempotency via Unique Event ID**: The detection engine generates an opaque unique `eventId` for each confirmed new-item transition. Re-evaluating the same item transition reuses the `eventId`, which SQLite rejects via a `UNIQUE(eventId)` constraint and Room transaction conflict handling (`OnConflictStrategy.IGNORE`). Distinct confirmed transitions receive unique IDs and count immediately regardless of temporal proximity. Zero video identifiers, titles, URLs, creator handles, or UI text are stored.
+2. **Room as Single Source of Truth**: Observable `Flow`s are derived directly from Room DAO query flows. No independently mutable `StateFlow` is maintained in repository memory. Room SQLite is the authoritative source for persisted usage and daily summaries.
+3. **Non-Destructive Local-Calendar Day Bucketing**: Daily usage is bucketed into `dateKey = "YYYY-MM-DD"`. Local midnight transitions do not destructively zero historical counters; instead, queries read the active day bucket while preserving historical records for streaks and analytics.
+
+#### Rationale
+- Guarantees zero dropped legitimate views even during rapid scrolling.
+- Eliminates cache invalidation bugs and desynchronization across process restarts and concurrent writes.
+- Preserves complete historical auditability while strictly enforcing zero PII and local-only persistence.
+
+---
+
+*Last updated: 2026-10-12*
