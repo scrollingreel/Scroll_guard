@@ -26,7 +26,9 @@
 - [x] Initialize GSD project structure and finalize SPEC.md `high` — 2026-10-08 ✓ 2026-10-08
 - [x] Create Phase 1 execution plans for UI/UX & Design System `high` — 2026-10-08 ✓ 2026-10-12
 - [x] Set up Jetpack Compose Material 3 dark-first design tokens and preview catalog `high` — 2026-10-08 ✓ 2026-10-12
-- [ ] Create Phase 2 execution plans for Android Project Foundation (Gradle, Hilt, Navigation) `high` — 2026-10-12
+- [x] Create Phase 2 execution plans for Android Project Foundation (Gradle, Hilt, Navigation) `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Execute Phase 2 Android Project Foundation (AGP 8.10.2, Gradle 8.11.1, zero-internet manifest, Hilt, Navigation Compose) `high` — 2026-10-12 ✓ 2026-10-12
+- [ ] Install Android SDK Platform 36 & JDK 17 for Gradle execution on host machine `high` — 2026-10-12
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 
