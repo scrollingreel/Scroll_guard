@@ -59,13 +59,15 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 3: Local Database and Domain Architecture
-**Status:** ⬜ Not Started  
-**Objective:** Implement Room database schemas (UsageRecord, DailyStat, StreakRecord), DataStore preferences (AppLimits, GlobalLimit, UserProfile), repositories, and the midnight reset manager.  
+**Status:** 🔄 Planning Complete (Ready for Execution)  
+**Objective:** Implement Room database schemas (UsageEvent, DailyStat, Streak), DataStore preferences (AppLimits, GlobalLimit, timezone, date tracking), repository implementations, and the local midnight reset engine.  
 **Requirements:** REQ-01, REQ-02, REQ-11, REQ-12  
 **Depends on:** Phase 2  
 **Plans:**
-- [ ] Plan 3.1: Room entities, DAOs, migrations, and DataStore preferences repository.
-- [ ] Plan 3.2: Domain use cases (CheckLimitUseCase, IncrementUsageUseCase, ResetDailyUsageUseCase) and midnight reset worker.
+- [ ] Plan 3.1: Domain core & build configuration (Wave 1)
+- [ ] Plan 3.2: Data persistence — Room & DataStore (Wave 2)
+- [ ] Plan 3.3: Repositories, midnight engine, concurrency & Hilt DI (Wave 3)
+- [ ] Plan 3.4: Concurrency stress tests, boundary tests & build verification (Wave 4)
 
 ---
 
@@ -178,7 +180,7 @@ updated: 2026-10-08T01:20:30Z
 | 0 | Product & Technical Spec | ✅ | 1/1 | 100% |
 | 1 | UI/UX & Design System | ✅ | 4/4 | 100% |
 | 2 | Android Project Foundation | ✅ | 4/4 | 100% |
-| 3 | Local Database & Domain | ⬜ | 0/2 | 0% |
+| 3 | Local Database & Domain | 🔄 | 0/4 | 0% |
 | 4 | AccessibilityService Foundation | ⬜ | 0/2 | 0% |
 | 5 | Reel/Short Detection Engine | ⬜ | 0/3 | 0% |
 | 6 | Floating Counter & Overlay | ⬜ | 0/2 | 0% |

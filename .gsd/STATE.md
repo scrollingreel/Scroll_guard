@@ -7,37 +7,25 @@ updated: 2026-10-12T02:15:00Z
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 2 — Android Project Foundation  
-**Status:** ✅ Verified Build Success (Implementation complete AND all live builds/tests passed)  
-**Plan:** Plans 2.1, 2.2, 2.3, 2.4 executed, fully compiled, tested, and audited
+**Phase:** Phase 3 — Local Database and Domain Architecture  
+**Status:** planning complete (ready for execution)  
+**Plan:** Plans 3.1, 3.2, 3.3, 3.4 authored and verified
 
-## Last Action: Phase 2 Empirical Verification
+## Last Action: Phase 3 Planning Complete
 
-Closed all verification gaps with real toolchain configuration and live Gradle execution:
-1. **Toolchain Configured & Verified:**
-   - Linked Eclipse Adoptium Temurin JDK 17 (`C:\Program Files\Eclipse Adoptium\jdk-17.0.20.101-hotspot`) via `org.gradle.java.home` in `gradle.properties`.
-   - Verified Gradle runtime with `.\gradlew.bat --version`: Daemon JVM running JDK 17 (17.0.20.1) under Gradle 8.11.1.
-   - Installed Android SDK Command-Line Tools, Platform 36 (Android 16), and Build-Tools 36.0.0 / 35.0.0 in `C:\Users\utkar\AppData\Local\Android\Sdk`.
-   - Configured `local.properties` (`sdk.dir`) and project `.gitignore`.
-2. **Empirical Build Execution:**
-   - `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (70 actionable tasks executed). Generated `app/build/outputs/apk/debug/app-debug.apk` (10,183,569 bytes).
-   - `.\gradlew.bat testDebugUnitTest`: **BUILD SUCCESSFUL** (6/6 tests passed with 0 failures, 0 errors, 0 skipped):
-     - `com.scrollguard.android.navigation.NavDestinationsTest`: 2 tests passed.
-     - `com.scrollguard.core.designsystem.theme.ThemeTest`: 4 tests passed.
-   - `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (0 errors).
-3. **Security & Privacy Audit:**
-   - Both source (`app/src/main/AndroidManifest.xml`) and merged (`app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml`) manifests inspected.
-   - Verified **ZERO `android.permission.INTERNET`**.
-   - Verified zero unauthorized background or overlay permissions.
-   - Verified `MainActivity` is the sole exported application component.
-   - Verified `allowBackup="false"` and `dataExtractionRules="@null"`.
-4. **Design System Preservation:**
-   - All 19 Phase 1 Compose files in `:core:designsystem` compiled cleanly and remain 100% intact.
+Authored detailed, executable GSD implementation plans (`01-PLAN.md`, `02-PLAN.md`, `03-PLAN.md`, `04-PLAN.md`) and `RESEARCH.md` for Phase 3 (Local Database and Domain Architecture) across 4 waves:
+1. **Wave 1 (Plan 3.1):** Domain Core & Build Configuration (`:core:domain`, models, contracts, use cases, JUnit tests).
+2. **Wave 2 (Plan 3.2):** Data Persistence — Room & DataStore (`:core:data`, Room 2.6.1 entities/DAOs, DataStore 1.1.1 data source, in-memory tests).
+3. **Wave 3 (Plan 3.3):** Repositories, Midnight Engine, Concurrency & Hilt DI (`UsageRepositoryImpl` with mutex + sliding deduplication, `MidnightResetEngine`, Hilt modules, `:app` integration).
+4. **Wave 4 (Plan 3.4):** Concurrency Stress Tests, Boundary Tests & Build Verification (50 parallel coroutines stress test, deduplication test, midnight reset test, timezone change test, process restart test, full build/lint verification).
 
 ## Next Steps
 
-1. Proceed to **Phase 3: Local Database and Domain Architecture** via `/plan 3`.
-2. Implement Room database entities, DAOs, type converters, DataStore preferences repositories, domain use cases, and midnight reset worker.
+1. Obtain user approval for Phase 3 implementation plans.
+2. Execute Wave 1 (Plan 3.1: Domain Core & Build Configuration).
+3. Execute Wave 2 (Plan 3.2: Data Persistence — Room & DataStore).
+4. Execute Wave 3 (Plan 3.3: Repositories, Midnight Engine, Concurrency & Hilt DI).
+5. Execute Wave 4 (Plan 3.4: Concurrency Stress Tests, Boundary Tests & Verification).
 
 ## Active Decisions
 
