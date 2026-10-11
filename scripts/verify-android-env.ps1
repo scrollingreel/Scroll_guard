@@ -56,7 +56,7 @@ if (Test-Path $GradlePropertiesPath) {
     $propsContent = Get-Content $GradlePropertiesPath
     foreach ($line in $propsContent) {
         if ($line -match '^\s*org\.gradle\.java\.home\s*=\s*(.+)$') {
-            $GradleJavaHome = $matches[1].Trim()
+            $GradleJavaHome = $matches[1].Trim().Replace('\:', ':').Replace('\\', '\')
             Write-Host "  -> Configured org.gradle.java.home in gradle.properties: $GradleJavaHome" -ForegroundColor Gray
             break
         }
@@ -125,7 +125,7 @@ if (Test-Path $LocalProps) {
     $localLines = Get-Content $LocalProps
     foreach ($line in $localLines) {
         if ($line -match '^\s*sdk\.dir\s*=\s*(.+)$') {
-            $SdkDir = $matches[1].Trim().Replace('\\', '\')
+            $SdkDir = $matches[1].Trim().Replace('\:', ':').Replace('\\', '\')
             break
         }
     }
@@ -217,13 +217,17 @@ foreach ($mPath in $ManifestPaths) {
     }
 
     # Rule 3: Exported components check
-    # Only MainActivity should be exported
-    $exportedMatches = [regex]::Matches($mContent, '<(activity|service|receiver|provider)[^>]+android:exported="true"[^>]*>')
-    if ($exportedMatches.Count -gt 1) {
-        $Warnings += "Multiple exported components detected in $mPath"
-        Write-Host "    [WARNING] Multiple exported components found." -ForegroundColor Magenta
-    } elseif ($exportedMatches.Count -eq 1 -and $exportedMatches[0].Value -match 'MainActivity') {
-        Write-Host "    [OK] MainActivity is the sole exported component." -ForegroundColor Green
+    # Check that MainActivity is the only application-level exported component
+    $appExported = [regex]::Matches($mContent, '<(activity|service|receiver|provider)[^>]+android:name="(\.MainActivity|com\.scrollguard\.android\.MainActivity)"[^>]+android:exported="true"[^>]*>')
+    $otherAppExported = [regex]::Matches($mContent, '<(activity|service|receiver|provider)[^>]+android:name="(?:\.|com\.scrollguard)[^"]+"[^>]+android:exported="true"[^>]*>') |
+        Where-Object { $_.Value -notmatch 'MainActivity' }
+
+    if ($otherAppExported.Count -gt 0) {
+        $Blockers += "Unintended exported application component detected in $mPath"
+        Write-Host "    [FAILED] Unintended exported application component found!" -ForegroundColor Red
+        $ManifestPassed = $false
+    } else {
+        Write-Host "    [OK] MainActivity is the sole exported application component." -ForegroundColor Green
     }
 
     # Rule 4: allowBackup check

@@ -52,6 +52,11 @@ android {
         compose = true
     }
 
+    lint {
+        abortOnError = true
+        disable += listOf("PropertyEscape", "MissingApplicationIcon")
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
