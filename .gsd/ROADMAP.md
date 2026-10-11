@@ -34,14 +34,14 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 1: UI/UX and Design System
-**Status:** 🔄 Planning Complete (Ready for Execution)  
+**Status:** ✅ Complete  
 **Objective:** Construct dark-first Material 3 design system in Jetpack Compose, including color tokens, typography, glassmorphic card surfaces, counter pill styles, and preview catalog.  
 **Depends on:** Phase 0  
 **Plans:**
-- [ ] Plan 1.1: Material 3 dark-first theme, color palette, typography, and motion tokens (Wave 1)
-- [ ] Plan 1.2: Reusable UI component library (stat cards, progress rings, pill badges, buttons) (Wave 2)
-- [ ] Plan 1.3: Floating counter pill component and states (Wave 2)
-- [ ] Plan 1.4: Daily-limit blocking screen and accessibility previews (Wave 3)
+- [x] Plan 1.1: Material 3 dark-first theme, color palette, typography, and motion tokens (Wave 1)
+- [x] Plan 1.2: Reusable UI component library (stat cards, progress rings, pill badges, buttons) (Wave 2)
+- [x] Plan 1.3: Floating counter pill component and states (Wave 2)
+- [x] Plan 1.4: Daily-limit blocking screen and accessibility previews (Wave 3)
 
 ---
 
@@ -174,7 +174,7 @@ updated: 2026-10-08T01:20:30Z
 | Phase | Title | Status | Plans | Complete |
 |-------|-------|--------|-------|----------|
 | 0 | Product & Technical Spec | ✅ | 1/1 | 100% |
-| 1 | UI/UX & Design System | 🔄 | 0/4 | 0% |
+| 1 | UI/UX & Design System | ✅ | 4/4 | 100% |
 | 2 | Android Project Foundation | ⬜ | 0/2 | 0% |
 | 3 | Local Database & Domain | ⬜ | 0/2 | 0% |
 | 4 | AccessibilityService Foundation | ⬜ | 0/2 | 0% |
