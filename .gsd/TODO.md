@@ -31,10 +31,10 @@
 - [x] Configure JDK 17 & install Android SDK Platform 36 for live Gradle execution `high` — 2026-10-12 ✓ 2026-10-12
 - [x] Empirically verify Phase 2 (assembleDebug, testDebugUnitTest, lintDebug, merged manifest) `high` — 2026-10-12 ✓ 2026-10-12
 - [x] Plan Phase 3 Local Database and Domain Architecture (Room + DataStore) `high` — 2026-10-12 ✓ 2026-10-12
-- [ ] Execute Phase 3 Wave 1: Domain Core & Build Configuration `high` — 2026-10-12
-- [ ] Execute Phase 3 Wave 2: Data Persistence — Room & DataStore `high` — 2026-10-12
-- [ ] Execute Phase 3 Wave 3: Repositories, Midnight Engine, Concurrency & Hilt DI `high` — 2026-10-12
-- [ ] Execute Phase 3 Wave 4: Concurrency Stress Tests, Boundary Tests & Build Verification `high` — 2026-10-12
+- [x] Execute Phase 3 Wave 1: Domain Core & Build Configuration `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Execute Phase 3 Wave 2: Data Persistence — Room & DataStore `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Execute Phase 3 Wave 3: Repositories, Midnight Engine, Concurrency & Hilt DI `high` — 2026-10-12 ✓ 2026-10-12
+- [x] Execute Phase 3 Wave 4: Concurrency Stress Tests, Boundary Tests & Build Verification `high` — 2026-10-12 ✓ 2026-10-12
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 

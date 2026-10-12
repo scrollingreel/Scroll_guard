@@ -8,31 +8,31 @@ updated: 2026-10-12T04:30:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 3 — Local Database and Domain Architecture  
-**Status:** in progress (Waves 1, 2, and 3 complete)  
-**Plan:** Plans 3.1, 3.2 & 3.3 completed; Plan 3.4 ready for execution
+**Status:** complete (Waves 1, 2, 3, and 4 complete & empirically verified)  
+**Plan:** Plans 3.1, 3.2, 3.3 & 3.4 completed
 
-## Last Action: Phase 3 Wave 3 Complete & Empirically Verified
+## Last Action: Phase 3 Wave 4 Complete & Empirically Verified
 
-Executed Plan 3.3 (Repositories, Midnight Engine, Single Source of Truth & Hilt DI) and verified:
-- Implemented `PreferencesRepositoryImpl` wrapping DataStore Preferences data source.
-- Implemented non-destructive `MidnightResetEngine` handling daily calendar boundaries, timezone shifts, and daily streak evaluation without zeroing historical records.
-- Implemented `UsageRepositoryImpl` with atomic Room `@Transaction` for canonical event recording and derived aggregate incrementing, strict `UNIQUE(eventId)` duplicate rejection, and Room query `Flow` as the authoritative Single Source of Truth.
-- Configured Hilt modules in `:core:data`: `DatabaseModule` providing `ScrollGuardDatabase`, DAOs, and `DataStore<Preferences>`, and `DataModule` binding repositories and `SystemTimeProvider`.
-- Integrated `:core:domain` and `:core:data` into `:app` via `app/build.gradle.kts`.
-- Implemented `InMemoryDataStore` test utility eliminating host OS NTFS file locking collisions while preserving full reactive semantics.
-- Verified test suites:
+Executed Plan 3.4 (Concurrency Stress Tests, Event Idempotency, Boundary Tests, Room Schema Verification & Build Verification):
+- **Resolved Room Schema Export Workaround:** Identified root cause of KSP serialization crash in Room 2.8.5 (Google Issue Tracker #447154195, `AbstractMethodError` in KMP `FieldBundle$$serializer`). Standardized on stable `room = "2.6.1"` in `gradle/libs.versions.toml`, enabling `exportSchema = true` in `ScrollGuardDatabase` with clean compilation and verified automatic schema generation.
+- **Implemented Concurrency Stress Test** (`UsageRepositoryConcurrencyTest.kt`): 50 concurrent parallel coroutines across `Dispatchers.Default` recording views atomically with zero lost updates; verified mixed race resolution between unique events and duplicate replays.
+- **Implemented Event Idempotency Test** (`EventIdempotencyTest.kt`): Verified duplicate `eventId` replay returns `RecordEventResult.Duplicate` without incrementing counters, and distinct events < 1000ms apart both succeed.
+- **Implemented Midnight Reset Semantics Test** (`MidnightResetSemanticsTest.kt`): Non-destructive midnight crossing (23:59:50 -> 00:00:10), retaining Day 1 historical counts while Day 2 starts at 0, evaluating streaks cleanly.
+- **Implemented Timezone Change Test** (`TimezoneChangeTest.kt`): Proved timezone shifts allocate new local calendar date keys while preserving immutable UTC timestamps and historical date assignments without retroactive distortion during rebuilds.
+- **Implemented Cold Process Restart Test** (`ProcessRestartTest.kt`): Recreated repository instance over persisted database; verified Room query Flow immediately emits persisted count directly from SQLite.
+- **Implemented Data Retention & Recovery Test** (`DataRetentionAndRecoveryTest.kt`): Verified `rebuildDailyStats` reconstructs derived aggregates accurately from canonical events, and `purgeEventsOlderThan` removes raw events older than cutoff while preserving summarized daily stats.
+- **Full Empirical Verification Suite:**
   - `.\gradlew.bat :core:domain:test` (21/21 passed)
-  - `.\gradlew.bat :core:data:testDebugUnitTest` (40/40 passed — 10 Room DAO, 7 DataStore data source, 6 Midnight reset engine, 6 Preferences repository, 11 Usage repository)
-  - `.\gradlew.bat testDebugUnitTest` (all unit tests passed across all modules)
-  - `.\gradlew.bat assembleDebug` (SUCCESS — debug APK built)
+  - `.\gradlew.bat :core:data:testDebugUnitTest` (50/50 passed across all 11 test classes)
+  - `.\gradlew.bat testDebugUnitTest` (all tests passed across all modules)
+  - `.\gradlew.bat assembleDebug` (SUCCESS — debug APK built, 13.8 MB)
   - `.\gradlew.bat lintDebug` (SUCCESS — 0 errors)
-  - `scripts/verify-android-env.ps1` (ALL 7 AUDITS PASSED — 0 INTERNET permission, 19 Phase 1 UI files intact)
+  - `scripts/verify-android-env.ps1` (ALL 7 AUDITS PASSED — ZERO INTERNET permission, 19 Phase 1 UI files intact, 77 Kotlin source files clean)
 
 ## Next Steps
 
-1. Commit Wave 3 implementation and verification updates.
-2. Await user review and approval before proceeding to Wave 4.
-3. Execute Wave 4 (Plan 3.4: Concurrency Stress Tests, 50 Parallel Coroutines, Boundary Tests & Final Phase 3 Verification).
+1. Commit Wave 4 and Phase 3 completion changes.
+2. Await user review and approval before proceeding to Phase 4 (AccessibilityService Foundation).
 
 ## Active Decisions
 

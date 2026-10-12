@@ -289,4 +289,60 @@ Execute Phase 3, Wave 3 — Plan 3.3: Repositories, Midnight Reset Engine, Autho
 
 ---
 
+### 2026-10-12 — Phase 3, Wave 4: Concurrency Stress Tests, Boundary Tests, Schema Resolution & Final Verification
+
+#### Goal
+Execute Plan 3.4 to resolve the Room schema-export workaround, build deterministic concurrency and boundary stress test suites, verify data retention and recovery, and execute the full empirical verification suite across all project modules.
+
+#### Accomplishments
+- ✅ Resolved Room Schema Export Workaround & Preserved Schema Artifacts:
+  - Diagnosed KSP worker deserializer crash with Room 2.8.5 (`AbstractMethodError` in KMP `FieldBundle$$serializer`, Google Issue Tracker #447154195).
+  - Transitioned from Room 2.8.5 to Room 2.6.1 stable standard in `gradle/libs.versions.toml`.
+  - Re-enabled `exportSchema = true` on `ScrollGuardDatabase`.
+  - Empirically verified automatic schema generation: temporarily bumped database version to 2 and confirmed `core/data/schemas/.../2.json` (5,594 bytes) generated automatically alongside `1.json` (5,420 bytes) without warnings or errors. Reverted database version to 1.
+- ✅ Implemented `TestTimeProvider` (`core/domain/.../TestTimeProvider.kt` & `core/data/.../testutil/TestTimeProvider.kt`):
+  - Deterministic time provider with programmatic control over `currentTimeMillis`, `currentZoneId`, advancing seconds/minutes/hours/days, and explicit ISO instant parsing.
+- ✅ Implemented Concurrency Stress Suite (`UsageRepositoryConcurrencyTest.kt`):
+  - 50 concurrent coroutines dispatched across `Dispatchers.Default` recording views simultaneously with zero lost updates.
+  - Asserted exact per-app and total counts (25 Instagram, 15 YouTube, 10 Facebook = 50 total).
+  - Verified mixed concurrent race resolution with 20 unique event IDs and 40 duplicate replays: exactly 20 succeeded, 40 returned `Duplicate`, total count is 20, 0 database corruptions or deadlocks.
+- ✅ Implemented Event Idempotency Suite (`EventIdempotencyTest.kt`):
+  - Verified duplicate `eventId` replay returns `RecordEventResult.Duplicate` and never double-counts.
+  - Verified rapid distinct events (< 1000ms apart) both register as `RecordEventResult.Success` without suppression from temporal debounce heuristics.
+  - Verified cross-app same `eventId` rejection by SQLite unique constraint.
+- ✅ Implemented Midnight Reset Boundary Suite (`MidnightResetSemanticsTest.kt`):
+  - Clock crossing from 23:59:50 to 00:00:10 UTC: Day 1 usage (50 views) is preserved non-destructively in `daily_stats`; Day 2 usage bucket starts at 0.
+  - Daily streak increments by 1 on Day 2 when Day 1 was within limit (50 < 100).
+  - Daily streak resets to 0 when Day 1 limit is exceeded while preserving all-time best streak.
+- ✅ Implemented Timezone Transition Suite (`TimezoneChangeTest.kt`):
+  - Shifted timezone from Tokyo (`Asia/Tokyo`, UTC+9) to Honolulu (`Pacific/Honolulu`, UTC-10).
+  - Proved subsequent events get assigned the new local calendar date key while historical events retain original `dateKey` and immutable UTC timestamps.
+  - Verified `rebuildDailyStats` reconstructs historical days using the persisted `dateKey`, preventing timezone changes from distorting historical records.
+- ✅ Implemented Cold Process Restart Suite (`ProcessRestartTest.kt`):
+  - Populated SQLite database with 25 views; recreated repository and data source instances to emulate process termination.
+  - Verified Room query `Flow` immediately emits the 25 persisted views directly from SQLite WAL without secondary state loss.
+- ✅ Implemented Data Retention & Derived Data Recovery Suite (`DataRetentionAndRecoveryTest.kt`):
+  - Tested `rebuildDailyStats`: cleared/corrupted `daily_stats` and verified full recovery from canonical `usage_events`.
+  - Tested `purgeEventsOlderThan`: verified old canonical events (> 30 days) are purged from SQLite while daily summary rows in `daily_stats` persist intact.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: 21/21 pure JVM tests passed (100% success).
+- [x] `.\gradlew.bat :core:data:testDebugUnitTest`: 50/50 tests passed across all 11 test suites (100% success).
+- [x] `.\gradlew.bat testDebugUnitTest`: Full multi-module test suite passed (`:core:domain`, `:core:data`, `:core:designsystem`, `:app`).
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** in 1m 18s (generated `app-debug.apk`, 13.8 MB).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** in 1m 53s (0 lint errors across all modules).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED:
+  - Gradle daemon runtime JDK 17 compatible (17.0.20.1).
+  - Gradle wrapper 8.11.1 scripts and properties present.
+  - Android SDK Platform 36 and compatible build tools found.
+  - Manifest privacy audit passed: **ZERO INTERNET permission** in source and merged manifests.
+  - All 19 Phase 1 design system files intact.
+  - All 77 Kotlin source files have balanced braces and clean syntax.
+
+#### Phase 3 Completion Status
+Phase 3 (Local Database and Domain Architecture) is **100% COMPLETE** and verified across all four waves (Domain Core, Room/DataStore Persistence, Repositories/Hilt DI, and Concurrency/Boundary Verification).
+
+---
+
 *Last updated: 2026-10-12*
+
