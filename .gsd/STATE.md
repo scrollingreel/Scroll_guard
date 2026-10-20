@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-12T04:30:00Z
+updated: 2026-10-20T12:45:00Z
 ---
 
 # Project State — ScrollGuard
@@ -7,32 +7,30 @@ updated: 2026-10-12T04:30:00Z
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 3 — Local Database and Domain Architecture  
-**Status:** complete (Waves 1, 2, 3, and 4 complete & empirically verified)  
-**Plan:** Plans 3.1, 3.2, 3.3 & 3.4 completed
+**Phase:** Phase 4 — AccessibilityService Foundation  
+**Status:** ready for review (Planning Complete: Plans 4.1, 4.2, 4.3 & 4.4 authored)  
+**Plan:** Plans 4.1, 4.2, 4.3 & 4.4 ready for execution pending user review
 
-## Last Action: Phase 3 Wave 4 Complete & Empirically Verified
+## Last Action: Phase 4 Google Play Policy Feasibility Gate & Planning Complete
 
-Executed Plan 3.4 (Concurrency Stress Tests, Event Idempotency, Boundary Tests, Room Schema Verification & Build Verification):
-- **Resolved Room Schema Export Workaround:** Identified root cause of KSP serialization crash in Room 2.8.5 (Google Issue Tracker #447154195, `AbstractMethodError` in KMP `FieldBundle$$serializer`). Standardized on stable `room = "2.6.1"` in `gradle/libs.versions.toml`, enabling `exportSchema = true` in `ScrollGuardDatabase` with clean compilation and verified automatic schema generation.
-- **Implemented Concurrency Stress Test** (`UsageRepositoryConcurrencyTest.kt`): 50 concurrent parallel coroutines across `Dispatchers.Default` recording views atomically with zero lost updates; verified mixed race resolution between unique events and duplicate replays.
-- **Implemented Event Idempotency Test** (`EventIdempotencyTest.kt`): Verified duplicate `eventId` replay returns `RecordEventResult.Duplicate` without incrementing counters, and distinct events < 1000ms apart both succeed.
-- **Implemented Midnight Reset Semantics Test** (`MidnightResetSemanticsTest.kt`): Non-destructive midnight crossing (23:59:50 -> 00:00:10), retaining Day 1 historical counts while Day 2 starts at 0, evaluating streaks cleanly.
-- **Implemented Timezone Change Test** (`TimezoneChangeTest.kt`): Proved timezone shifts allocate new local calendar date keys while preserving immutable UTC timestamps and historical date assignments without retroactive distortion during rebuilds.
-- **Implemented Cold Process Restart Test** (`ProcessRestartTest.kt`): Recreated repository instance over persisted database; verified Room query Flow immediately emits persisted count directly from SQLite.
-- **Implemented Data Retention & Recovery Test** (`DataRetentionAndRecoveryTest.kt`): Verified `rebuildDailyStats` reconstructs derived aggregates accurately from canonical events, and `purgeEventsOlderThan` removes raw events older than cutoff while preserving summarized daily stats.
-- **Full Empirical Verification Suite:**
-  - `.\gradlew.bat :core:domain:test` (21/21 passed)
-  - `.\gradlew.bat :core:data:testDebugUnitTest` (50/50 passed across all 11 test classes)
-  - `.\gradlew.bat testDebugUnitTest` (all tests passed across all modules)
-  - `.\gradlew.bat assembleDebug` (SUCCESS — debug APK built, 13.8 MB)
-  - `.\gradlew.bat lintDebug` (SUCCESS — 0 errors)
-  - `scripts/verify-android-env.ps1` (ALL 7 AUDITS PASSED — ZERO INTERNET permission, 19 Phase 1 UI files intact, 77 Kotlin source files clean)
+Authored Phase 4 architecture, policy feasibility gate, and execution plans:
+- **Conducted Google Play Accessibility Policy Feasibility Gate** (`.gsd/phases/4/RESEARCH.md`):
+  - Documented purpose, narrow scope, and evaluated less sensitive alternatives (`UsageStatsManager`, `MediaProjection`, VPN, notifications) explaining why each is inadequate for sub-app reel detection.
+  - Defined strict zero-trust data access boundary: layout container structure only; zero text, captions, comments, messages, URLs, creator handles, screenshots, or audio.
+  - Addressed Play Console declaration: set `isAccessibilityTool="false"`, detailed prominent in-app disclosure and affirmative consent requirements, and documented video demonstration guidelines.
+  - Analyzed policy risks of third-party blocking under Device and Network Abuse / Unwanted Software policies.
+  - Established compliant fallbacks: primary non-trapping viewport overlay with "Back to Feed" intent, plus decoupled architecture enabling fallback to soft nudge banners or Home Launcher redirect intent if hard overlays are rejected.
+- **Decomposed Phase 4 into 4 Atomic Waves**:
+  - `01-PLAN.md` (Wave 1): Domain Contracts, Consent Persistence & Service Configuration XML
+  - `02-PLAN.md` (Wave 2): Service Lifecycle, Package-Filtered Event Router & Node Memory Safety Guard
+  - `03-PLAN.md` (Wave 3): Prominent Disclosure Screen, Affirmative Consent Flow & Service Status UI
+  - `04-PLAN.md` (Wave 4): Comprehensive Test Suites, Privacy Audit, Diagnostic Script & Full Verification
+- **Recorded Architectural Decision**: Added `[DECISION-008]` in `.gsd/DECISIONS.md`.
 
 ## Next Steps
 
-1. Commit Wave 4 and Phase 3 completion changes.
-2. Await user review and approval before proceeding to Phase 4 (AccessibilityService Foundation).
+1. Await user review and approval of Phase 4 plans.
+2. Execute Wave 1 (Plan 4.1: Domain Contracts, Consent Persistence & Service Configuration).
 
 ## Active Decisions
 

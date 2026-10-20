@@ -72,13 +72,15 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 4: AccessibilityService Foundation
-**Status:** ⬜ Not Started  
-**Objective:** Implement `ScrollGuardAccessibilityService` lifecycle, package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), safe event dispatcher, and service state observer.  
+**Status:** 🔄 Planning Complete (Ready for Review & Execution)  
+**Objective:** Implement `ScrollGuardAccessibilityService` lifecycle, package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), safe event dispatcher, service state observer, and Google Play-compliant prominent disclosure with affirmative consent.  
 **Requirements:** REQ-03, NFR-03  
 **Depends on:** Phase 3  
 **Plans:**
-- [ ] Plan 4.1: AccessibilityService configuration XML, manifest registration, lifecycle management, and service health broadcast.
-- [ ] Plan 4.2: Package-filtered event router and node lifecycle memory safety guard.
+- [ ] Plan 4.1: Domain contracts, consent persistence & service configuration (Wave 1)
+- [ ] Plan 4.2: Service lifecycle, package router & node memory safety guard (Wave 2)
+- [ ] Plan 4.3: Prominent disclosure screen, affirmative consent flow & service status UI (Wave 3)
+- [ ] Plan 4.4: Comprehensive test suites, privacy audit & build verification (Wave 4)
 
 ---
 

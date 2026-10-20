@@ -146,6 +146,29 @@ A naive 5,000ms blanket event suppression window incorrectly drops legitimate qu
 - Eliminates cache invalidation bugs and desynchronization across process restarts and concurrent writes.
 - Preserves complete historical auditability while strictly enforcing zero PII and local-only persistence.
 
+### [DECISION-008] AccessibilityService Google Play Feasibility Gate & Fallback Architecture
+
+**Date**: 2026-10-20  
+**Status**: Accepted  
+
+#### Context
+Google Play policy strictly restricts Accessibility API usage. Digital wellbeing apps face rigorous compliance audits:
+1. Setting `isAccessibilityTool="true"` is restricted to applications whose primary purpose is to assist users with disabilities.
+2. Automating blocking overlays over third-party applications risks scrutiny under Google Play's *Device and Network Abuse* and *Unwanted Software* policies if the overlay prevents system navigation or traps the user.
+3. Users must be presented with an in-app prominent disclosure detailing data access boundaries and grant affirmative consent before system settings are opened.
+
+#### Decision
+1. **Play Policy Classification:** Explicitly declare `android:isAccessibilityTool="false"`. ScrollGuard is a digital wellbeing tool, not an assistive technology for disabilities.
+2. **Least Privilege Configuration:** Register exclusively for `com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`. Event types are restricted strictly to `typeWindowContentChanged` and `typeWindowStateChanged`. Explicitly disable gestures (`canPerformGestures="false"`) and screenshots (`canTakeScreenshot="false"`).
+3. **Mandatory In-App Disclosure:** Display a prominent, full-screen disclosure detailing the narrow structural inspection boundary, zero text/video collection, and 100% offline local processing. Require affirmative user action ("Agree & Enable") before opening `Settings.ACTION_ACCESSIBILITY_SETTINGS`.
+4. **Non-Trapping Viewport Blocking:** Overlays must cover only the short-form video viewport container, leaving system back, home gesture, and host-app navigation completely unobstructed, accompanied by an explicit "Back to Feed" action.
+5. **Architectural Fallbacks:** If Google Play reviewers reject viewport-level blocking, the architecture cleanly decouples the event router from the overlay presentation layer, allowing zero-friction fallback to either (a) a soft intervention banner / floating nudge that does not obstruct touches, or (b) an explicit Home Launcher redirect intent (`Intent.CATEGORY_HOME`).
+
+#### Rationale
+- Mitigates Play Store rejection risk.
+- Ensures total transparency and user trust.
+- Eliminates any possibility of accidental UI hijacking or trapping the user.
+
 ---
 
-*Last updated: 2026-10-12*
+*Last updated: 2026-10-20*
