@@ -146,27 +146,34 @@ A naive 5,000ms blanket event suppression window incorrectly drops legitimate qu
 - Eliminates cache invalidation bugs and desynchronization across process restarts and concurrent writes.
 - Preserves complete historical auditability while strictly enforcing zero PII and local-only persistence.
 
-### [DECISION-008] AccessibilityService Google Play Feasibility Gate & Fallback Architecture
+### [DECISION-008] AccessibilityService Google Play Feasibility Gate, Node Lifetime & Fallback Architecture
 
 **Date**: 2026-10-20  
 **Status**: Accepted  
 
 #### Context
 Google Play policy strictly restricts Accessibility API usage. Digital wellbeing apps face rigorous compliance audits:
-1. Setting `isAccessibilityTool="true"` is restricted to applications whose primary purpose is to assist users with disabilities.
-2. Automating blocking overlays over third-party applications risks scrutiny under Google Play's *Device and Network Abuse* and *Unwanted Software* policies if the overlay prevents system navigation or traps the user.
-3. Users must be presented with an in-app prominent disclosure detailing data access boundaries and grant affirmative consent before system settings are opened.
+1. Setting `isAccessibilityTool="true"` is restricted to applications whose primary purpose is to assist users with disabilities. Digital wellbeing apps must not misrepresent themselves as disability tools.
+2. The AccessibilityService must be declared with `android:exported="true"` so the Android OS AccessibilityManagerService can bind to it across processes, but it must be strictly protected by `android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"` so no unauthorized app can access it.
+3. On Android API 33+ (Android 13+), `AccessibilityNodeInfo.recycle()` is deprecated and a no-op; framework node memory must be managed via zero retention rather than obsolete pooling methods.
+4. Automating blocking overlays over third-party applications risks scrutiny under Google Play's *Device and Network Abuse* and *Unwanted Software* policies if the overlay prevents system navigation or traps the user. Automatic home redirection cannot be assumed compliant without documented review.
+5. Users must be presented with an in-app prominent disclosure detailing data access boundaries and grant affirmative consent before system settings are opened.
 
 #### Decision
 1. **Play Policy Classification:** Explicitly declare `android:isAccessibilityTool="false"`. ScrollGuard is a digital wellbeing tool, not an assistive technology for disabilities.
-2. **Least Privilege Configuration:** Register exclusively for `com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`. Event types are restricted strictly to `typeWindowContentChanged` and `typeWindowStateChanged`. Explicitly disable gestures (`canPerformGestures="false"`) and screenshots (`canTakeScreenshot="false"`).
-3. **Mandatory In-App Disclosure:** Display a prominent, full-screen disclosure detailing the narrow structural inspection boundary, zero text/video collection, and 100% offline local processing. Require affirmative user action ("Agree & Enable") before opening `Settings.ACTION_ACCESSIBILITY_SETTINGS`.
-4. **Non-Trapping Viewport Blocking:** Overlays must cover only the short-form video viewport container, leaving system back, home gesture, and host-app navigation completely unobstructed, accompanied by an explicit "Back to Feed" action.
-5. **Architectural Fallbacks:** If Google Play reviewers reject viewport-level blocking, the architecture cleanly decouples the event router from the overlay presentation layer, allowing zero-friction fallback to either (a) a soft intervention banner / floating nudge that does not obstruct touches, or (b) an explicit Home Launcher redirect intent (`Intent.CATEGORY_HOME`).
+2. **Manifest Binding & Export:** Declare `ScrollGuardAccessibilityService` with `android:exported="true"` and protect it with `android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"` and an explicit `android.accessibilityservice.AccessibilityService` intent filter.
+3. **Least Privilege Configuration:** Register exclusively for `com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`. Event types are restricted strictly to `typeWindowContentChanged` and `typeWindowStateChanged`. Explicitly disable gestures (`canPerformGestures="false"`) and screenshots (`canTakeScreenshot="false"`). Enable `canRetrieveWindowContent="true"` strictly for container structural inspection.
+4. **Short-Lived Node Processing Strategy:** Enforce a zero-retention rule for `AccessibilityNodeInfo` instances. Never retain nodes in collections, caches, or background threads. Extract only normalized structural primitives into immutable value objects. Do not depend on `recycle()` on API 33+. Never read or log text, captions, comments, messages, or URLs.
+5. **Mandatory In-App Disclosure:** Display a prominent, full-screen disclosure detailing the narrow structural inspection boundary, zero text/video collection, and 100% offline local processing. Require affirmative user action ("Agree & Continue") before opening `Settings.ACTION_ACCESSIBILITY_SETTINGS`.
+6. **Compliant Fallback & Decoupled Architecture:** 
+   - Primary: Context-aware viewport overlay with unobstructed system back/home gestures and an explicit "Back to Feed" intent.
+   - Designated Compliant Fallback: Non-intercepting soft-intervention (floating status badge, top warning banner, and haptic alerts with zero touch interception).
+   - Do NOT assume automatic Home launcher redirect is compliant without documented review.
+   - Keep detection, event routing, and enforcement strictly decoupled so the policy-approved presentation can be selected without modifying core architecture.
 
 #### Rationale
-- Mitigates Play Store rejection risk.
-- Ensures total transparency and user trust.
+- Complies fully with Google Play Accessibility and Device Abuse policies.
+- Ensures memory safety across API 26 through 36 without relying on deprecated framework APIs.
 - Eliminates any possibility of accidental UI hijacking or trapping the user.
 
 ---

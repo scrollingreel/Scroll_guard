@@ -7,12 +7,12 @@ depends_on:
 files_modified:
   - app/src/main/kotlin/com/scrollguard/android/accessibility/ScrollGuardAccessibilityService.kt
   - app/src/main/kotlin/com/scrollguard/android/accessibility/AccessibilityEventRouter.kt
-  - app/src/main/kotlin/com/scrollguard/android/accessibility/AccessibilityNodeRecycler.kt
+  - app/src/main/kotlin/com/scrollguard/android/accessibility/ShortLivedNodeProcessor.kt
   - app/src/main/kotlin/com/scrollguard/android/accessibility/PrivacySafeLogger.kt
   - core/data/src/main/kotlin/com/scrollguard/core/data/repository/AccessibilityStateRepositoryImpl.kt
   - core/data/src/main/kotlin/com/scrollguard/core/data/di/DataModule.kt
   - app/src/test/kotlin/com/scrollguard/android/accessibility/AccessibilityEventRouterTest.kt
-  - app/src/test/kotlin/com/scrollguard/android/accessibility/AccessibilityNodeRecyclerTest.kt
+  - app/src/test/kotlin/com/scrollguard/android/accessibility/ShortLivedNodeProcessorTest.kt
 autonomous: true
 user_setup: []
 
@@ -21,19 +21,20 @@ must_haves:
     - "ScrollGuardAccessibilityService manages connection lifecycle and updates AccessibilityStateRepository"
     - "AccessibilityEventRouter strictly routes events from Instagram, YouTube, and Facebook, silently dropping all other packages"
     - "Null, stale, or malformed events are handled gracefully without exceptions"
-    - "AccessibilityNodeRecycler guarantees immediate recycling of native AccessibilityNodeInfo handles"
+    - "ShortLivedNodeProcessor guarantees zero retention of AccessibilityNodeInfo instances across event dispatches"
+    - "ShortLivedNodeProcessor extracts only normalized structural primitives, never depending on deprecated recycle() on API 33+"
     - "PrivacySafeLogger strictly forbids logging node text, user comments, messages, or URLs"
   artifacts:
     - "app/src/main/kotlin/com/scrollguard/android/accessibility/ScrollGuardAccessibilityService.kt exists"
     - "app/src/main/kotlin/com/scrollguard/android/accessibility/AccessibilityEventRouter.kt exists"
-    - "app/src/main/kotlin/com/scrollguard/android/accessibility/AccessibilityNodeRecycler.kt exists"
+    - "app/src/main/kotlin/com/scrollguard/android/accessibility/ShortLivedNodeProcessor.kt exists"
     - "core/data/src/main/kotlin/com/scrollguard/core/data/repository/AccessibilityStateRepositoryImpl.kt exists"
 ---
 
-# Plan 4.2: Service Lifecycle, Package Router & Node Memory Safety Guard (Wave 2)
+# Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor (Wave 2)
 
 <objective>
-Implement the concrete `ScrollGuardAccessibilityService`, the package-filtered `AccessibilityEventRouter`, native node memory safety guard (`AccessibilityNodeRecycler`), privacy-safe diagnostic logging, and the live `AccessibilityStateRepositoryImpl` connecting Android OS settings to reactive domain state.
+Implement the concrete `ScrollGuardAccessibilityService`, the package-filtered `AccessibilityEventRouter`, a zero-retention `ShortLivedNodeProcessor` that extracts only normalized structural container evidence without retaining framework nodes or relying on deprecated `recycle()` (API 33+), privacy-safe diagnostic logging, and the live `AccessibilityStateRepositoryImpl`.
 </objective>
 
 <context>
@@ -76,16 +77,22 @@ Load for context:
 </task>
 
 <task type="auto">
-  <name>Implement Node Recycler & Privacy-Safe Diagnostic Logger</name>
+  <name>Implement Short-Lived Node Processor & Privacy-Safe Logger</name>
   <files>
-    app/src/main/kotlin/com/scrollguard/android/accessibility/AccessibilityNodeRecycler.kt
+    app/src/main/kotlin/com/scrollguard/android/accessibility/ShortLivedNodeProcessor.kt
     app/src/main/kotlin/com/scrollguard/android/accessibility/PrivacySafeLogger.kt
-    app/src/test/kotlin/com/scrollguard/android/accessibility/AccessibilityNodeRecyclerTest.kt
+    app/src/test/kotlin/com/scrollguard/android/accessibility/ShortLivedNodeProcessorTest.kt
   </files>
   <action>
-    1. Implement `AccessibilityNodeRecycler`:
-       - Inline function `useNode(node: AccessibilityNodeInfo?, block: (AccessibilityNodeInfo) -> Unit)` that invokes `node.recycle()` in a `finally` block if `node != null`.
-       - Helper `safeRecycle(node: AccessibilityNodeInfo?)` that swallows native illegal state exceptions if already recycled.
+    1. Implement `ShortLivedNodeProcessor`:
+       - Document API level cleanup differences:
+         - On API 33+ (Android 13+), `AccessibilityNodeInfo.recycle()` is deprecated and a no-op; framework handles node lifecycle.
+         - On API 26-32, `recycle()` was standard.
+       - Enforce the Zero-Retention Strategy:
+         - Inline function `inspect(root: AccessibilityNodeInfo?, block: (AccessibilityNodeInfo) -> Unit)`
+         - Never store `AccessibilityNodeInfo` references across event boundaries, in static fields, or in async coroutines.
+         - Extract ONLY normalized structural evidence (container view ID resource name, class name string, child count) into lightweight immutable value objects (`NodeStructureEvidence`).
+         - Strictly forbid reading or extracting `node.text`, `node.contentDescription`, captions, URLs, or message contents.
     2. Implement `PrivacySafeLogger`:
        - Debug logging utility that logs ONLY:
          - Event package name (`ShortVideoApp`)
@@ -93,13 +100,13 @@ Load for context:
          - Timestamp
          - Node count / depth
        - Strictly sanitizes: throws error or strips if any string contains text, URLs, or potential PII.
-    3. Implement `AccessibilityNodeRecyclerTest` validating that node instances are always recycled.
+    3. Implement `ShortLivedNodeProcessorTest` validating zero node retention and structural-only extraction.
   </action>
   <verify>
-    .\gradlew.bat :app:testDebugUnitTest --tests "*AccessibilityNodeRecyclerTest*"
+    .\gradlew.bat :app:testDebugUnitTest --tests "*ShortLivedNodeProcessorTest*"
   </verify>
   <done>
-    Native node memory recycler and privacy logger are implemented.
+    Zero-retention node processing and privacy logging pass unit tests.
   </done>
 </task>
 
@@ -151,11 +158,12 @@ Load for context:
 After all tasks complete, verify:
 - [ ] `AccessibilityEventRouter` correctly routes events for `com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`.
 - [ ] Events from other packages are rejected with zero side-effects.
-- [ ] Native node references are safely recycled.
+- [ ] `ShortLivedNodeProcessor` retains zero node instances across dispatches and extracts only structural primitives.
+- [ ] Memory safety does not depend on deprecated `recycle()` on API 33+.
 - [ ] Service lifecycle connects and updates `AccessibilityStateRepository`.
 </must_haves>
 
 <success_criteria>
-- [ ] Router and node recycler pass unit tests under Robolectric.
+- [ ] Router and node processor pass unit tests under Robolectric.
 - [ ] Zero raw UI text or node contents logged.
 </success_criteria>

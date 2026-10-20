@@ -10,6 +10,7 @@ ScrollGuard is an on-device digital wellbeing application engineered to help sma
 The `AccessibilityService` is employed for one strictly delimited technical capability:
 - **Detecting when the active foreground screen enters and transitions within short-form video container surfaces** in three specific third-party applications (`com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`).
 - The service does **not** automate user inputs, does **not** bypass security controls, does **not** capture audio/video, does **not** monitor private communications, and does **not** transmit any telemetry off the device.
+- **Accurate Tool Classification:** ScrollGuard is a digital wellbeing tool, **not** an assistive technology for individuals with disabilities. It must **never** be misrepresented as a disability-assistance tool (`android:isAccessibilityTool="false"` is strictly enforced).
 
 ---
 
@@ -65,7 +66,7 @@ To satisfy Google Play's Accessibility API Policy and User Data Policy:
      * What data is processed (only view container layout signatures).
      * What data is NOT processed (no personal text, messages, passwords, or videos).
      * That no data is collected, stored remotely, or transmitted.
-     * An affirmative action button (e.g., "Agree & Enable") with an option to decline.
+     * An affirmative action button (e.g., "Agree & Continue") with an option to decline.
 3. **Play Console Accessibility Declaration Form:**
    - Category selected: *App functionality / Digital Wellbeing*.
    - Disclosure URL and exact in-app disclosure copy submitted.
@@ -82,6 +83,7 @@ Under Google Play's *Device and Network Abuse* and *Unwanted Software* policies:
 - *"Apps must not interfere with, disrupt, damage, or provide unauthorized access to other apps or services."*
 - *"Apps must not prevent users from navigating away from an app or trap the user."*
 - Automatically rendering an un-dismissible, full-screen overlay over a third-party app (Instagram/YouTube) can trigger policy flags if the reviewer deems it "interface hijacking" or "interfering with normal operation of third-party software."
+- **Important Note on Home Launcher Redirects:** Automatically redirecting the user to the Android Home screen (`Intent.CATEGORY_HOME`) without explicit user interaction cannot be assumed compliant without formal documented policy review, as unprompted task switching can also be categorized as unexpected or disruptive third-party interference.
 
 #### Risk Mitigation & Architectural Fallback Strategy:
 
@@ -96,36 +98,37 @@ Under Google Play's *Device and Network Abuse* and *Unwanted Software* policies:
                         │ YES                                           │ NO (Policy Fallback)
                         ▼                                               ▼
        ┌─────────────────────────────────┐             ┌─────────────────────────────────┐
-       │ Primary: Context-Aware Overlay  │             │ Compliant Fallback Strategies   │
+       │ Primary: Context-Aware Overlay  │             │ Designated Compliant Fallback   │
        │                                 │             │                                 │
-       │ • Covers ONLY reel viewport     │             │ A: Soft Intervention Banner     │
-       │ • System back/home unobstructed │             │    • Non-blocking floating pill │
-       │ • Explicit "Back to Feed" intent│             │    • Top nudge: "Limit reached" │
-       │ • Immediate dismiss on nav away │             │    • Haptic & system alert      │
-       └─────────────────────────────────┘             │                                 │
-                                                       │ B: Home Launcher Redirect       │
-                                                       │    • Explicit Home Intent       │
-                                                       │    • Zero overlay over 3rd party│
-                                                       └─────────────────────────────────┘
+       │ • Covers ONLY reel viewport     │             │ Non-Intercepting Soft Nudge:    │
+       │ • System back/home unobstructed │             │ • Non-blocking floating badge   │
+       │ • Explicit "Back to Feed" intent│             │ • Top banner: "Limit reached"   │
+       │ • Immediate dismiss on nav away │             │ • Haptic alert & notification   │
+       │                                 │             │ • Zero touch interception       │
+       └─────────────────────────────────┘             └─────────────────────────────────┘
 ```
 
-1. **Primary Compliant Design (Non-Trapping Context-Aware Overlay):**
+1. **Primary Compliant Design (Non-Trapping Context-Aware Viewport Overlay):**
    - Anchored via `TYPE_ACCESSIBILITY_OVERLAY` strictly over the video viewport.
    - Never blocks system navigation gestures, notification shade, or Android home bar.
    - Includes an explicit, prominent user action: *"Back to Feed"* / *"Exit Reels"*.
    - When the user taps the action or uses the system back gesture to leave the reel container, the overlay is dismissed within 16ms.
-2. **Compliant Fallback A (Soft Intervention Nudge):**
-   - If Play reviewers reject hard viewport blocking, the system shifts to a non-obstructive floating status badge and top warning banner (*"Daily limit reached — Time for a break"*), paired with haptic feedback and an Android system notification, without intercepting touch events.
-3. **Compliant Fallback B (Home Launcher Redirect):**
-   - When a limit is breached on a short-video surface, the app fires an explicit `Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)` intent, gracefully escorting the user back to their Android home screen rather than drawing over the third-party window.
-4. **Architectural Decoupling Requirement:**
-   - In Phase 4, the service foundation and event router must **never** be tightly coupled to an overlay window manager. The service routes events to an abstract consumer. This ensures switching between the primary overlay, soft nudge banner, or home redirect in Phase 6 requires zero alterations to the accessibility foundation.
+2. **Designated Compliant Fallback (Non-Intercepting Soft Intervention):**
+   - If Google Play review rejects a hard-blocking overlay over third-party surfaces, the primary fallback is a **non-intercepting soft intervention**:
+     * A persistent floating counter badge and non-obstructive top warning strip (*"Daily limit reached — Time to pause"*).
+     * System notification and gentle haptic feedback alerting the user.
+     * **Zero touch interception:** Does not block, trap, or prevent user interactions with the underlying screen, eliminating any Device and Network Abuse violation.
+3. **Decoupled Architecture Mandate:**
+   - In Phase 4, the service foundation and event router are **strictly decoupled** from the enforcement presentation layer:
+     - `AccessibilityEventRouter` communicates only with an abstract `ShortVideoEventConsumer`.
+     - It has zero direct dependencies on window managers, overlays, or task redirection.
+     - In Phase 6, whether the app renders a viewport overlay or a non-intercepting soft nudge requires zero architectural changes to the accessibility service foundation or Phase 5 detection engine.
 
 ---
 
 ## 2. Technical Architecture & Module Structure
 
-Phase 4 establishes the accessibility infrastructure inside `:app` (or `:core:accessibility`), interfacing cleanly with the completed `:core:domain` and `:core:data` layers.
+Phase 4 establishes the accessibility infrastructure inside `:app`, interfacing cleanly with the completed `:core:domain` and `:core:data` layers.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -136,13 +139,13 @@ Phase 4 establishes the accessibility infrastructure inside `:app` (or `:core:ac
 │  │                                                                        │  │
 │  │  ┌──────────────────────────────────┐  ┌────────────────────────────┐  │  │
 │  │  │ ScrollGuardAccessibilityService  │  │  AccessibilityEventRouter  │  │  │
-│  │  │ (Lifecycle, Bindings, ServiceInfo)│  │ (Strict Package Filter)    │  │  │
+│  │  │ (Lifecycle, ServiceInfo, State)  │  │ (Strict Package Filter)    │  │  │
 │  │  └────────────────┬─────────────────┘  └─────────────┬──────────────┘  │  │
 │  │                   │                                  │                 │  │
 │  │                   ▼                                  ▼                 │  │
 │  │  ┌──────────────────────────────────┐  ┌────────────────────────────┐  │  │
-│  │  │    AccessibilityNodeRecycler     │  │     PrivacySafeLogger      │  │  │
-│  │  │    (Native Memory Safety Guard)  │  │ (Zero Raw Content Logging) │  │  │
+│  │  │     ShortLivedNodeProcessor      │  │     PrivacySafeLogger      │  │  │
+│  │  │   (Zero-Retention Scope Handler) │  │ (Zero Raw Content Logging) │  │  │
 │  │  └──────────────────────────────────┘  └────────────────────────────┘  │  │
 │  └────────────────────────────────────────────────────────────────────────┘  │
 │                                                                              │
@@ -169,9 +172,48 @@ Phase 4 establishes the accessibility infrastructure inside `:app` (or `:core:ac
 
 ---
 
-## 3. Service Configuration & Manifest Specifications
+## 3. Accessibility Node Lifetime & Memory Management Strategy
 
-### 3.1 `accessibility_service_config.xml`
+### 3.1 Framework Behavior Across API Levels (API 26 to API 36)
+- **API 33+ (Android 13+):** `AccessibilityNodeInfo.recycle()` is officially **deprecated and a no-op**. The framework no longer maintains an internal object pool; node instances are managed entirely by the Android OS IPC framework and standard JVM garbage collection. Calling `recycle()` on API 33+ has zero effect.
+- **API 26–32 (Android 8.0–12L):** `recycle()` was previously used to return instances to a framework pool.
+
+### 3.2 ScrollGuard Short-Lived Processing Strategy (Zero-Retention Invariant)
+To guarantee 100% memory safety and prevent native heap exhaustion across all supported API levels (minSdk 26 through targetSdk 36):
+1. **Zero Retention:** `AccessibilityNodeInfo` references must **never** be stored in static variables, long-lived collections, caches, coroutine contexts, or background threads.
+2. **Immediate Scope Termination:** Node instances are accessed only within an immediate, synchronous processing block (`ShortLivedNodeProcessor.inspect(...)`). Once the block completes, the reference is discarded immediately to allow JVM GC and Android framework cleanup.
+3. **Normalized Evidence Extraction:** The processor extracts only primitive structural evidence (e.g. view class name string, view ID resource name, child count) into lightweight, immutable data structures, never holding the underlying framework node.
+4. **Zero Content Extraction:** Raw text (`node.text`), content descriptions (`node.contentDescription`), URLs, captions, messages, and user comments are **never** read or extracted into memory.
+
+---
+
+## 4. Service Configuration & Manifest Specifications
+
+### 4.1 Manifest Declaration (Exported + Permission Protected)
+Location: `app/src/main/AndroidManifest.xml`
+
+```xml
+<service
+    android:name=".accessibility.ScrollGuardAccessibilityService"
+    android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+    android:exported="true"
+    android:label="@string/accessibility_service_label">
+    <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+    </intent-filter>
+    <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/accessibility_service_config" />
+</service>
+```
+
+#### Security & Framework Requirements:
+- **`android:exported="true"` is mandatory:** The Android system server (`AccessibilityManagerService`) runs in a separate system process and must bind to the service. Setting `exported="false"` prevents the Android OS from ever starting or binding the service.
+- **`android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"` is mandatory:** This permission has `signature` protection level. Only the Android OS itself can hold this permission; no third-party app can bind to or communicate with the service. This completely protects the exported service from unauthorized invocation.
+
+---
+
+### 4.2 `accessibility_service_config.xml`
 Location: `app/src/main/res/xml/accessibility_service_config.xml`
 
 ```xml
@@ -190,39 +232,19 @@ Location: `app/src/main/res/xml/accessibility_service_config.xml`
     android:isAccessibilityTool="false" />
 ```
 
-#### Key Attribute Rationale:
+#### Attribute Rationale:
 - `android:packageNames`: The Android OS discards accessibility events from all packages outside Instagram, YouTube, and Facebook before they reach ScrollGuard's process.
 - `android:accessibilityEventTypes`: Limited strictly to `typeWindowContentChanged` and `typeWindowStateChanged`. `typeAllMask` is strictly prohibited.
-- `android:notificationTimeout="100"`: Batches rapid window content mutations at 100ms intervals, mitigating UI thread jitter.
+- `android:canRetrieveWindowContent="true"`: Enabled solely because structural UI inspection of container signatures is required to detect short-video viewports.
 - `android:canPerformGestures="false"`: Ensures the service cannot inject touch events or automated back-presses.
 - `android:canTakeScreenshot="false"`: Confirms no screenshot capability is requested.
 - `android:isAccessibilityTool="false"`: Mandated by Google Play policy for digital wellbeing tools.
 
 ---
 
-### 3.2 Manifest Declaration
-Location: `app/src/main/AndroidManifest.xml`
+## 5. Consent & Service State Lifecycle
 
-```xml
-<service
-    android:name=".accessibility.ScrollGuardAccessibilityService"
-    android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-    android:exported="false"
-    android:label="@string/accessibility_service_label">
-    <intent-filter>
-        <action android:name="android.accessibilityservice.AccessibilityService" />
-    </intent-filter>
-    <meta-data
-        android:name="android.accessibilityservice"
-        android:resource="@xml/accessibility_service_config" />
-</service>
-```
-
----
-
-## 4. Consent & Service State Lifecycle
-
-### 4.1 State Machine
+### 5.1 State Machine
 The accessibility service state is represented as a formal sealed class in `:core:domain`:
 
 ```kotlin
@@ -234,30 +256,30 @@ sealed class AccessibilityServiceState {
 }
 ```
 
-### 4.2 Lifecycle Guarantees
-1. **Never Enable Before Consent:** The application will **never** invoke `Settings.ACTION_ACCESSIBILITY_SETTINGS` until the user has clicked "Agree & Enable" on the Prominent Disclosure Screen, recording `isConsentGranted = true` in DataStore.
+### 5.2 Lifecycle Guarantees
+1. **Never Enable Before Consent:** The application will **never** invoke `Settings.ACTION_ACCESSIBILITY_SETTINGS` until the user has clicked "Agree & Continue" on the Prominent Disclosure Screen, recording `isConsentGranted = true` in DataStore.
 2. **Graceful Degradation:** If the user revokes consent or turns off the service in Android Settings:
    - `AccessibilityStateRepository` immediately updates to `DisabledInSettings`.
    - The app UI updates its status indicators gracefully.
    - No crash, no background retry loop, and no aggressive nag dialogs.
-3. **Native Memory Safety:** `AccessibilityNodeInfo` instances are recycled immediately via `AccessibilityNodeRecycler.useNode { ... }` or `node.recycle()`. Native node handles are never retained in static or long-lived collections.
+3. **User Agency & Disabling:** The app provides a dedicated status screen with instructions on how to disable or uninstall ScrollGuard at any time without hindrance.
 
 ---
 
-## 5. Testing Strategy & Tiered Execution
+## 6. Testing Strategy & Tiered Execution
 
 | Test Category | Target Component | Execution Environment | Verifications |
 |---|---|---|---|
 | **Unit Tests (Router)** | `AccessibilityEventRouterTest` | Host JVM / Robolectric | - Dispatches Instagram, YouTube, Facebook events.<br>- Rejects arbitrary third-party packages.<br>- Discards null, stale, or malformed events.<br>- Throttles duplicate rapid window events. |
 | **Unit Tests (Consent & State)** | `ConsentRepositoryTest`, `AccessibilityStateRepositoryTest` | Host JVM / Robolectric | - Consent persistence and retrieval via in-memory DataStore.<br>- State mapping when service connects/disconnects.<br>- Service enabled check via `AccessibilityManager`. |
 | **Privacy & Sanitization** | `PrivacySafeLoggerTest` | Host JVM | - Asserts logs contain only package name and event type.<br>- Asserts raw text, titles, URLs, and captions are stripped. |
-| **Node Memory Safety** | `AccessibilityNodeRecyclerTest` | Host JVM / Robolectric | - Asserts all traversed `AccessibilityNodeInfo` objects are recycled.<br>- Zero memory leaks across simulated rapid event cycles. |
-| **Integration & Build** | Full Project Build | Host JVM / Gradle | - `testDebugUnitTest` passes across all modules.<br>- `assembleDebug` builds valid debug APK.<br>- `lintDebug` passes with 0 errors.<br>- `verify-android-env.ps1` verifies ZERO INTERNET and valid service manifest declarations. |
+| **Node Memory Safety** | `ShortLivedNodeProcessorTest` | Host JVM / Robolectric | - Asserts zero retention of node instances after processing.<br>- Asserts only structural primitives are extracted.<br>- Zero memory leaks across simulated rapid event cycles. |
+| **Integration & Build** | Full Project Build | Host JVM / Gradle | - `testDebugUnitTest` passes across all modules.<br>- `assembleDebug` builds valid debug APK.<br>- `lintDebug` passes with 0 errors.<br>- `verify-android-env.ps1` verifies `exported="true"`, `BIND_ACCESSIBILITY_SERVICE`, and ZERO INTERNET. |
 | **Manual / On-Device (Documented)** | Service Binding & Settings Intent | Real Device / AVD | - Tapping "Enable" on Disclosure Screen opens Accessibility Settings.<br>- System Settings displays correct label and description.<br>- Toggling switch connects `ScrollGuardAccessibilityService`. |
 
 ---
 
-## 6. Wave Breakdown & Plan Decompositions
+## 7. Wave Breakdown & Plan Decompositions
 
 Phase 4 is structured into **4 sequential waves**:
 
@@ -265,11 +287,11 @@ Phase 4 is structured into **4 sequential waves**:
    - Policy review documentation in repository.
    - Define `AccessibilityServiceState`, `AccessibilityStateRepository`, and `ConsentRepository` in `:core:domain`.
    - Implement `ConsentRepositoryImpl` and DataStore keys in `:core:data`.
-   - Author `accessibility_service_config.xml` and manifest service declaration.
-2. **Wave 2 — Plan 4.2: Service Lifecycle, Package Router & Node Memory Safety Guard**
+   - Author `accessibility_service_config.xml` and manifest service declaration (`exported="true"`, `BIND_ACCESSIBILITY_SERVICE`).
+2. **Wave 2 — Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor**
    - Implement `ScrollGuardAccessibilityService` with Hilt injection.
    - Implement `AccessibilityEventRouter` with package filtering and `ShortVideoEventConsumer` interface.
-   - Implement `AccessibilityNodeRecycler` and `PrivacySafeLogger`.
+   - Implement `ShortLivedNodeProcessor` (zero-retention node processing) and `PrivacySafeLogger`.
 3. **Wave 3 — Plan 4.3: Prominent Disclosure Screen, Affirmative Consent & Service Status UI**
    - Implement `ProminentDisclosureScreen` adhering to Google Play disclosure policy.
    - Implement `ServiceStatusCard` with live state observer and settings intent launcher.
