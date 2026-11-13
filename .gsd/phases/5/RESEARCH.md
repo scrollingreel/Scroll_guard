@@ -4,7 +4,7 @@
 
 Phase 5 introduces the core intelligence of ScrollGuard: detecting genuine short-form video consumption across Instagram Reels (`com.instagram.android`), YouTube Shorts (`com.google.android.youtube`), and Facebook Reels (`com.facebook.katana`) with high precision, minimal latency (<16ms), and zero privacy leakage.
 
-Following **DECISION-003**, the engine is governed by the golden rule:
+Following **DECISION-003** and **DECISION-009**, the engine is governed by the golden rule:
 > **False Negatives > False Positives**  
 > *It is far better to miss counting a video than to mistakenly count a comment section scroll, a feed refresh, a direct message conversation, or a profile visit.*
 
@@ -17,8 +17,8 @@ Following **DECISION-003**, the engine is governed by the golden rule:
 | **REQ-04** | Instagram Reels state machine | Detect unique reel item transitions; ignore comments, shares, audio pages, profiles, and replays. |
 | **REQ-05** | YouTube Shorts state machine | Detect unique shorts item transitions; ignore engagement panels, sound trays, watch players, and home feed. |
 | **REQ-06** | Facebook Reels state machine | Detect unique Facebook reels item transitions; ignore feed lists, watch feeds, stories, and comments flyouts. |
-| **REQ-07** | Multi-signal heuristic & confidence scoring | Strong (0.85–1.00), Structural (0.60–0.84), Ambiguous (<0.60). Only transitions exceeding the confidence threshold count. |
-| **REQ-08** | Detector health monitoring system | Rolling evaluation window flagging layout shifts and confidence degradation safely without miscounting. |
+| **REQ-07** | Multi-signal heuristic & confidence calibration | Configurable threshold (0.75 default), per-platform calibration, strict negative override, and return `UNKNOWN` when ambiguous. |
+| **REQ-08** | Independent per-app health monitoring | Rolling 50-evaluation window per app with hysteresis; distinguishes `Healthy`, `UNKNOWN`, `Degraded`, and `Unavailable`. |
 | **REQ-17** | Diagnostic Developer Mode | Ephemeral, privacy-safe ring buffer of structural detector events for on-device calibration with 0 text/PII. |
 | **NFR-02** | Latency constraint | Single-event processing latency < 16ms to avoid Android frame drops. |
 | **NFR-03** | Zero PII constraint | No node text, captions, comments, or URLs are ever extracted, logged, or retained. |
@@ -36,7 +36,7 @@ Social platforms frequently obfuscate class names and update resource IDs. There
 - **Positive Signatures (Reel Player)**:
   - Vertical pager: `ViewPager2`, `ReboundViewPager`, or `RecyclerView` with `clips_viewer`, `reel_viewer_container`, `layout_clips_item_container`, `reels_viewer_pager`.
   - Child layout: Fullscreen aspect ratio with an overlay action column (like, comment, share, audio buttons) positioned along the right edge.
-- **Negative Signatures (Must Ignore)**:
+- **Negative Signatures (Must Ignore - Immediate Override)**:
   - Comments Bottom Sheet: `bottom_sheet_container`, `comments_recycler_view`, `comment_thread`, `comment_composer`. When present, state machine transitions to `CommentsOpen` and suppresses all scroll events.
   - Direct Messages: `direct_thread_layout`, `direct_message_list`, `message_composer`.
   - Main Feed / Stories: `feed_tab`, `feed_recycler_view`, `stories_tray`, `story_viewer` (horizontal pager).
@@ -46,7 +46,7 @@ Social platforms frequently obfuscate class names and update resource IDs. There
 - **Positive Signatures (Shorts Player)**:
   - Vertical pager: `reel_recycler_view`, `shorts_container`, `reel_player_page_view`, `shorts_player_container`.
   - Controls overlay: `reel_player_overlay`, `shorts_actions_container`, right-hand vertical engagement buttons.
-- **Negative Signatures (Must Ignore)**:
+- **Negative Signatures (Must Ignore - Immediate Override)**:
   - Engagement Panels (Comments / Description): `engagement_panel`, `comment_section`, `comments_list`. Suppresses short counting when panel is active.
   - Long-Form Player: `watch_while_layout`, `player_fragment_container`, `player_view` (standard 16:9 player with scrubbing timeline).
   - Home & Subscription Feeds: `results_recycler_view`, `feed_view`, channel lists.
@@ -56,7 +56,7 @@ Social platforms frequently obfuscate class names and update resource IDs. There
 - **Positive Signatures (Reels Player)**:
   - Vertical pager: `fb_shorts_container`, `fb_reels_viewer`, `reels_page_container`, `viewpager`.
   - Right-edge reaction container: `reels_action_bar`, `reels_overlay_container`.
-- **Negative Signatures (Must Ignore)**:
+- **Negative Signatures (Must Ignore - Immediate Override)**:
   - Comments Flyout: `comments_flyout_container`, `flyout_fragment_container`.
   - Standard News Feed: `news_feed_stream`, `feed_recycler_view`.
   - Stories Tray: `stories_viewer_container`.
@@ -64,11 +64,18 @@ Social platforms frequently obfuscate class names and update resource IDs. There
 
 ---
 
-## 3. State Machine Architecture
+## 3. State Machine Architecture & Restart Baseline
 
 Each platform detector implements a deterministic finite state machine (FSM):
 
 ```
+                     +---------------------------------------+
+                     |            UNINITIALIZED              |
+                     +---------------------------------------+
+                                         |
+                       [Service Connect / Cold Start]
+                       [Establish Structural Baseline]
+                                         v
                      +---------------------------------------+
                      |                 IDLE                  |
                      +---------------------------------------+
@@ -85,7 +92,7 @@ Each platform detector implements a deterministic finite state machine (FSM):
              | EVALUATING_ITEM   | | COMMENTS_OPEN | |     IDLE      |         |
              +-------------------+ +---------------+ +---------------+         |
                        |                   |                                   |
-              [Confidence >= 0.75]         +-----------------------------------+
+              [Confidence >= Thresh]       +-----------------------------------+
                        v
              +-------------------+
              | EMIT CONFIRMED    |
@@ -94,6 +101,7 @@ Each platform detector implements a deterministic finite state machine (FSM):
 ```
 
 ### State Definitions
+- `Uninitialized`: Service just bound or process restarted. First observation captures an ephemeral baseline fingerprint without incrementing counters, preventing false counts on launch.
 - `Idle`: Host application is active, but user is on feed, profile, settings, or DMs. Overlays should be dismissed.
 - `InShortMode`: User is actively viewing short-form video. Floating counter should be visible.
 - `CommentsOpen`: User opened comments, shares, or dialogs over the short video. Event counting is paused; scroll events inside comments are ignored.
@@ -101,86 +109,93 @@ Each platform detector implements a deterministic finite state machine (FSM):
 
 ---
 
-## 4. Multi-Signal Heuristic & Confidence Scoring
+## 4. Confidence Calibration & Heuristic Scoring (Amendment 1)
 
-Confidence score $C \in [0.0, 1.0]$ is computed as a weighted sum of independent structural signals:
-
-$$C = w_{\text{container}} S_{\text{container}} + w_{\text{structure}} S_{\text{structure}} + w_{\text{action}} S_{\text{action}} - w_{\text{exclusion}} S_{\text{exclusion}}$$
-
-| Signal | Weight | Description |
-|--------|--------|-------------|
-| $S_{\text{container}}$ | 0.40 | Positive match on known platform reel/short pager or container class/viewId. |
-| $S_{\text{structure}}$ | 0.30 | Single full-viewport vertical paging item with scrollable container and expected depth. |
-| $S_{\text{action}}$ | 0.20 | Presence of lateral overlay action buttons (like/comment/share column). |
-| $S_{\text{motion}}$ | 0.10 | Validated page displacement / position index change (not a stationary re-layout). |
-| $S_{\text{exclusion}}$ | 1.00 | Immediate override to $C = 0.0$ if comment panel, dialog, DM, or feed container is detected. |
-
-### Decision Thresholds
-- **Confirmed Transition**: $C \ge 0.75$. Generates opaque `eventId` and emits to `ShortVideoEventConsumer`.
-- **Low-Confidence / Ambiguous**: $C < 0.75$. Dropped silently; counter does not increment.
-- **Negative / Exclusion**: $C = 0.0$. Ignored.
+1. **Configurable Thresholds & Platform Calibration**:
+   Confidence score $C \in [0.0, 1.0]$ is evaluated against a platform-calibrated threshold (default: $0.75$). 0.75 is an initial baseline, not an assumed ground truth. Platform detectors accept `PlatformDetectionConfig` permitting per-app threshold adjustments.
+2. **Strict Negative / Exclusion Override**:
+   If *any* exclusion matcher triggers (e.g. comment sheet, DM layout, search bar, dialog), $C$ drops immediately to $0.0$, regardless of positive container scores.
+3. **Outcome Resolution**:
+   - $C \ge \text{threshold}$ and no exclusions $\implies$ `DetectionResult.Confirmed(app, eventId, confidence, timestamp)`
+   - $0.0 < C < \text{threshold}$ or conflicting signals $\implies$ `DetectionResult.Unknown(app, confidence, reason)` (NO count, NO block)
+   - $C = 0.0$ or exclusion active $\implies$ `DetectionResult.Ignored(app, reason)` (NO count)
 
 ---
 
-## 5. Event Idempotency & Unique ID Generation
+## 5. Event Identity & Replay Protection (Amendment 2)
 
-Per **DECISION-007**, ScrollGuard uses opaque `eventId`s rather than blanket time delays.
-For a confirmed transition on platform $A$:
-- **Signature Components**:
-  - App package identifier (`instagram`, `youtube`, `facebook`)
-  - Session epoch bucket or session ID
-  - Distinct item identifier (container child index, structural node layout hash, or sequence counter)
-- **Format**:
-  `"${app.name.lowercase()}_${sessionToken}_${itemSequenceHash}"`
-- **Replay Protection**:
-  If the user stays on the same reel, repeated window layout events generate the *same* item signature, producing an identical `eventId`. Room's SQLite `UNIQUE(eventId)` constraint rejects re-insertion without incrementing counts.
-- **Distinct Swipes**:
-  Moving to the next reel generates a different `itemSequenceHash`, producing a distinct `eventId` that is accepted immediately, even if the swipe occurred < 1,000ms after the prior view.
-
----
-
-## 6. Detector Health & Anomaly Telemetry (REQ-08)
-
-To guard against third-party UI updates breaking detection silently:
-1. **Rolling Evaluation Buffer**: Maintains a fixed-size ring buffer (e.g. 50 most recent evaluations) per platform.
-2. **Health Metrics**:
-   - $\text{Confidence Ratio} = \frac{\sum C_i}{N}$
-   - $\text{Rejection Rate} = \frac{\text{Ambiguous Count}}{N}$
-   - $\text{Active Mismatch Flag}$: Triggered when foreground window belongs to target package and user scrolls, but $C < 0.30$ continuously for $>15$ interactions.
-3. **Health State**:
-   - `Healthy`: Confidence ratio $\ge 0.70$.
-   - `Degraded`: Confidence ratio between $0.40$ and $0.69$, or persistent ambiguous evaluations.
-   - `Unavailable`: Mismatch flag active; indicates third-party app underwent breaking layout overhaul.
-4. **User Protection**: Emits state through `Flow<DetectorHealthMap>`. When degraded or unavailable, notifies user gracefully rather than corrupting usage counts or misfiring blocking overlays.
+Per **DECISION-007** and **DECISION-009**:
+1. **Epoch-Based Replay Protection**:
+   - For an observation epoch (user on reel $N$), all repeated accessibility window callbacks produce the *same* `eventId`.
+   - SQLite `UNIQUE(eventId)` in Room guarantees that repeated insertions fail harmlessly (`OnConflictStrategy.IGNORE`) without incrementing usage counts.
+2. **Rapid Distinct Swipes (< 1,000ms)**:
+   - When the user transitions from reel $N$ to reel $N+1$, the structural layout/displacement delta generates a *distinct* `eventId`.
+   - The event counts immediately regardless of temporal proximity. No blanket time debounce is applied.
+3. **Zero Content Data**:
+   - `eventId` format: `"${app.name.lowercase()}_${sessionToken}_${itemSequenceHash}"`.
+   - Absolutely NO video titles, URLs, creator usernames, audio names, or UI text are used.
+4. **Service / Process Restart Baseline**:
+   - Upon service binding or process restart, the detector initializes to `Uninitialized`.
+   - The current active container is sampled as the baseline. The detector waits for an unambiguous new transition before counting.
 
 ---
 
-## 7. Diagnostic Developer Mode (REQ-17)
+## 6. Independent Per-App Health Telemetry (Amendment 3)
 
-For on-device calibration and debugging without privacy risks:
-- User toggles "Diagnostic Developer Mode" in settings.
-- Memory-only circular ring buffer (max 50 entries):
-  - Target app
-  - Event type & timestamp
-  - Computed confidence score & signal breakdown
-  - FSM state transition (e.g. `InShortMode` -> `CommentsOpen`)
-  - Accepted / Rejected reason code
-- **Strict Privacy Rule**: No node text, content descriptions, captions, or usernames are stored in the diagnostic buffer. Only enum codes, integers, resource ID strings, and confidence floats.
+To ensure reliable, non-flapping health tracking:
+1. **Independent Observers**:
+   Instagram, YouTube, and Facebook each have a dedicated `PlatformHealthObserver` instance.
+2. **Rolling Window of 50 Eligible Evaluations**:
+   Tracks the last 50 evaluations when the target app is in the foreground.
+3. **Health State Distinctions**:
+   - `Healthy`: High ratio of decisive evaluations ($C \ge \text{threshold}$).
+   - `Unknown`: Insufficient evaluations ($< 10$) or high ratio of ambiguous signals without a clear layout mismatch.
+   - `Degraded`: Significant ratio of evaluations fail structural heuristics while user is active in short-video surfaces.
+   - `Unavailable`: Layout signatures permanently fail to match expected containers for $>15$ consecutive scrolls, indicating a platform UI overhaul.
+4. **Hysteresis Logic**:
+   Requires $k = 5$ consecutive evaluations in a different state tier before transitioning health status, preventing rapid flapping between `Healthy` and `Degraded`.
+5. **Privacy & Non-Identifying Guarantees**:
+   Health metrics are strictly local, structural stability diagnostics. They are never presented as global ground-truth accuracy.
+
+---
+
+## 7. Real-Device Validation Protocol (Amendment 4)
+
+While synthetic Robolectric tests prove state machine mechanics and boundary handling, real-device validation is required to ensure production accuracy.
+
+### 7.1 Real-Device Test Matrix
+
+| Platform | Scenario | Expected Behavior |
+|----------|----------|-------------------|
+| Instagram | Enter Reels from Feed tab | State transitions `Idle` -> `InShortMode`; initial reel counted. |
+| Instagram | Fast swipes (< 1s per reel) | Each distinct reel transition is counted. |
+| Instagram | Slow swipe / linger on same reel | Zero duplicate counts. |
+| Instagram | Return to previous reel | Re-viewing previous item within session handled per idempotency rule. |
+| Instagram | Open comments bottom sheet | State transitions to `CommentsOpen`; comment scrolling produces ZERO counts. |
+| Instagram | Open Share sheet / Audio page | State transitions to `DialogActive` or `CommentsOpen`; produces ZERO counts. |
+| Instagram | Navigate to Profile / DMs / Feed | State transitions to `Idle`; all interactions ignored. |
+| YouTube | Enter Shorts from bottom bar | State transitions `Idle` -> `InShortMode`; initial short counted. |
+| YouTube | Open Engagement Panel (Comments) | Comments scroll produces ZERO counts. |
+| YouTube | Watch 16:9 regular video | Long-form player produces `Ignored`; ZERO counts. |
+| Facebook | Enter Reels from Watch tab | State transitions `Idle` -> `InShortMode`; counted. |
+| Facebook | Open Comments flyout dialog | Flyout scrolls produce ZERO counts. |
+| All | Service disconnect & reconnect | Re-establishes baseline without double-counting active item. |
+
+### 7.2 Accessibility Event Configuration Sufficiency
+- ScrollGuard Phase 4 configures:
+  - `typeWindowContentChanged`
+  - `typeWindowStateChanged`
+- Real-device testing will evaluate whether these window events provide sufficient callbacks during vertical swipes.
+- `typeViewScrolled` will be added to `accessibility_service_config.xml` **only if** real-device testing demonstrates that window events fail to trigger during page flips. Configuration remains minimal by default.
 
 ---
 
 ## 8. Wave Breakdown for Phase 5
 
-Following the GSD Planner skill, Phase 5 is decomposed into 3 sequential, atomic plans:
-
 ```
-Wave 1: Plan 5.1 — Core Detector Contracts, State Machine Engine & Developer Mode
+Wave 1: Plan 5.1 — Core Detection Contracts, State Machine Engine & Developer Mode
    ↓
 Wave 2: Plan 5.2 — Platform-Specific Detectors & Synthetic Tree Simulation Tests
    ↓
-Wave 3: Plan 5.3 — Detector Health Observer, Service Integration & Build Verification
+Wave 3: Plan 5.3 — Independent Health Observers, Service Integration, Real-Device Protocol & Verification
 ```
-
-- **Plan 5.1 (Wave 1)**: Pure domain/data contracts for detection results, confidence scores, detector health, diagnostic dev mode repository, and diagnostic ring buffer.
-- **Plan 5.2 (Wave 2)**: Implementation of `InstagramReelsDetector`, `YouTubeShortsDetector`, `FacebookReelsDetector`, and `CompositeShortVideoDetector` with exhaustive synthetic node tree simulation tests.
-- **Plan 5.3 (Wave 3)**: Implementation of `DetectorHealthObserver`, wiring into `AccessibilityEventRouter` and `ScrollGuardAccessibilityService`, diagnostic UI cards in app, and full multi-module build/lint verification.

@@ -178,4 +178,45 @@ Google Play policy strictly restricts Accessibility API usage. Digital wellbeing
 
 ---
 
-*Last updated: 2026-10-20*
+### [DECISION-009] Confidence Calibration, Epoch-Based Event Identity & Per-App Health Telemetry
+
+**Date**: 2026-11-13  
+**Status**: Accepted  
+
+#### Context
+Social video detection requires high accuracy while accommodating platform layout variations and avoiding erratic state oscillation:
+1. Rigid global thresholds fail to account for differing obfuscation levels between Instagram, YouTube, and Facebook.
+2. Blanket temporal debounces either drop rapid legitimate swipes or cause double-counting during layout redraws.
+3. Process and service restarts can lead to immediate spurious counts upon initial connection if the service re-reads the active window.
+4. Conflating statistical confidence with "measured accuracy" misleads users and developers.
+5. In-app UI updates require health status tracking with hysteresis to prevent flapping between healthy and degraded states.
+
+#### Decision
+1. **Calibrated Confidence Thresholds & Negative Override:**
+   - 0.75 is an initial configurable threshold, not a guaranteed accuracy metric.
+   - Support platform-specific detector calibration configurations (`PlatformDetectionConfig`).
+   - Exclusion signals (comments, DMs, dialogs, feed carousels, 16:9 watch layouts) strictly override positive signals: matching any exclusion signal drops the confidence score immediately to 0.0 and returns `DetectionResult.Unknown` / `Ignored` with NO count.
+   - Ambiguous or conflicting signals return `DetectionResult.Unknown` without counting.
+2. **Epoch-Based Event Identity & Restart Baseline:**
+   - One opaque `eventId` generated per confirmed new-item transition.
+   - Repeated accessibility callbacks for the same observation epoch (same video item layout) reuse the same `eventId`, preventing double-counting via SQLite `UNIQUE(eventId)`.
+   - Distinct confirmed transitions receive a new `eventId`, even when occurring < 1,000ms apart.
+   - Absolutely zero video titles, URLs, creator handles, or private text are used.
+   - On service connection or process restart, the detector establishes a baseline from the initial active window and requires an unambiguous transition before emitting a new confirmed event.
+3. **Independent Per-App Health Observers with Hysteresis:**
+   - Instagram, YouTube, and Facebook maintain independent rolling windows of 50 eligible evaluations.
+   - State model distinguishes `Healthy`, `Degraded`, and `Unavailable`.
+   - Employs hysteresis (requiring consistent consecutive evaluations before changing status) to prevent jitter.
+   - Health diagnostics are strictly local and non-identifying, framed as structural signal health rather than ground-truth accuracy.
+4. **Empirical Real-Device Validation Matrix:**
+   - Complement synthetic Robolectric tree tests with a documented manual verification protocol on physical devices running official Instagram, YouTube, and Facebook clients.
+   - Evaluate whether `typeWindowContentChanged` and `typeWindowStateChanged` suffice, and evaluate `typeViewScrolled` only if demonstrably necessary to keep the event configuration minimal.
+
+#### Rationale
+- Completely adheres to the golden rule: False Negatives > False Positives.
+- Protects against double-counting across callbacks and cold restarts while allowing rapid skips to count.
+- Prevents UI flickering and status flapping.
+
+---
+
+*Last updated: 2026-11-13*
