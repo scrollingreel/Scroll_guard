@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-14T01:10:00Z
+updated: 2026-11-14T01:30:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,17 +8,18 @@ updated: 2026-11-14T01:10:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 6 — Floating Counter and Blocking Overlay  
-**Status:** 🟡 In Planning (Phase 6 execution plans authored; awaiting approval)  
-**Plan:** Ready for Plan 6.1 (Overlay Architecture, Contracts & Lifecycle Management)
+**Status:** 🟢 Wave 1 Complete (Plan 6.1 verified and tested; ready for Wave 2)  
+**Plan:** Ready for Plan 6.2 (Floating Counter Implementation & Compose WindowManager Hosting)
 
-## Accomplished: Phase 6 Plans Authored
+## Accomplished: Phase 6 Wave 1 (Plan 6.1)
 
-Authored detailed execution plans and research for Phase 6:
-- `.gsd/phases/6/RESEARCH.md`: WindowManager overlay mechanics, Compose ViewTree lifecycle hosting in `AccessibilityService`, `FLAG_NOT_TOUCHABLE` passthrough, safe display insets, Google Play policy feasibility evaluation, and concurrency guards.
-- `.gsd/phases/6/01-PLAN.md` (Wave 1): Overlay Architecture, Contracts & Lifecycle Management (`OverlayPresentationState`, `OverlayPosition`, `OverlayManager`, `OverlayLifecycleOwner`).
-- `.gsd/phases/6/02-PLAN.md` (Wave 2): Floating Counter Implementation & Compose WindowManager Hosting (`AccessibilityOverlayManager`, `OverlayCoordinator`, touch passthrough).
-- `.gsd/phases/6/03-PLAN.md` (Wave 3): Limit Intervention & Google Play Policy Assessment (`DailyLimitBlockingScreen`, `GOOGLE_PLAY_POLICY_ASSESSMENT.md`, non-intercepting soft intervention, unobstructed navigation).
-- `.gsd/phases/6/04-PLAN.md` (Wave 4): Testing, Performance & Real-Device Verification (`REAL_DEVICE_VALIDATION.md`, stress tests, end-to-end integration, full verification suite).
+Executed and verified Wave 1: Overlay Architecture, Contracts & Lifecycle Management:
+- `OverlayPresentationState.kt`: Pure domain sealed interface modeling immutable overlay presentation states (`Hidden`, `Pill`, `Intervention`) with zero Android framework dependencies.
+- `OverlayPosition.kt`: Pure domain coordinate and anchor model (`OverlayGravity`, x/y offsets).
+- `OverlayManager.kt`: Domain abstraction contract for overlay presentation state and commands (`showPill`, `showIntervention`, `hidePill`, `hideIntervention`, `hideAll`).
+- `OverlayLifecycleOwner.kt`: Custom `LifecycleOwner`, `ViewModelStoreOwner`, and `SavedStateRegistryOwner` managing ViewTree lifecycle contracts for WindowManager Compose hosting without an Activity.
+- `OverlayPresentationStateTest.kt`: 6 unit tests covering progress ratios, limit calculations, zero-limit edge cases, and state equality.
+- `OverlayLifecycleOwnerTest.kt`: 8 unit tests validating ViewTree owner attachments, lifecycle state progression (`INITIALIZED` -> `RESUMED` -> `DESTROYED`), catch-up handling, and ViewModelStore cleanup on destroy.
 
 ## Prior Accomplishments
 
@@ -30,8 +31,9 @@ Authored detailed execution plans and research for Phase 6:
 
 ## Next Steps
 
-1. Await user review and approval of Phase 6 execution plans.
-2. Upon approval, execute **Wave 1: Plan 6.1 (Overlay Architecture, Contracts & Lifecycle Management)**.
+1. Request approval to execute **Wave 2: Plan 6.2 (Floating Counter Implementation & Compose WindowManager Hosting)**.
+2. Implement `AccessibilityOverlayManager` using `TYPE_ACCESSIBILITY_OVERLAY` and `FLAG_NOT_TOUCHABLE` for 100% gesture passthrough.
+3. Implement `OverlayCoordinator` connecting detection pipeline outcomes and Room usage flows to overlay.
 
 ## Active Decisions
 

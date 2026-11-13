@@ -590,5 +590,36 @@ Formulate comprehensive architectural research, technical specifications, Google
 
 ---
 
+### 2026-11-14 — Phase 6, Wave 1 Execution: Overlay Architecture, Contracts & Lifecycle Management
+
+#### Goal
+Execute Wave 1 of Phase 6 strictly following `.gsd/phases/6/01-PLAN.md`, implementing domain overlay models, positioning abstraction, `OverlayManager` interface, and `OverlayLifecycleOwner` for Compose WindowManager hosting.
+
+#### Accomplishments
+- ✅ Task 1: Domain Overlay Models & OverlayManager Contract:
+  - Created `OverlayPresentationState.kt`: Pure domain sealed interface (`Hidden`, `Pill`, `Intervention`) with zero Android dependencies, calculating remaining counts and progress ratios.
+  - Created `OverlayPosition.kt`: Pure domain coordinate and anchor abstraction (`OverlayGravity`, x/y offsets).
+  - Created `OverlayManager.kt`: Domain abstraction contract for overlay presentation state and commands (`showPill`, `showIntervention`, `hidePill`, `hideIntervention`, `hideAll`).
+  - Authored `OverlayPresentationStateTest.kt`: 6 unit tests covering progress ratios, limit calculations, zero-limit edge cases, and state equality.
+- ✅ Task 2: OverlayLifecycleOwner for Compose WindowManager Hosting:
+  - Created `OverlayLifecycleOwner.kt` in `:app`: Custom `LifecycleOwner`, `ViewModelStoreOwner`, and `SavedStateRegistryOwner` managing ViewTree lifecycle contracts for WindowManager Compose hosting without an Activity.
+  - Implemented safe lifecycle state transitions (`start()`, `stop()`, `destroy()`) and `ViewModelStore.clear()` on destroy to prevent memory leaks.
+  - Authored `OverlayLifecycleOwnerTest.kt`: 8 unit tests in Robolectric verifying ViewTree attachments, lifecycle state transitions, observer catch-up behavior, and ViewModelStore cleanup.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: 100% pass rate.
+- [x] `.\gradlew.bat :app:testDebugUnitTest --tests "*OverlayLifecycleOwnerTest*"`: 8/8 tests passed.
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% pass rate across all modules.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (142 Kotlin source files validated, ZERO INTERNET).
+
+#### Next Steps
+- Wave 1 is complete.
+- Stop and request approval to execute **Wave 2: Plan 6.2 (Floating Counter Implementation & Compose WindowManager Hosting)**.
+
+---
+
 *Last updated: 2026-11-14*
+
 
