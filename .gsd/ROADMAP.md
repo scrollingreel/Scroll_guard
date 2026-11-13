@@ -97,13 +97,15 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 6: Floating Counter and Blocking Overlay
-**Status:** ⬜ Not Started  
-**Objective:** Implement `TYPE_ACCESSIBILITY_OVERLAY` view controllers for the floating counter pill and the short-video blocking screen, tied to reactive domain state.  
+**Status:** 🟡 In Planning  
+**Objective:** Implement `TYPE_ACCESSIBILITY_OVERLAY` view controllers for the floating counter pill and the daily limit intervention screen, tied to reactive Room state, touch-passthrough WindowManager parameters, and Google Play compliance.  
 **Requirements:** REQ-09, REQ-10, NFR-06, CON-02  
 **Depends on:** Phase 5  
 **Plans:**
-- [ ] Plan 6.1: Floating counter overlay window manager, styling, and position management.
-- [ ] Plan 6.2: Blocking overlay window manager with "Back to Feed" intent and quota messaging.
+- [ ] Plan 6.1: Overlay architecture, domain contracts & Compose lifecycle owner (Wave 1)
+- [ ] Plan 6.2: Floating counter overlay implementation, touch passthrough & reactive Room binding (Wave 2)
+- [ ] Plan 6.3: Limit intervention UI, soft intervention fallback & Google Play policy assessment (Wave 3)
+- [ ] Plan 6.4: Testing, stress tests, performance & real-device verification (Wave 4)
 
 ---
 

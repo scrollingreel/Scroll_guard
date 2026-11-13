@@ -561,7 +561,32 @@ Phase 5 (Reel/Short Detection Engine) is **100% COMPLETE** and verified across a
 
 #### Next Steps
 - Phase 5 complete and verified.
-- Await user approval before proceeding to **Phase 6: Floating Counter and Blocking Overlay**.
+- Proceed to **Phase 6: Floating Counter and Blocking Overlay** planning and execution.
+
+---
+
+### 2026-11-14 — Phase 6 Planning: Floating Counter and Blocking Overlay
+
+#### Goal
+Formulate comprehensive architectural research, technical specifications, Google Play Accessibility policy evaluations, and detailed wave-by-wave execution plans for Phase 6 (Floating Counter and Blocking Overlay).
+
+#### Accomplishments
+- ✅ Conducted Deep Technical Research (`.gsd/phases/6/RESEARCH.md`):
+  - Investigated `TYPE_ACCESSIBILITY_OVERLAY` mechanisms eliminating `SYSTEM_ALERT_WINDOW` permission prompts.
+  - Resolved Compose WindowManager hosting requirements (`ViewTreeLifecycleOwner`, `ViewTreeViewModelStoreOwner`, `ViewTreeSavedStateRegistryOwner`) via a custom `OverlayLifecycleOwner`.
+  - Detailed `FLAG_NOT_TOUCHABLE` and `FLAG_NOT_FOCUSABLE` parameters guaranteeing 100% touch passthrough to host video players.
+  - Performed Google Play Accessibility policy feasibility review: assessed why automatic gesture/touch trapping risks Play Store rejection under Device Abuse policies, and established non-intercepting mindful soft intervention with unobstructed system navigation as the compliant default.
+  - Defined reactive Flow integration from Room (`UsageRepository.observeDailyUsage`) and DataStore (`PreferencesRepository.observePreferences`) through `OverlayCoordinator`.
+- ✅ Authored 4-Wave Execution Plans:
+  - `01-PLAN.md` (Wave 1): Overlay Architecture, Contracts & Lifecycle Management.
+  - `02-PLAN.md` (Wave 2): Floating Counter Implementation & Compose WindowManager Hosting.
+  - `03-PLAN.md` (Wave 3): Limit Intervention UI & Google Play Policy Assessment.
+  - `04-PLAN.md` (Wave 4): Testing, Performance & Real-Device Verification.
+- ✅ Updated GSD Tracking & Roadmaps (`STATE.md`, `ROADMAP.md`, `TODO.md`, `task.md`, `implementation_plan.md`).
+
+#### Next Steps
+- Present Phase 6 plans for user review.
+- Upon approval, execute **Wave 1: Plan 6.1 (Overlay Architecture, Contracts & Lifecycle Management)**.
 
 ---
 
