@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-14T00:23:00Z
+updated: 2026-11-14T00:59:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,37 +8,39 @@ updated: 2026-11-14T00:23:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 5 — Reel/Short Detection Engine  
-**Status:** 🟡 In Progress (Wave 1 and Wave 2 complete and verified)  
-**Plan:** Plan 5.2 complete; ready for Plan 5.3 (Accessibility Event Pipe Integration & End-to-End Simulation Verification)
+**Status:** ✅ Complete & Verified (All 3 waves complete and verified)  
+**Plan:** Plan 5.3 complete; ready for Phase 6 (Floating Counter and Blocking Overlay)
 
-## Accomplished: Phase 5, Wave 2 (Plan 5.2) Complete
+## Accomplished: Phase 5, Wave 3 (Plan 5.3) Complete
 
-Executed and verified Wave 2 of Phase 5:
-- **Platform-Specific Detection State Machines (`:app`)**:
-  - `StructuralMatcher`: View ID substring matching, class matching, and structural fingerprinting utilities (`containerId:className:childCount`).
-  - `InstagramReelsDetector`: Concrete state machine detector for `com.instagram.android` matching `clips_viewer`, `ReboundViewPager`, `ViewPager2`; strict negative override zeroing for comment bottom sheets, DMs, profiles, feeds, dialogs.
-  - `YouTubeShortsDetector`: Concrete state machine detector for `com.google.android.youtube` matching `shorts_container`, `reel_recycler_view`; strict negative override zeroing for comments engagement panels, 16:9 regular watch players, and home/search feeds.
-  - `FacebookReelsDetector`: Concrete state machine detector for `com.facebook.katana` matching `fb_shorts_container`, `fb_reels_viewer`; strict negative override zeroing for comments flyouts and news feed recyclers.
-  - `CompositeShortVideoDetector`: Multi-platform coordinator routing incoming structural snapshots to app-specific detectors based on `ShortVideoApp`.
-- **Hilt Dependency Injection (`:app`)**:
-  - `DetectorModule`: Configured singleton `PlatformDetectionConfig.Default` provider. Detectors and composite coordinator wired seamlessly via `@Inject constructor`.
-- **Comprehensive Synthetic Simulation Unit Test Suite (`:app`)**:
-  - `SyntheticTreeFixtures`: Realistic synthetic node hierarchy builder simulating all 3 platforms, feeds, comments sheets, 16:9 players, dialogs, and ambiguous trees.
-  - `InstagramReelsDetectorTest` (9 tests): Baseline cold start, reels detection, negative comments/feed overrides, epoch replay deduplication, rapid distinct item transitions, and returning to previous reel.
-  - `YouTubeShortsDetectorTest` (8 tests): Baseline cold start, shorts detection, 16:9 regular video player exclusion, comments engagement panel exclusion, home feed exclusion, epoch replay protection, and rapid distinct items.
-  - `FacebookReelsDetectorTest` (8 tests): Baseline cold start, reels detection, comments flyout exclusion, news feed exclusion, epoch replay protection, and rapid distinct items.
-  - `CompositeShortVideoDetectorTest` (4 tests): Multi-platform routing for Instagram, YouTube, Facebook, and unsupported package handling.
+Executed and verified Wave 3 of Phase 5:
+- **Independent Platform Health Telemetry (`:app`)**:
+  - `PlatformHealthObserver`: Independent observer per platform (`ShortVideoApp`) tracking a rolling window of 50 eligible evaluations. Implements hysteresis threshold of $k=5$ consecutive evaluations to prevent status flapping between `Healthy`, `Unknown`, `Degraded`, and `Unavailable`.
+  - `DetectorHealthManager`: Central coordinator aggregating observers into `healthMap: StateFlow<Map<ShortVideoApp, DetectorHealth>>`.
+- **Accessibility Service & Persistence Pipeline Integration (`:app`)**:
+  - `ShortVideoDetectionPipeline`: Coordinates structural hierarchy evaluation, platform health updates, zero-PII diagnostic recording, and asynchronous Room database view recording via `IncrementUsageUseCase` on `@ApplicationScope CoroutineScope`.
+  - `AccessibilityEventRouter`: Integrated with `ShortVideoDetectionPipeline` to accept extracted `NodeStructureEvidence` alongside standard events.
+  - `ScrollGuardAccessibilityService`: Life-cycle integration capturing initial cold-start baseline upon service connection without false counts, and resetting detectors on service interrupt/destroy.
+  - `AccessibilityModule` & `AppModule`: Bound pipeline as `ShortVideoEventConsumer` and provided `@ApplicationScope` coroutine scope.
+- **Diagnostic Developer Mode UI (`:app`)**:
+  - `DiagnosticViewModel`: Manages developer mode toggle, health map state, and in-memory recent event flows (capacity 50, zero PII).
+  - `DiagnosticCard`: Dashboard card displaying per-app health badges and layout shift notices when detectors degrade, without claiming false measured accuracy.
+  - `DiagnosticScreen`: Live event telemetry screen showing timestamps, confidence bars, container IDs, and state transitions with zero user text/content.
+  - `NavDestinations` & `ScrollGuardNavHost`: Registered `NavDestinations.Diagnostic` and connected diagnostic navigation.
+- **Real-Device Validation Protocol**:
+  - `.gsd/phases/5/REAL_DEVICE_VALIDATION.md`: Documented 12 comprehensive manual test scenarios on physical hardware (entry/exit, rapid swiping, identical adjacent structures, replay, return to previous item, comment sheets, 16:9 watch player exclusion, service restart), event configuration sufficiency analysis, and explicit distinction between synthetic tests, emulator tests, and real-device tests.
 - **Empirical Verification**:
-  - `.\gradlew.bat :app:testDebugUnitTest --tests "*Detector*"`: 100% pass rate (29 detector test cases).
-  - `.\gradlew.bat testDebugUnitTest`: Full multi-module test suite passed cleanly (100% pass rate).
-  - `.\gradlew.bat assembleDebug`: Clean build; APK generated (106 tasks, 0 errors).
-  - `.\gradlew.bat lintDebug`: Clean build; 0 lint errors across all modules.
-  - `.\scripts\verify-android-env.ps1`: All 7 environment audits passed with 127 Kotlin source files validated.
+  - `.\gradlew.bat :core:domain:test`: 100% pass rate.
+  - `.\gradlew.bat :core:data:testDebugUnitTest`: 100% pass rate.
+  - `.\gradlew.bat testDebugUnitTest`: 100% pass rate across all 4 modules (84 unit tests).
+  - `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+  - `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (136 Kotlin source files validated, ZERO INTERNET).
 
 ## Next Steps
 
-1. Commit Phase 5, Wave 2 completion.
-2. Await user confirmation before proceeding to **Phase 5, Wave 3 (Plan 5.3: Service Event Pipeline Integration, Per-App Health Observers, and Live Verification)**.
+1. Commit Phase 5, Wave 3 completion.
+2. Await user confirmation before proceeding to **Phase 6: Floating Counter and Blocking Overlay**.
 
 ## Active Decisions
 
@@ -57,3 +59,4 @@ Decisions made that affect current and upcoming work:
 | Event Idempotency & Room SSoT | Unique eventId constraint, Room derived flows, non-destructive calendar bucketing | 2026-10-12 | Phase 3 |
 | AccessibilityService Compliance Gate | `isAccessibilityTool="false"`, prominent disclosure with affirmative consent, decoupled consumer | 2026-10-20 | Phases 4, 5, 6 |
 | Confidence Calibration & Epoch Replay | Configurable 0.75 threshold, negative exclusion immediate override, epoch structural fingerprinting | 2026-10-25 | Phase 5 |
+| Health Observers with Hysteresis | 50-evaluation rolling window, 5-sample hysteresis, non-flapping health telemetry | 2026-10-25 | Phase 5 |

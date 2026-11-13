@@ -21,6 +21,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.scrollguard.android.ui.diagnostic.DiagnosticCard
+import com.scrollguard.android.ui.diagnostic.DiagnosticScreen
+import com.scrollguard.android.ui.diagnostic.DiagnosticViewModel
 import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
 import com.scrollguard.android.ui.disclosure.ProminentDisclosureScreen
 import com.scrollguard.android.ui.status.ServiceStatusCard
@@ -29,17 +32,20 @@ import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 /**
  * Top-level Navigation Host for ScrollGuard.
  *
- * Configures the application navigation graph with primary destinations and
- * incorporates the Prominent Disclosure onboarding and live Accessibility Service status card.
+ * Configures the application navigation graph with primary destinations,
+ * Prominent Disclosure onboarding, Accessibility Service status, and Diagnostic Developer Mode.
  */
 @Composable
 fun ScrollGuardNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: String = NavDestinations.Dashboard,
-    accessibilityViewModel: AccessibilityViewModel = hiltViewModel()
+    accessibilityViewModel: AccessibilityViewModel = hiltViewModel(),
+    diagnosticViewModel: DiagnosticViewModel = hiltViewModel()
 ) {
     val serviceState by accessibilityViewModel.serviceState.collectAsState()
+    val healthMap by diagnosticViewModel.healthMap.collectAsState()
+    val isDevModeEnabled by diagnosticViewModel.isDevModeEnabled.collectAsState()
 
     NavHost(
         navController = navController,
@@ -77,6 +83,16 @@ fun ScrollGuardNavHost(
                             navController.navigate(NavDestinations.Disclosure)
                         }
                     )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    DiagnosticCard(
+                        healthMap = healthMap,
+                        isDevModeEnabled = isDevModeEnabled,
+                        onOpenDiagnostics = {
+                            navController.navigate(NavDestinations.Diagnostic)
+                        }
+                    )
                 }
             }
         }
@@ -91,6 +107,14 @@ fun ScrollGuardNavHost(
                 viewModel = accessibilityViewModel
             )
         }
+        composable(NavDestinations.Diagnostic) {
+            DiagnosticScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                viewModel = diagnosticViewModel
+            )
+        }
         composable(NavDestinations.Analytics) {
             DestinationShell(
                 title = "Analytics",
@@ -100,13 +124,13 @@ fun ScrollGuardNavHost(
         composable(NavDestinations.Profile) {
             DestinationShell(
                 title = "Profile",
-                subtitle = "Account and device settings"
+                subtitle = "Your wellbeing milestones & streaks"
             )
         }
         composable(NavDestinations.Settings) {
             DestinationShell(
                 title = "Settings",
-                subtitle = "Platform limits and preferences"
+                subtitle = "Daily limits and preference controls"
             )
         }
     }
@@ -125,20 +149,18 @@ private fun DestinationShell(
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = title,
                 style = ScrollGuardTheme.typography.titleLarge,
                 color = ScrollGuardTheme.colors.textPrimary,
                 fontWeight = FontWeight.Bold
             )
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = subtitle,
                 style = ScrollGuardTheme.typography.bodyMedium,
-                color = ScrollGuardTheme.colors.textSecondary,
-                modifier = Modifier.padding(top = 8.dp)
+                color = ScrollGuardTheme.colors.textSecondary
             )
         }
     }

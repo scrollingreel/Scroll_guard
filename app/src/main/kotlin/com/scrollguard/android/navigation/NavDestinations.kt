@@ -9,4 +9,5 @@ object NavDestinations {
     const val Profile: String = "profile"
     const val Settings: String = "settings"
     const val Disclosure: String = "disclosure"
+    const val Diagnostic: String = "diagnostic"
 }

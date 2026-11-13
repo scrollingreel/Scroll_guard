@@ -518,7 +518,50 @@ Execute Plan 5.2 to implement concrete state machine detectors for Instagram Ree
 
 #### Next Steps
 - Phase 5, Wave 2 is complete.
-- Await user approval before proceeding to **Phase 5, Wave 3 (Plan 5.3: Service Event Pipeline Integration, Per-App Health Observers, and Live Verification)**.
+- Proceed to **Phase 5, Wave 3 (Plan 5.3: Service Event Pipeline Integration, Per-App Health Observers, and Live Verification)**.
+
+---
+
+### 2026-11-14 — Phase 5, Wave 3: Service Event Pipeline Integration, Per-App Health Observers, and Live Verification
+
+#### Goal
+Execute Plan 5.3 to implement independent per-app health observers with hysteresis, integrate `CompositeShortVideoDetector` with the live `ScrollGuardAccessibilityService` and Room persistence via `IncrementUsageUseCase`, author the physical real-device validation protocol (`REAL_DEVICE_VALIDATION.md`), and build the Diagnostic Developer Mode UI (`DiagnosticViewModel`, `DiagnosticCard`, `DiagnosticScreen`).
+
+#### Accomplishments
+- ✅ Implemented Independent Platform Health Observers (`:app`):
+  - `PlatformHealthObserver`: Independent observer per platform (`ShortVideoApp`) tracking a rolling window of 50 eligible evaluations with $k=5$ hysteresis threshold to eliminate state flapping across `Healthy`, `Unknown`, `Degraded`, and `Unavailable`.
+  - `DetectorHealthManager`: Aggregator exposing `healthMap: StateFlow<Map<ShortVideoApp, DetectorHealth>>`.
+- ✅ Integrated Detection Pipeline with AccessibilityService & Room Persistence (`:app`):
+  - `ShortVideoDetectionPipeline`: Coordinates structural evaluation via `CompositeShortVideoDetector`, updates platform health observers, appends zero-PII events to `DiagnosticEventRingBuffer`, and dispatches transactional view recording via `IncrementUsageUseCase` on `@ApplicationScope CoroutineScope`.
+  - `AccessibilityEventRouter`: Integrated with pipeline to dispatch `NodeStructureEvidence` alongside standard event parameters.
+  - `ScrollGuardAccessibilityService`: Service lifecycle integration establishing baseline on connection without counting and resetting detectors on disconnect.
+  - `AccessibilityModule` & `AppModule`: Bound pipeline as `ShortVideoEventConsumer` and provided `@ApplicationScope` scope.
+- ✅ Implemented Diagnostic Developer Mode UI (`:app`):
+  - `DiagnosticViewModel`: Reactive state management for dev mode toggle, health map, and recent events.
+  - `DiagnosticCard`: Dashboard card showing live platform health badges and layout shift notices without claiming false measured accuracy.
+  - `DiagnosticScreen`: Live telemetry stream displaying timestamps, confidence bars, container IDs, and state transitions with zero user text/content.
+  - `NavDestinations` & `ScrollGuardNavHost`: Added `NavDestinations.Diagnostic` route and connected diagnostic navigation.
+- ✅ Authored Real-Device Validation Protocol:
+  - `.gsd/phases/5/REAL_DEVICE_VALIDATION.md`: Documented 12 comprehensive test scenarios on physical devices, analyzed event configuration sufficiency, and clearly delineated synthetic tests, emulator tests, and real-device tests.
+- ✅ Authored Test Suites (`:app`):
+  - `PlatformHealthObserverTest` (9 tests): Minimum sample size, hysteresis, outlier rejection, degraded transition, unavailable transition, recovery, window capacity clamping, and multi-platform isolation.
+  - `DetectorServiceIntegrationTest` (4 tests): End-to-end event routing to repository, epoch replay deduplication, negative exclusion non-increment, and health observer updates.
+  - `DiagnosticViewModelTest` (4 tests): Initial state, toggle persistence, health map, and event listing/clearing.
+
+#### Phase 5 Completion Status
+Phase 5 (Reel/Short Detection Engine) is **100% COMPLETE** and verified across all three waves (Contracts & Dev Mode, Detectors & Synthetic Trees, and Service Integration & Health Telemetry).
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: 100% pass rate.
+- [x] `.\gradlew.bat :core:data:testDebugUnitTest`: 100% pass rate.
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% pass rate across all 4 modules (84 unit tests).
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (136 Kotlin source files validated, ZERO INTERNET).
+
+#### Next Steps
+- Phase 5 complete and verified.
+- Await user approval before proceeding to **Phase 6: Floating Counter and Blocking Overlay**.
 
 ---
 

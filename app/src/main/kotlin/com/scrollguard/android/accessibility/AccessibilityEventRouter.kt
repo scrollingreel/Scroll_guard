@@ -1,7 +1,10 @@
 package com.scrollguard.android.accessibility
 
 import android.view.accessibility.AccessibilityEvent
+import com.scrollguard.android.detector.ShortVideoDetectionPipeline
 import com.scrollguard.core.domain.accessibility.ShortVideoEventConsumer
+import com.scrollguard.core.domain.model.DetectionResult
+import com.scrollguard.core.domain.model.NodeStructureEvidence
 import com.scrollguard.core.domain.model.ShortVideoApp
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,31 +42,41 @@ class AccessibilityEventRouter @Inject constructor(
     }
 
     /**
-     * Inspects and routes an incoming accessibility event.
+     * Inspects and routes an incoming accessibility event with optional extracted [evidence].
      */
-    fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null) return
+    fun onAccessibilityEvent(
+        event: AccessibilityEvent?,
+        evidence: NodeStructureEvidence? = null
+    ): DetectionResult? {
+        if (event == null) return null
 
         val packageName = try {
             event.packageName?.toString()
         } catch (_: Exception) {
             null
-        } ?: return
+        } ?: return null
 
-        val app = ShortVideoApp.fromPackageName(packageName) ?: return
+        val app = ShortVideoApp.fromPackageName(packageName) ?: return null
 
         val eventType = event.eventType
         if (eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
             eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         ) {
-            return
+            return null
         }
 
         PrivacySafeLogger.logEvent(app, eventType, event.eventTime)
-        try {
-            consumer?.onShortVideoEvent(app, eventType, event.eventTime)
+        return try {
+            val currentConsumer = consumer
+            if (currentConsumer is ShortVideoDetectionPipeline) {
+                currentConsumer.onEvent(app, eventType, event.eventTime, evidence)
+            } else {
+                currentConsumer?.onShortVideoEvent(app, eventType, event.eventTime)
+                null
+            }
         } catch (e: Exception) {
             PrivacySafeLogger.logDiagnostic("Error in event consumer: ${e.message}")
+            null
         }
     }
 }

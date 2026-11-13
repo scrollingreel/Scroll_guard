@@ -2,6 +2,8 @@ package com.scrollguard.android.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
+import com.scrollguard.android.detector.ShortVideoDetectionPipeline
+import com.scrollguard.core.domain.model.ShortVideoApp
 import com.scrollguard.core.domain.repository.AccessibilityStateRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -26,19 +28,34 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
     @Inject
     lateinit var eventRouter: AccessibilityEventRouter
 
+    @Inject
+    lateinit var detectionPipeline: ShortVideoDetectionPipeline
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         try {
             accessibilityStateRepository.updateConnectionState(true)
-            PrivacySafeLogger.logLifecycle("Service connected")
+
+            // Capture initial baseline without counting if a supported app is already active
+            val root = rootInActiveWindow
+            val packageName = root?.packageName?.toString()
+            val app = packageName?.let { ShortVideoApp.fromPackageName(it) }
+            if (app != null) {
+                val evidence = ShortLivedNodeProcessor.extractStructure(root)
+                detectionPipeline.establishBaseline(app, evidence)
+            }
+
+            PrivacySafeLogger.logLifecycle("Service connected and baseline initialized")
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to update connection state on connect: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed on connect: ${e.message}")
         }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         try {
-            eventRouter.onAccessibilityEvent(event)
+            val root = rootInActiveWindow ?: event?.source
+            val evidence = ShortLivedNodeProcessor.extractStructure(root)
+            eventRouter.onAccessibilityEvent(event, evidence)
         } catch (e: Exception) {
             PrivacySafeLogger.logDiagnostic("Error dispatching accessibility event: ${e.message}")
         }
@@ -46,19 +63,21 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         try {
+            detectionPipeline.resetAll()
             accessibilityStateRepository.updateConnectionState(false)
             PrivacySafeLogger.logLifecycle("Service interrupted")
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to update connection state on interrupt: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed on interrupt: ${e.message}")
         }
     }
 
     override fun onDestroy() {
         try {
+            detectionPipeline.resetAll()
             accessibilityStateRepository.updateConnectionState(false)
             PrivacySafeLogger.logLifecycle("Service destroyed")
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to update connection state on destroy: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed on destroy: ${e.message}")
         }
         super.onDestroy()
     }
