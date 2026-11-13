@@ -476,5 +476,51 @@ Execute Plan 5.1 to define domain detection models, platform-calibrated confiden
 
 ---
 
+### 2026-11-14 — Phase 5, Wave 2: Platform-Specific Detectors & Synthetic Simulation Tests
+
+#### Goal
+Execute Plan 5.2 to implement concrete state machine detectors for Instagram Reels (`InstagramReelsDetector`), YouTube Shorts (`YouTubeShortsDetector`), and Facebook Reels (`FacebookReelsDetector`), wire them via `CompositeShortVideoDetector` and Hilt, and establish comprehensive synthetic hierarchy simulation unit tests covering cold-start baselines, negative overrides, epoch-based replay protection, rapid distinct item transitions, and ambiguous/conflicting evidence.
+
+#### Accomplishments
+- ✅ Implemented Structural Matcher & Utilities (`:app`):
+  - `StructuralMatcher`: View ID substring matching, class name matching, and structural epoch fingerprint generation (`containerId:className:childCount`) without inspecting private UI text.
+- ✅ Implemented Concrete State Machine Detectors (`:app`):
+  - `InstagramReelsDetector`: Concrete detector for `com.instagram.android`.
+    - Positive matchers: `clips_viewer`, `ReboundViewPager`, `ViewPager2`.
+    - Negative exclusion overrides: Comments bottom sheet (`bottom_sheet_container`), direct messages (`direct_message_thread`), profile pager, main feed recycler, dialog containers.
+    - Cold-start baseline handling: Initial observation establishes baseline in `DetectorState.Uninitialized` without counting.
+    - Observation epoch replay deduplication: Reuses `eventId` for repeated callbacks within the same video epoch.
+    - Rapid transition support: Generates distinct `eventId`s for distinct reels even if < 1s apart.
+  - `YouTubeShortsDetector`: Concrete detector for `com.google.android.youtube`.
+    - Positive matchers: `shorts_container`, `reel_recycler_view`, `reel_player_page_view`.
+    - Negative exclusion overrides: Engagement panel comments (`engagement_panel_wrapper`), 16:9 regular watch player (`watch_while_layout`, `watch_player_view`), home/search feeds (`results_recycler_view`).
+    - Cold-start baseline handling & observation epoch replay protection.
+  - `FacebookReelsDetector`: Concrete detector for `com.facebook.katana`.
+    - Positive matchers: `fb_shorts_container`, `fb_reels_viewer`, `reels_page_container`.
+    - Negative exclusion overrides: Comments flyout modal (`flyout_root_view`), news feed recycler (`news_feed_recycler_view`), stories tray, watch cards.
+    - Cold-start baseline handling & observation epoch replay protection.
+  - `CompositeShortVideoDetector`: Multi-platform coordinator routing incoming structural snapshots to app-specific detectors based on `ShortVideoApp`.
+- ✅ Configured Hilt Dependency Injection (`:app`):
+  - `DetectorModule`: Provided singleton `PlatformDetectionConfig.Default` and wired detectors via `@Inject constructor`.
+- ✅ Implemented Synthetic Simulation Unit Tests (`:app`):
+  - `SyntheticTreeFixtures`: Realistic factory generating synthetic node hierarchies for Instagram, YouTube, Facebook, comments bottom sheets, 16:9 video players, feed recyclers, and ambiguous trees.
+  - `InstagramReelsDetectorTest` (9 tests): Cold start baseline, positive detection, comment bottom sheet exclusion, news feed exclusion, epoch replay protection, rapid distinct items, and returning to previous item.
+  - `YouTubeShortsDetectorTest` (8 tests): Cold start baseline, shorts detection, 16:9 regular player exclusion, comments panel exclusion, home feed exclusion, epoch replay protection, and rapid distinct items.
+  - `FacebookReelsDetectorTest` (8 tests): Cold start baseline, reels detection, comments flyout exclusion, news feed exclusion, epoch replay protection, and rapid distinct items.
+  - `CompositeShortVideoDetectorTest` (4 tests): Multi-platform routing for all three platforms and handling of unsupported packages.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :app:testDebugUnitTest --tests "*Detector*"`: 100% pass rate (29 detector unit tests).
+- [x] `.\gradlew.bat testDebugUnitTest`: Full multi-module test suite passed with 0 failures.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (`app-debug.apk` 13.8 MB, 106 tasks).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (127 Kotlin source files validated).
+
+#### Next Steps
+- Phase 5, Wave 2 is complete.
+- Await user approval before proceeding to **Phase 5, Wave 3 (Plan 5.3: Service Event Pipeline Integration, Per-App Health Observers, and Live Verification)**.
+
+---
+
 *Last updated: 2026-11-14*
 

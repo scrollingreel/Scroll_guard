@@ -91,7 +91,7 @@ updated: 2026-10-08T01:20:30Z
 **Depends on:** Phase 4  
 **Plans:**
 - [x] Plan 5.1: Core detector interfaces, state machine contracts, confidence evaluator, and diagnostic dev mode.
-- [ ] Plan 5.2: Platform-specific detectors (`InstagramReelsDetector`, `YouTubeShortsDetector`, `FacebookReelsDetector`).
+- [x] Plan 5.2: Platform-specific detectors (`InstagramReelsDetector`, `YouTubeShortsDetector`, `FacebookReelsDetector`).
 - [ ] Plan 5.3: Detector health observer and anomaly fallback reporting.
 
 ---
