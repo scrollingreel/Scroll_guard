@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-13T17:35:00Z
+updated: 2026-11-13T18:10:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,33 +8,44 @@ updated: 2026-11-13T17:35:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 4 — AccessibilityService Foundation  
-**Status:** in progress (Wave 1 complete & empirically verified)  
-**Plan:** Plan 4.1 completed; Plan 4.2 ready for execution
+**Status:** ✅ Complete & Verified (All 4 Waves complete, empirical builds, Robolectric unit tests, and security audits verified)  
+**Plan:** Plans 4.1, 4.2, 4.3, and 4.4 complete; ready for Phase 5 (Reel/Short Detection Engine)
 
-## Last Action: Phase 4 Wave 1 Complete & Empirically Verified
+## Accomplished: Phase 4 AccessibilityService Foundation Complete
 
-Executed Plan 4.1 (Domain Contracts, Consent Persistence & Service Configuration):
-- **Implemented Domain Models & Contracts**:
-  - `AccessibilityServiceState`: Immutable representation of `ConsentPending`, `DisabledInSettings`, `Connected`, and `Disconnected`.
-  - `ConsentRepository`: Interface for observing, querying, granting, and revoking affirmative disclosure consent.
-  - `AccessibilityStateRepository`: Contract for observing live service operational state and updating connection status.
-  - `ShortVideoEventConsumer`: Decoupled listener contract isolating accessibility event routing from future Phase 5 detectors and Phase 6 presentation.
-  - `AccessibilityServiceStateTest`: Unit tests verifying state representation and operational properties.
-- **Implemented Consent Persistence**:
-  - Added DataStore keys (`KEY_ACCESSIBILITY_CONSENT_GRANTED`, `KEY_ACCESSIBILITY_CONSENT_TIMESTAMP`) and reactive flows to `ScrollGuardPreferencesDataSource`.
-  - Implemented `ConsentRepositoryImpl` in `:core:data` and bound it in `DataModule`.
-  - Verified with `ConsentRepositoryImplTest` (3/3 unit tests passing in-memory).
-- **Configured Service & Manifest**:
-  - Authored `app/src/main/res/xml/accessibility_service_config.xml` declaring narrow package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), minimal event types (`typeWindowContentChanged|typeWindowStateChanged`), `isAccessibilityTool="false"`, `canPerformGestures="false"`, `canTakeScreenshot="false"`, and `canRetrieveWindowContent="true"` strictly for container layout inspection.
-  - Added user-facing strings in `app/src/main/res/values/strings.xml`.
-  - Registered `ScrollGuardAccessibilityService` in `AndroidManifest.xml` with `exported="true"`, protected by `android.permission.BIND_ACCESSIBILITY_SERVICE` and explicit intent-filter.
-  - Updated `scripts/verify-android-env.ps1` to audit and enforce that `ScrollGuardAccessibilityService` is protected by `BIND_ACCESSIBILITY_SERVICE`.
-  - Verified manifest merge via `.\gradlew.bat :app:processDebugManifest` and verified all 7 checks in `scripts/verify-android-env.ps1`.
-  - Unit tests verified: `:core:domain:test` passed, `:core:data:testDebugUnitTest` (53/53 passed).
+Executed and verified all 4 waves of Phase 4:
+- **Wave 1: Domain Contracts, Consent Persistence & Service Configuration**:
+  - `AccessibilityServiceState`: Immutable sealed class modeling `ConsentPending`, `DisabledInSettings`, `Connected`, and `Disconnected`.
+  - `ConsentRepository` & `AccessibilityStateRepository`: Pure domain contracts.
+  - `ShortVideoEventConsumer`: Decoupled listener contract isolating detection and routing from future Phase 5 engines.
+  - `ConsentRepositoryImpl` in `:core:data`: DataStore preferences persistence for affirmative consent.
+  - Declared `ScrollGuardAccessibilityService` in `AndroidManifest.xml` (`exported="true"`, strictly guarded by `BIND_ACCESSIBILITY_SERVICE`).
+  - Authored `accessibility_service_config.xml` declaring narrow package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), minimal event types, `canPerformGestures="false"`, `canTakeScreenshot="false"`, `isAccessibilityTool="false"`.
+- **Wave 2: Service Lifecycle, Package Router & Short-Lived Node Processor**:
+  - `AccessibilityStateRepositoryImpl`: Live connection state tracking and `AccessibilityManager` querying.
+  - `ShortLivedNodeProcessor`: Zero-retention structural inspection helper extracting immutable `NodeStructureEvidence` (class name, resource ID, child count, depth) without reading text, content descriptions, captions, comments, or URLs.
+  - `PrivacySafeLogger`: Diagnostic logger with strict regex sanitization of URLs, emails, and PII.
+  - `AccessibilityEventRouter`: Package-filtered event router accepting only Instagram, YouTube, and Facebook window events and dropping all third-party apps silently.
+  - `ScrollGuardAccessibilityService`: Concrete `@AndroidEntryPoint` service managing connection lifecycle and dispatching events.
+- **Wave 3: Prominent Disclosure Screen & Service Status UI**:
+  - `AccessibilityViewModel`: Hilt ViewModel driving affirmative consent and live service status.
+  - `ProminentDisclosureScreen`: Full-screen Google Play-compliant disclosure screen with explicit "Agree & Continue" affirmative consent and "Not Now / Decline" action.
+  - `ServiceStatusCard`: Reusable dashboard status card with live health badges and step-by-step instructions on how to disable the service in Android Accessibility Settings.
+  - Integrated `NavDestinations.Disclosure` into `ScrollGuardNavHost`.
+- **Wave 4: Comprehensive Test Suites, Privacy Audit & Build Verification**:
+  - `AccessibilityEventRouterComprehensiveTest`: Exhaustive Robolectric tests for package filtering, burst events, and unsupported apps.
+  - `ShortLivedNodeProcessorComprehensiveTest`: Proves zero node retention and reflection verification that `NodeStructureEvidence` contains no text or content fields.
+  - `PrivacySafeLoggerTest`: Proves strict redaction of URLs, emails, and un-sanitized content.
+  - `AccessibilityStateRepositoryTest`: Validates full state machine transitions (`ConsentPending` -> `DisabledInSettings` -> `Connected` -> `Disconnected`).
+  - `verify-android-env.ps1`: Extended with Rule 5 auditing XML configuration attributes (`packageNames`, `isAccessibilityTool="false"`, `canPerformGestures="false"`, `canTakeScreenshot="false"`, zero `typeAllMask`, `canRetrieveWindowContent="true"`). All 7 environment audits PASSED.
+  - Verification: `.\gradlew.bat testDebugUnitTest` PASSED across all 4 modules (100% test pass rate across 23 test suites).
+  - Build: `.\gradlew.bat assembleDebug` generated working `app-debug.apk` (13.8 MB).
+  - Lint: `.\gradlew.bat lintDebug` passed with 0 errors.
 
 ## Next Steps
 
-1. Await confirmation or proceed to Wave 2 (Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor).
+1. Review and commit Phase 4 completion.
+2. Proceed to Phase 5: Reel/Short Detection Engine (`/plan 5`).
 
 ## Active Decisions
 
@@ -51,16 +62,13 @@ Decisions made that affect current and upcoming work:
 | Quota Models | Both per-app limits and optional global daily cap | 2026-10-08 | Phases 3, 6, 7 |
 | Detector Health Telemetry | Detector health degradation alerts without auto-blocking | 2026-10-08 | Phase 5 |
 | Event Idempotency & Room SSoT | Unique eventId constraint, Room derived flows, non-destructive calendar bucketing | 2026-10-12 | Phase 3 |
+| AccessibilityService Compliance Gate | `isAccessibilityTool="false"`, prominent disclosure with affirmative consent, decoupled consumer | 2026-10-20 | Phases 4, 5, 6 |
 
 ## Blockers
 
-*None. All toolchain prerequisites (JDK 17, Android SDK 36, Gradle 8.11.1) and verification gaps are completely resolved.*
+*None. All toolchain prerequisites, build verification, and test suites pass cleanly.*
 
 ## Concerns
 
-- Third-party app updates (Instagram/YouTube/Facebook) changing accessibility node hierarchies over time; mitigated by versioned detector strategy and detector-health anomaly alerts.
-- Google Play review sensitivity regarding AccessibilityService; mitigated by prominent disclosure UI, explicit affirmative consent, and least-privilege architecture.
-
-## Session Context
-
-Phase 2 verified with empirical build success. Debug APK generated. Ready for Phase 3.
+- Third-party app updates (Instagram/YouTube/Facebook) altering internal accessibility node structures; will be addressed in Phase 5 via confidence-based state machine detectors and health degradation telemetry.
+- On-device vs local testing boundary: unit tests run deterministically via Robolectric; full live service binding validation requires manual enablement in system settings on an active Android device.

@@ -384,7 +384,55 @@ Execute Plan 4.1 to establish domain models and contracts for accessibility serv
 - [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED.
 
 #### Next Steps
-- Wave 1 is complete. Ready to proceed to **Phase 4, Wave 2 (Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor)**.
+- Wave 1 complete. Proceed to Wave 2.
+
+---
+
+### 2026-11-13 — Phase 4, Waves 2–4: Service Lifecycle, Event Router, Zero-Retention Node Processor, Prominent Disclosure & Verification
+
+#### Goal
+Implement and verify Plans 4.2, 4.3, and 4.4 to establish the complete AccessibilityService foundation: live connection state tracking, zero-retention short-lived node processor, package-restricted event routing (Instagram, YouTube, Facebook), privacy-safe logging, Material 3 prominent disclosure screen with affirmative consent, live service status card in Dashboard, and full deterministic test/audit verification.
+
+#### Accomplishments
+- ✅ Implemented Service Lifecycle & State Tracking (`:core:data` & `:app`):
+  - `AccessibilityStateRepositoryImpl`: Dynamic monitoring via `AccessibilityManager.getEnabledAccessibilityServiceList()` and reactive connection updates via `MutableStateFlow`.
+  - Bound `AccessibilityStateRepositoryImpl` to `AccessibilityStateRepository` in `DataModule`.
+  - `ScrollGuardAccessibilityService`: `@AndroidEntryPoint` service handling `onServiceConnected`, `onAccessibilityEvent`, `onInterrupt`, and `onDestroy`, updating repository state and delegating to router.
+- ✅ Implemented Zero-Retention Node Processor & Privacy-Safe Logger (`:app`):
+  - `ShortLivedNodeProcessor`: Traverses accessibility tree depth-first extracting immutable `NodeStructureEvidence` (class, viewId resource name, child count, scrollable, visibility, depth) without retaining any `AccessibilityNodeInfo` references across event boundaries. Absolutely zero text, caption, or URL extraction.
+  - `PrivacySafeLogger`: Sanitizes diagnostic strings by redacting emails (`[REDACTED_EMAIL]`) and URLs (`[REDACTED_URL]`) with strictly ordered regex passes, preserving structural container details.
+- ✅ Implemented Package-Restricted Accessibility Event Router (`:app`):
+  - `AccessibilityEventRouter`: Filters incoming events strictly to `com.instagram.android`, `com.google.android.youtube`, and `com.facebook.katana`.
+  - Silently drops all other packages (system UI, launchers, browsers, third-party apps) with zero node processing or consumer dispatch.
+  - Passes structured immutable evidence to `ShortVideoEventConsumer`.
+  - `AccessibilityModule`: Provided default fallback `ShortVideoEventConsumer` in Dagger Hilt.
+- ✅ Implemented Prominent Disclosure & Status UI (`:app`):
+  - `AccessibilityViewModel`: Hilt ViewModel exposing `serviceState: StateFlow<AccessibilityServiceState>` and `isConsentGranted: StateFlow<Boolean>` with `onConsentGranted()`, `onConsentDeclined()`, and `onRevokeConsent()`.
+  - `ProminentDisclosureScreen`: Material 3 dark-first Compose screen with purpose explanation, data access breakdown, zero-collection guarantee, and affirmative action buttons ("Agree & Continue" and "Not Now / Decline").
+  - `ServiceStatusCard`: Live dashboard status card showing connection badge ("Active", "Disabled in Settings", "Setup Required") with expandable disable instructions.
+  - Integrated `NavDestinations.Disclosure` and `ServiceStatusCard` in `ScrollGuardNavHost`.
+- ✅ Implemented Comprehensive Unit & Verification Suites (`:app` & `:core:data`):
+  - `AccessibilityEventRouterTest` & `AccessibilityEventRouterComprehensiveTest`: 15/15 tests passed (supported packages, rejected packages, null events, rapid 100-event burst dispatch).
+  - `ShortLivedNodeProcessorTest` & `ShortLivedNodeProcessorComprehensiveTest`: 9/9 tests passed (zero node retention, max depth clipping, reflection proof of 0 text/caption fields).
+  - `PrivacySafeLoggerTest`: 3/3 tests passed (URL and email redaction).
+  - `AccessibilityViewModelTest`: 5/5 tests passed (consent grant, decline, revoke, and reactive state updates).
+  - `AccessibilityStateRepositoryTest` & `AccessibilityStateRepositoryImplTest`: 8/8 tests passed.
+- ✅ Verified Security & Toolchain Audits:
+  - Extended `scripts/verify-android-env.ps1` with Rule 5 auditing service XML config attributes (`packageNames`, `isAccessibilityTool="false"`, `canPerformGestures="false"`, `canTakeScreenshot="false"`, scoped event types, `canRetrieveWindowContent="true"`).
+  - All 7 automated audits passed with 101 Kotlin files passing syntax and brace balance checks.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% passed across all 4 modules (`:core:domain`, `:core:designsystem`, `:core:data`, `:app`) across 23 test suites.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (generated `app-debug.apk`, 13.8 MB).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED.
+
+#### Phase 4 Completion Status
+Phase 4 (AccessibilityService Foundation) is **100% COMPLETE** and verified across all four waves (Domain Contracts & Config, Lifecycle & Router, Prominent Disclosure UI, and Comprehensive Audits).
+
+#### Next Steps
+- Phase 4 complete and committed.
+- Ready to plan and execute **Phase 5: Reel/Short Detection Engine** (`/plan 5`).
 
 ---
 

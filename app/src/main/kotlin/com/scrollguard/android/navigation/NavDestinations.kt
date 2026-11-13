@@ -8,4 +8,5 @@ object NavDestinations {
     const val Analytics: String = "analytics"
     const val Profile: String = "profile"
     const val Settings: String = "settings"
+    const val Disclosure: String = "disclosure"
 }

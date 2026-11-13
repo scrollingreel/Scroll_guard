@@ -72,15 +72,15 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 4: AccessibilityService Foundation
-**Status:** 🔄 In Progress (Wave 1 Complete)  
+**Status:** ✅ Complete & Verified  
 **Objective:** Implement `ScrollGuardAccessibilityService` lifecycle, package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), safe event dispatcher, service state observer, and Google Play-compliant prominent disclosure with affirmative consent.  
 **Requirements:** REQ-03, NFR-03  
 **Depends on:** Phase 3  
 **Plans:**
 - [x] Plan 4.1: Domain contracts, consent persistence & service configuration (Wave 1)
-- [ ] Plan 4.2: Service lifecycle, package router & node memory safety guard (Wave 2)
-- [ ] Plan 4.3: Prominent disclosure screen, affirmative consent flow & service status UI (Wave 3)
-- [ ] Plan 4.4: Comprehensive test suites, privacy audit & build verification (Wave 4)
+- [x] Plan 4.2: Service lifecycle, package router & node memory safety guard (Wave 2)
+- [x] Plan 4.3: Prominent disclosure screen, affirmative consent flow & service status UI (Wave 3)
+- [x] Plan 4.4: Comprehensive test suites, privacy audit & build verification (Wave 4)
 
 ---
 
@@ -182,8 +182,8 @@ updated: 2026-10-08T01:20:30Z
 | 0 | Product & Technical Spec | ✅ | 1/1 | 100% |
 | 1 | UI/UX & Design System | ✅ | 4/4 | 100% |
 | 2 | Android Project Foundation | ✅ | 4/4 | 100% |
-| 3 | Local Database & Domain | 🔄 | 0/4 | 0% |
-| 4 | AccessibilityService Foundation | ⬜ | 0/2 | 0% |
+| 3 | Local Database & Domain | ✅ | 4/4 | 100% |
+| 4 | AccessibilityService Foundation | ✅ | 4/4 | 100% |
 | 5 | Reel/Short Detection Engine | ⬜ | 0/3 | 0% |
 | 6 | Floating Counter & Overlay | ⬜ | 0/2 | 0% |
 | 7 | Dashboard, Profile & Analytics | ⬜ | 0/3 | 0% |

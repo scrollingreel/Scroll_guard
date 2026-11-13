@@ -1,7 +1,11 @@
 package com.scrollguard.core.data.di
 
+import com.scrollguard.core.data.repository.AccessibilityStateRepositoryImpl
+import com.scrollguard.core.data.repository.ConsentRepositoryImpl
 import com.scrollguard.core.data.repository.PreferencesRepositoryImpl
 import com.scrollguard.core.data.repository.UsageRepositoryImpl
+import com.scrollguard.core.domain.repository.AccessibilityStateRepository
+import com.scrollguard.core.domain.repository.ConsentRepository
 import com.scrollguard.core.domain.repository.PreferencesRepository
 import com.scrollguard.core.domain.repository.UsageRepository
 import com.scrollguard.core.domain.time.SystemTimeProvider
@@ -26,8 +30,14 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindConsentRepository(
-        impl: com.scrollguard.core.data.repository.ConsentRepositoryImpl
-    ): com.scrollguard.core.domain.repository.ConsentRepository
+        impl: ConsentRepositoryImpl
+    ): ConsentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAccessibilityStateRepository(
+        impl: AccessibilityStateRepositoryImpl
+    ): AccessibilityStateRepository
 
     @Binds
     @Singleton

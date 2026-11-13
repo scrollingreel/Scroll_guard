@@ -37,9 +37,9 @@
 - [x] Execute Phase 3 Wave 4: Concurrency Stress Tests, Boundary Tests & Build Verification `high` — 2026-10-12 ✓ 2026-10-12
 - [x] Plan Phase 4: AccessibilityService Foundation & Google Play Policy Gate `high` — 2026-10-20 ✓ 2026-10-20
 - [x] Execute Phase 4 Wave 1: Domain Contracts, Consent Persistence & Service Configuration `high` — 2026-11-13 ✓ 2026-11-13
-- [ ] Execute Phase 4 Wave 2: Service Lifecycle, Package Router & Short-Lived Node Processor `high` — 2026-11-13
-- [ ] Execute Phase 4 Wave 3: Prominent Disclosure Screen, Affirmative Consent Flow & Status UI `high` — 2026-11-13
-- [ ] Execute Phase 4 Wave 4: Comprehensive Test Suites, Privacy Audit & Build Verification `high` — 2026-11-13
+- [x] Execute Phase 4 Wave 2: Service Lifecycle, Package Router & Short-Lived Node Processor `high` — 2026-11-13 ✓ 2026-11-13
+- [x] Execute Phase 4 Wave 3: Prominent Disclosure Screen, Affirmative Consent Flow & Status UI `high` — 2026-11-13 ✓ 2026-11-13
+- [x] Execute Phase 4 Wave 4: Comprehensive Test Suites, Privacy Audit & Build Verification `high` — 2026-11-13 ✓ 2026-11-13
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 

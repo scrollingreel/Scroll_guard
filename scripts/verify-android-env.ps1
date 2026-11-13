@@ -249,6 +249,79 @@ foreach ($mPath in $ManifestPaths) {
     }
 }
 
+# Rule 5: Accessibility Service Configuration Audit
+$ServiceConfigPath = "$ProjectRoot\app\src\main\res\xml\accessibility_service_config.xml"
+if (Test-Path $ServiceConfigPath) {
+    $cfg = Get-Content $ServiceConfigPath -Raw
+    Write-Host "`n  -> Auditing Accessibility Service Config: $ServiceConfigPath" -ForegroundColor Gray
+
+    # A. android:packageNames must contain only Instagram, YouTube, Facebook
+    if ($cfg -match 'android:packageNames="([^"]+)"') {
+        $pkgs = $matches[1] -split ',' | ForEach-Object { $_.Trim() }
+        $expectedPkgs = @("com.instagram.android", "com.google.android.youtube", "com.facebook.katana")
+        $unauthorized = $pkgs | Where-Object { $_ -notin $expectedPkgs }
+        if ($unauthorized.Count -gt 0) {
+            $Blockers += "Unauthorized package in accessibility_service_config.xml: $($unauthorized -join ', ')"
+            Write-Host "    [FAILED] Unauthorized package(s) found: $($unauthorized -join ', ')" -ForegroundColor Red
+            $ManifestPassed = $false
+        } else {
+            Write-Host "    [OK] Package filter strictly limited to Instagram, YouTube, Facebook." -ForegroundColor Green
+        }
+    } else {
+        $Blockers += "Missing android:packageNames attribute in accessibility_service_config.xml"
+        Write-Host "    [FAILED] Missing android:packageNames!" -ForegroundColor Red
+        $ManifestPassed = $false
+    }
+
+    # B. android:isAccessibilityTool="false"
+    if ($cfg -match 'android:isAccessibilityTool="false"') {
+        Write-Host "    [OK] android:isAccessibilityTool=`"false`" correctly declared (Google Play Policy Compliance)." -ForegroundColor Green
+    } else {
+        $Blockers += "Google Play Policy Violation: android:isAccessibilityTool must be 'false'"
+        Write-Host "    [FAILED] android:isAccessibilityTool is not 'false'!" -ForegroundColor Red
+        $ManifestPassed = $false
+    }
+
+    # C. Gestures and Screenshot must be false
+    if ($cfg -match 'android:canPerformGestures="false"') {
+        Write-Host "    [OK] android:canPerformGestures=`"false`"." -ForegroundColor Green
+    } else {
+        $Blockers += "android:canPerformGestures must be 'false'"
+        Write-Host "    [FAILED] android:canPerformGestures is not 'false'!" -ForegroundColor Red
+        $ManifestPassed = $false
+    }
+
+    if ($cfg -match 'android:canTakeScreenshot="false"') {
+        Write-Host "    [OK] android:canTakeScreenshot=`"false`"." -ForegroundColor Green
+    } else {
+        $Blockers += "android:canTakeScreenshot must be 'false'"
+        Write-Host "    [FAILED] android:canTakeScreenshot is not 'false'!" -ForegroundColor Red
+        $ManifestPassed = $false
+    }
+
+    # D. typeAllMask forbidden
+    if ($cfg -match 'typeAllMask') {
+        $Blockers += "Excessive accessibility events: typeAllMask is forbidden"
+        Write-Host "    [FAILED] typeAllMask detected in accessibility_service_config.xml!" -ForegroundColor Red
+        $ManifestPassed = $false
+    } else {
+        Write-Host "    [OK] Accessibility event types strictly scoped (no typeAllMask)." -ForegroundColor Green
+    }
+
+    # E. canRetrieveWindowContent="true"
+    if ($cfg -match 'android:canRetrieveWindowContent="true"') {
+        Write-Host "    [OK] android:canRetrieveWindowContent=`"true`" declared." -ForegroundColor Green
+    } else {
+        $Blockers += "android:canRetrieveWindowContent must be 'true'"
+        Write-Host "    [FAILED] android:canRetrieveWindowContent is not 'true'!" -ForegroundColor Red
+        $ManifestPassed = $false
+    }
+} else {
+    $Blockers += "Missing accessibility_service_config.xml in app/src/main/res/xml"
+    Write-Host "    [FAILED] accessibility_service_config.xml not found!" -ForegroundColor Red
+    $ManifestPassed = $false
+}
+
 if ($ManifestPassed) {
     $Successes += "Manifest security audit passed with ZERO INTERNET permission"
 }
