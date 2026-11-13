@@ -217,17 +217,27 @@ foreach ($mPath in $ManifestPaths) {
     }
 
     # Rule 3: Exported components check
-    # Check that MainActivity is the only application-level exported component
-    $appExported = [regex]::Matches($mContent, '<(activity|service|receiver|provider)[^>]+android:name="(\.MainActivity|com\.scrollguard\.android\.MainActivity)"[^>]+android:exported="true"[^>]*>')
+    # Check that MainActivity and BIND_ACCESSIBILITY_SERVICE-protected ScrollGuardAccessibilityService are the only allowed exported application components
     $otherAppExported = [regex]::Matches($mContent, '<(activity|service|receiver|provider)[^>]+android:name="(?:\.|com\.scrollguard)[^"]+"[^>]+android:exported="true"[^>]*>') |
-        Where-Object { $_.Value -notmatch 'MainActivity' }
+        Where-Object {
+            $val = $_.Value
+            if ($val -match 'MainActivity') { return $false }
+            if ($val -match 'ScrollGuardAccessibilityService') {
+                # Verify it is strictly protected by BIND_ACCESSIBILITY_SERVICE
+                if ($mContent -match '<service[^>]+ScrollGuardAccessibilityService[^>]+android:permission="android\.permission\.BIND_ACCESSIBILITY_SERVICE"' -or
+                    $mContent -match '<service[^>]+android:permission="android\.permission\.BIND_ACCESSIBILITY_SERVICE"[^>]+ScrollGuardAccessibilityService') {
+                    return $false
+                }
+            }
+            return $true
+        }
 
     if ($otherAppExported.Count -gt 0) {
-        $Blockers += "Unintended exported application component detected in $mPath"
-        Write-Host "    [FAILED] Unintended exported application component found!" -ForegroundColor Red
+        $Blockers += "Unintended or unprotected exported application component detected in $mPath"
+        Write-Host "    [FAILED] Unintended or unprotected exported application component found!" -ForegroundColor Red
         $ManifestPassed = $false
     } else {
-        Write-Host "    [OK] MainActivity is the sole exported application component." -ForegroundColor Green
+        Write-Host "    [OK] Exported components verified (MainActivity launcher, ScrollGuardAccessibilityService protected by BIND_ACCESSIBILITY_SERVICE)." -ForegroundColor Green
     }
 
     # Rule 4: allowBackup check

@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-20T12:45:00Z
+updated: 2026-11-13T17:35:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,29 +8,33 @@ updated: 2026-10-20T12:45:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 4 — AccessibilityService Foundation  
-**Status:** ready for review (Planning Complete: Plans 4.1, 4.2, 4.3 & 4.4 authored)  
-**Plan:** Plans 4.1, 4.2, 4.3 & 4.4 ready for execution pending user review
+**Status:** in progress (Wave 1 complete & empirically verified)  
+**Plan:** Plan 4.1 completed; Plan 4.2 ready for execution
 
-## Last Action: Phase 4 Google Play Policy Feasibility Gate & Planning Complete
+## Last Action: Phase 4 Wave 1 Complete & Empirically Verified
 
-Authored Phase 4 architecture, policy feasibility gate, and execution plans:
-- **Conducted Google Play Accessibility Policy Feasibility Gate** (`.gsd/phases/4/RESEARCH.md`):
-  - Documented purpose, narrow scope, and evaluated less sensitive alternatives (`UsageStatsManager`, `MediaProjection`, VPN, notifications) explaining why each is inadequate for sub-app reel detection.
-  - Defined strict zero-trust data access boundary: layout container structure only; zero text, captions, comments, messages, URLs, creator handles, screenshots, or audio.
-  - Addressed Play Console declaration: set `isAccessibilityTool="false"`, detailed prominent in-app disclosure and affirmative consent requirements, and documented video demonstration guidelines.
-  - Analyzed policy risks of third-party blocking under Device and Network Abuse / Unwanted Software policies.
-  - Established compliant fallbacks: primary non-trapping viewport overlay with "Back to Feed" intent, plus decoupled architecture enabling fallback to soft nudge banners or Home Launcher redirect intent if hard overlays are rejected.
-- **Decomposed Phase 4 into 4 Atomic Waves**:
-  - `01-PLAN.md` (Wave 1): Domain Contracts, Consent Persistence & Service Configuration XML
-  - `02-PLAN.md` (Wave 2): Service Lifecycle, Package-Filtered Event Router & Node Memory Safety Guard
-  - `03-PLAN.md` (Wave 3): Prominent Disclosure Screen, Affirmative Consent Flow & Service Status UI
-  - `04-PLAN.md` (Wave 4): Comprehensive Test Suites, Privacy Audit, Diagnostic Script & Full Verification
-- **Recorded Architectural Decision**: Added `[DECISION-008]` in `.gsd/DECISIONS.md`.
+Executed Plan 4.1 (Domain Contracts, Consent Persistence & Service Configuration):
+- **Implemented Domain Models & Contracts**:
+  - `AccessibilityServiceState`: Immutable representation of `ConsentPending`, `DisabledInSettings`, `Connected`, and `Disconnected`.
+  - `ConsentRepository`: Interface for observing, querying, granting, and revoking affirmative disclosure consent.
+  - `AccessibilityStateRepository`: Contract for observing live service operational state and updating connection status.
+  - `ShortVideoEventConsumer`: Decoupled listener contract isolating accessibility event routing from future Phase 5 detectors and Phase 6 presentation.
+  - `AccessibilityServiceStateTest`: Unit tests verifying state representation and operational properties.
+- **Implemented Consent Persistence**:
+  - Added DataStore keys (`KEY_ACCESSIBILITY_CONSENT_GRANTED`, `KEY_ACCESSIBILITY_CONSENT_TIMESTAMP`) and reactive flows to `ScrollGuardPreferencesDataSource`.
+  - Implemented `ConsentRepositoryImpl` in `:core:data` and bound it in `DataModule`.
+  - Verified with `ConsentRepositoryImplTest` (3/3 unit tests passing in-memory).
+- **Configured Service & Manifest**:
+  - Authored `app/src/main/res/xml/accessibility_service_config.xml` declaring narrow package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), minimal event types (`typeWindowContentChanged|typeWindowStateChanged`), `isAccessibilityTool="false"`, `canPerformGestures="false"`, `canTakeScreenshot="false"`, and `canRetrieveWindowContent="true"` strictly for container layout inspection.
+  - Added user-facing strings in `app/src/main/res/values/strings.xml`.
+  - Registered `ScrollGuardAccessibilityService` in `AndroidManifest.xml` with `exported="true"`, protected by `android.permission.BIND_ACCESSIBILITY_SERVICE` and explicit intent-filter.
+  - Updated `scripts/verify-android-env.ps1` to audit and enforce that `ScrollGuardAccessibilityService` is protected by `BIND_ACCESSIBILITY_SERVICE`.
+  - Verified manifest merge via `.\gradlew.bat :app:processDebugManifest` and verified all 7 checks in `scripts/verify-android-env.ps1`.
+  - Unit tests verified: `:core:domain:test` passed, `:core:data:testDebugUnitTest` (53/53 passed).
 
 ## Next Steps
 
-1. Await user review and approval of Phase 4 plans.
-2. Execute Wave 1 (Plan 4.1: Domain Contracts, Consent Persistence & Service Configuration).
+1. Await confirmation or proceed to Wave 2 (Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor).
 
 ## Active Decisions
 

@@ -25,6 +25,12 @@ abstract class DataModule {
 
     @Binds
     @Singleton
+    abstract fun bindConsentRepository(
+        impl: com.scrollguard.core.data.repository.ConsentRepositoryImpl
+    ): com.scrollguard.core.domain.repository.ConsentRepository
+
+    @Binds
+    @Singleton
     abstract fun bindUsageRepository(
         impl: UsageRepositoryImpl
     ): UsageRepository

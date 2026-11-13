@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScrollGuard</string>
+    <string name="accessibility_service_label">ScrollGuard Reel &amp; Short Detector</string>
+    <string name="accessibility_service_description">ScrollGuard monitors when Instagram Reels, YouTube Shorts, or Facebook Reels are active to help you stay within your daily limits. It only inspects interface container layout signatures to detect short-video mode. It never reads text, messages, captions, comments, passwords, or videos. All processing is 100% on-device with zero network access.</string>
+</resources>

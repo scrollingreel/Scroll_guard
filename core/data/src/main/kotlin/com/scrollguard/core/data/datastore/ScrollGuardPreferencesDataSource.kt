@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scrollguard.core.domain.model.ShortVideoApp
 import com.scrollguard.core.domain.model.UsageLimit
@@ -40,6 +41,27 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
 
     val usageLimitFlow: Flow<UsageLimit> = preferencesFlow.map { prefs ->
         mapPreferencesToUsageLimit(prefs)
+    }
+
+    val consentGrantedFlow: Flow<Boolean> = preferencesFlow.map { prefs ->
+        prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
+    }
+
+    suspend fun isConsentGranted(): Boolean {
+        val prefs = preferencesFlow.first()
+        return prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
+    }
+
+    suspend fun setConsentGranted(granted: Boolean, timestamp: Long) {
+        editWithRetry { prefs ->
+            prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] = granted
+            prefs[KEY_ACCESSIBILITY_CONSENT_TIMESTAMP] = timestamp
+        }
+    }
+
+    suspend fun getConsentTimestamp(): Long {
+        val prefs = preferencesFlow.first()
+        return prefs[KEY_ACCESSIBILITY_CONSENT_TIMESTAMP] ?: 0L
     }
 
     suspend fun getLimits(): UsageLimit {
@@ -134,5 +156,7 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
         val KEY_GLOBAL_LIMIT_COUNT = intPreferencesKey("global_limit_count")
         val KEY_LAST_KNOWN_TIMEZONE = stringPreferencesKey("last_known_timezone")
         val KEY_LAST_RECONCILED_DATE = stringPreferencesKey("last_reconciled_date")
+        val KEY_ACCESSIBILITY_CONSENT_GRANTED = booleanPreferencesKey("accessibility_consent_granted")
+        val KEY_ACCESSIBILITY_CONSENT_TIMESTAMP = longPreferencesKey("accessibility_consent_timestamp")
     }
 }

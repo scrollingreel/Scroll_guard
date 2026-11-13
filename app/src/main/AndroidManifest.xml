@@ -31,6 +31,25 @@
             </intent-filter>
         </activity>
 
+        <!--
+          ScrollGuard Accessibility Service:
+          Scoped to Instagram, YouTube, and Facebook to detect short-video containers.
+          Must be exported="true" so the Android system server can bind to it.
+          Protected by android.permission.BIND_ACCESSIBILITY_SERVICE so only the OS platform can bind.
+        -->
+        <service
+            android:name=".accessibility.ScrollGuardAccessibilityService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
     </application>
 
 </manifest>

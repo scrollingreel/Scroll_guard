@@ -344,5 +344,49 @@ Phase 3 (Local Database and Domain Architecture) is **100% COMPLETE** and verifi
 
 ---
 
-*Last updated: 2026-10-12*
+### 2026-11-13 — Phase 4, Wave 1: Domain Contracts, Consent Persistence & Service Configuration
+
+#### Goal
+Execute Plan 4.1 to establish domain models and contracts for accessibility service state and affirmative consent, implement consent persistence in DataStore Preferences, author the least-privilege `accessibility_service_config.xml`, and register `ScrollGuardAccessibilityService` in `AndroidManifest.xml` with `exported="true"` and `BIND_ACCESSIBILITY_SERVICE`.
+
+#### Accomplishments
+- ✅ Implemented Domain Contracts & State Models (`:core:domain`):
+  - `AccessibilityServiceState`: Sealed class modeling `ConsentPending`, `DisabledInSettings`, `Connected`, and `Disconnected`.
+  - `ConsentRepository`: Pure interface for observing, querying, granting, and revoking user affirmative consent.
+  - `AccessibilityStateRepository`: Contract for observing live operational status and updating connection status.
+  - `ShortVideoEventConsumer`: Decoupled listener interface isolating accessibility event routing from future Phase 5 detectors and Phase 6 presentation.
+  - `AccessibilityServiceStateTest`: Unit tests verifying state representation and operational properties.
+- ✅ Implemented Consent Persistence in DataStore & Repository (`:core:data`):
+  - Added `KEY_ACCESSIBILITY_CONSENT_GRANTED` and `KEY_ACCESSIBILITY_CONSENT_TIMESTAMP` preference keys and `consentGrantedFlow` to `ScrollGuardPreferencesDataSource`.
+  - Implemented `ConsentRepositoryImpl` backed by `ScrollGuardPreferencesDataSource`.
+  - Bound `ConsentRepositoryImpl` to `ConsentRepository` in `DataModule`.
+  - Created `ConsentRepositoryImplTest` using `InMemoryDataStore`, verifying consent grant, state observation, and revoke operations (3/3 tests passed).
+- ✅ Configured Service XML, User Strings & Manifest Registration (`:app`):
+  - Authored `app/src/main/res/xml/accessibility_service_config.xml`:
+    - Strict package filtering: `com.instagram.android,com.google.android.youtube,com.facebook.katana`.
+    - Minimal event types: `typeWindowContentChanged|typeWindowStateChanged`.
+    - Notification timeout: 100ms.
+    - Flags: `flagReportViewIds|flagRetrieveInteractiveWindows`.
+    - `canRetrieveWindowContent="true"` strictly for container layout inspection.
+    - `canPerformGestures="false"`, `canTakeScreenshot="false"`, and `isAccessibilityTool="false"`.
+  - Added user-facing strings in `app/src/main/res/values/strings.xml`.
+  - Declared `ScrollGuardAccessibilityService` in `app/src/main/AndroidManifest.xml`:
+    - `android:exported="true"` (mandatory for system server binding).
+    - `android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"` (mandatory signature protection).
+    - Intent filter: `android.accessibilityservice.AccessibilityService`.
+    - Metadata: `@xml/accessibility_service_config`.
+  - Updated `scripts/verify-android-env.ps1` to audit and enforce that `ScrollGuardAccessibilityService` is protected by `BIND_ACCESSIBILITY_SERVICE`.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: Pure JVM tests passed (`AccessibilityServiceStateTest` + all previous domain tests).
+- [x] `.\gradlew.bat :core:data:testDebugUnitTest`: 53/53 tests passed across all 12 test suites (100% success).
+- [x] `.\gradlew.bat :app:processDebugManifest`: Manifest merged cleanly, verified declaration of `ScrollGuardAccessibilityService` with `exported="true"`, `BIND_ACCESSIBILITY_SERVICE`, and ZERO `INTERNET` permission.
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED.
+
+#### Next Steps
+- Wave 1 is complete. Ready to proceed to **Phase 4, Wave 2 (Plan 4.2: Service Lifecycle, Package Router & Short-Lived Node Processor)**.
+
+---
+
+*Last updated: 2026-11-13*
 
