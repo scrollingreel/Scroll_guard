@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-13T18:10:00Z
+updated: 2026-11-14T00:05:00Z
 ---
 
 # Project State — ScrollGuard
@@ -7,45 +7,39 @@ updated: 2026-11-13T18:10:00Z
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 4 — AccessibilityService Foundation  
-**Status:** ✅ Complete & Verified (All 4 Waves complete, empirical builds, Robolectric unit tests, and security audits verified)  
-**Plan:** Plans 4.1, 4.2, 4.3, and 4.4 complete; ready for Phase 5 (Reel/Short Detection Engine)
+**Phase:** Phase 5 — Reel/Short Detection Engine  
+**Status:** 🟡 In Progress (Wave 1 complete and verified)  
+**Plan:** Plan 5.1 complete; ready for Plan 5.2 (Platform-Specific Detectors & Synthetic Tree Simulation Tests)
 
-## Accomplished: Phase 4 AccessibilityService Foundation Complete
+## Accomplished: Phase 5, Wave 1 (Plan 5.1) Complete
 
-Executed and verified all 4 waves of Phase 4:
-- **Wave 1: Domain Contracts, Consent Persistence & Service Configuration**:
-  - `AccessibilityServiceState`: Immutable sealed class modeling `ConsentPending`, `DisabledInSettings`, `Connected`, and `Disconnected`.
-  - `ConsentRepository` & `AccessibilityStateRepository`: Pure domain contracts.
-  - `ShortVideoEventConsumer`: Decoupled listener contract isolating detection and routing from future Phase 5 engines.
-  - `ConsentRepositoryImpl` in `:core:data`: DataStore preferences persistence for affirmative consent.
-  - Declared `ScrollGuardAccessibilityService` in `AndroidManifest.xml` (`exported="true"`, strictly guarded by `BIND_ACCESSIBILITY_SERVICE`).
-  - Authored `accessibility_service_config.xml` declaring narrow package filtering (`com.instagram.android`, `com.google.android.youtube`, `com.facebook.katana`), minimal event types, `canPerformGestures="false"`, `canTakeScreenshot="false"`, `isAccessibilityTool="false"`.
-- **Wave 2: Service Lifecycle, Package Router & Short-Lived Node Processor**:
-  - `AccessibilityStateRepositoryImpl`: Live connection state tracking and `AccessibilityManager` querying.
-  - `ShortLivedNodeProcessor`: Zero-retention structural inspection helper extracting immutable `NodeStructureEvidence` (class name, resource ID, child count, depth) without reading text, content descriptions, captions, comments, or URLs.
-  - `PrivacySafeLogger`: Diagnostic logger with strict regex sanitization of URLs, emails, and PII.
-  - `AccessibilityEventRouter`: Package-filtered event router accepting only Instagram, YouTube, and Facebook window events and dropping all third-party apps silently.
-  - `ScrollGuardAccessibilityService`: Concrete `@AndroidEntryPoint` service managing connection lifecycle and dispatching events.
-- **Wave 3: Prominent Disclosure Screen & Service Status UI**:
-  - `AccessibilityViewModel`: Hilt ViewModel driving affirmative consent and live service status.
-  - `ProminentDisclosureScreen`: Full-screen Google Play-compliant disclosure screen with explicit "Agree & Continue" affirmative consent and "Not Now / Decline" action.
-  - `ServiceStatusCard`: Reusable dashboard status card with live health badges and step-by-step instructions on how to disable the service in Android Accessibility Settings.
-  - Integrated `NavDestinations.Disclosure` into `ScrollGuardNavHost`.
-- **Wave 4: Comprehensive Test Suites, Privacy Audit & Build Verification**:
-  - `AccessibilityEventRouterComprehensiveTest`: Exhaustive Robolectric tests for package filtering, burst events, and unsupported apps.
-  - `ShortLivedNodeProcessorComprehensiveTest`: Proves zero node retention and reflection verification that `NodeStructureEvidence` contains no text or content fields.
-  - `PrivacySafeLoggerTest`: Proves strict redaction of URLs, emails, and un-sanitized content.
-  - `AccessibilityStateRepositoryTest`: Validates full state machine transitions (`ConsentPending` -> `DisabledInSettings` -> `Connected` -> `Disconnected`).
-  - `verify-android-env.ps1`: Extended with Rule 5 auditing XML configuration attributes (`packageNames`, `isAccessibilityTool="false"`, `canPerformGestures="false"`, `canTakeScreenshot="false"`, zero `typeAllMask`, `canRetrieveWindowContent="true"`). All 7 environment audits PASSED.
-  - Verification: `.\gradlew.bat testDebugUnitTest` PASSED across all 4 modules (100% test pass rate across 23 test suites).
-  - Build: `.\gradlew.bat assembleDebug` generated working `app-debug.apk` (13.8 MB).
-  - Lint: `.\gradlew.bat lintDebug` passed with 0 errors.
+Executed and verified Wave 1 of Phase 5:
+- **Pure Domain Detection Models & Calibration**:
+  - `NodeStructureEvidence`: Normalized immutable structural snapshot defined in `:core:domain:model` with zero Android framework dependencies and zero PII.
+  - `PlatformDetectionConfig`: Configurable per-platform detection configuration with calibrated confidence threshold (0.75 baseline) and debounce parameters.
+  - `DetectionConfidence`: Normalized score in `[0.0, 1.0]` with platform calibration evaluator.
+  - `DetectionResult`: Sealed class modeling `Confirmed` (unique `eventId`), `Unknown` (insufficient confidence/ambiguity; zero count), `Evaluating`, and `Ignored` (strict negative exclusion).
+  - `DetectorState`: FSM states modeling `Uninitialized` (cold start/restart baseline), `Idle`, `InShortMode`, `CommentsOpen`, and `DialogActive`.
+  - `DetectorHealth`: Distinguishes `Healthy`, `Unknown`, `Degraded`, and `Unavailable`.
+  - `DiagnosticDetectorEvent`: Structural telemetry event with zero user text/content.
+  - `ShortVideoDetector`: Domain interface contract with `establishBaseline()` and `onNodeHierarchyChanged()`.
+  - `DiagnosticDevModeRepository`: Domain contract for developer mode toggle.
+- **Data Persistence & Memory Ring Buffer (`:core:data`)**:
+  - `ScrollGuardPreferencesDataSource`: Added `KEY_DIAGNOSTIC_DEV_MODE_ENABLED` preference key and reactive flow.
+  - `DiagnosticDevModeRepositoryImpl`: Backed by DataStore Preferences.
+  - `DiagnosticEventRingBuffer`: Thread-safe, in-memory circular buffer (capacity 50) enforcing strict zero PII.
+  - `DataModule`: Bound `DiagnosticDevModeRepository` and provided singleton `DiagnosticEventRingBuffer`.
+- **Empirical Verification**:
+  - `.\gradlew.bat :core:domain:test`: 100% passed (`DetectionConfidenceTest`, `DetectionResultTest` + all previous tests).
+  - `.\gradlew.bat :core:data:testDebugUnitTest`: 100% passed (`DiagnosticEventRingBufferTest`, `DiagnosticDevModeRepositoryImplTest` + all previous tests).
+  - `.\gradlew.bat testDebugUnitTest`: Full project multi-module test suite passed with 0 failures.
+  - `.\gradlew.bat assembleDebug`: Clean build; APK generated (13.8 MB).
+  - `.\scripts\verify-android-env.ps1`: All 7 environment audits passed with 116 Kotlin files validated.
 
 ## Next Steps
 
-1. Review and commit Phase 4 completion.
-2. Proceed to Phase 5: Reel/Short Detection Engine (`/plan 5`).
+1. Commit Phase 5, Wave 1 completion.
+2. Proceed to **Phase 5, Wave 2 (Plan 5.2: Platform-Specific Detectors & Synthetic Tree Simulation Tests)**.
 
 ## Active Decisions
 

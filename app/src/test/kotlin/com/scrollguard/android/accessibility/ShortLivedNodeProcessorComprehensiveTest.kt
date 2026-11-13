@@ -1,6 +1,7 @@
 package com.scrollguard.android.accessibility
 
 import android.view.accessibility.AccessibilityNodeInfo
+import com.scrollguard.core.domain.model.NodeStructureEvidence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

@@ -432,9 +432,49 @@ Phase 4 (AccessibilityService Foundation) is **100% COMPLETE** and verified acro
 
 #### Next Steps
 - Phase 4 complete and committed.
-- Ready to plan and execute **Phase 5: Reel/Short Detection Engine** (`/plan 5`).
+- Proceed to Phase 5.
 
 ---
 
-*Last updated: 2026-11-13*
+### 2026-11-14 — Phase 5, Wave 1: Domain Detection Contracts, Calibration & Diagnostic Dev Mode
+
+#### Goal
+Execute Plan 5.1 to define domain detection models, platform-calibrated confidence scoring, finite state machine states (including cold-start `Uninitialized` baseline), `DetectionResult.Unknown` for ambiguous evidence, `ShortVideoDetector` contract, DataStore preferences for developer mode, and in-memory zero-PII circular event buffer.
+
+#### Accomplishments
+- ✅ Implemented Domain Detection Models & Calibration (`:core:domain`):
+  - `NodeStructureEvidence`: Transferred to `:core:domain:model` as a pure Kotlin data model without Android framework dependencies.
+  - `PlatformDetectionConfig`: Configurable per-platform detection threshold (0.75 default) and fast-swipe debounce parameters.
+  - `DetectionConfidence`: Score in `[0.0, 1.0]` with platform calibration evaluator `isConfident(config)`.
+  - `DetectionResult`: Sealed class modeling `Confirmed` (opaque `eventId`), `Unknown` (ambiguous/insufficient confidence; 0 count), `Evaluating`, and `Ignored` (strict negative exclusion).
+  - `DetectorState`: FSM states modeling `Uninitialized` (cold start/restart baseline), `Idle`, `InShortMode`, `CommentsOpen`, and `DialogActive`.
+  - `DetectorHealth`: Distinguishes `Healthy`, `Unknown`, `Degraded`, and `Unavailable`.
+  - `DiagnosticDetectorEvent`: Telemetry metadata container with reflection proof of ZERO user text/content fields.
+  - `ShortVideoDetector`: Domain interface with `onNodeHierarchyChanged()`, `establishBaseline()`, and `reset()`.
+  - `DiagnosticDevModeRepository`: Domain contract for observing and toggling developer mode.
+- ✅ Implemented Diagnostic Dev Mode Persistence & Ring Buffer (`:core:data`):
+  - Added `KEY_DIAGNOSTIC_DEV_MODE_ENABLED` preference key and reactive flow to `ScrollGuardPreferencesDataSource`.
+  - Implemented `DiagnosticDevModeRepositoryImpl` backed by DataStore Preferences.
+  - Implemented `DiagnosticEventRingBuffer` (50 entries) with thread-safe eviction and zero PII.
+  - Bound repository and ring buffer in `DataModule`.
+- ✅ Implemented Unit Test Suites (`:core:domain` & `:core:data`):
+  - `DetectionConfidenceTest`: 7 tests verifying boundary clamping, threshold comparisons, and platform calibration configurations.
+  - `DetectionResultTest`: 4 tests verifying confirmed metadata, unknown ambiguous handling, ignored exclusions, and reflection proof of zero PII.
+  - `DiagnosticEventRingBufferTest`: 4 tests verifying FIFO eviction, clear, capacity limits, and multi-threaded concurrent write safety.
+  - `DiagnosticDevModeRepositoryImplTest`: 2 tests verifying initial state and reactive flow toggling.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: 100% passed (all domain tests passing).
+- [x] `.\gradlew.bat :core:data:testDebugUnitTest`: 100% passed (59/59 tests across 14 test suites).
+- [x] `.\gradlew.bat testDebugUnitTest`: Full project test suite passed across all 4 modules.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (`app-debug.apk` 13.8 MB).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (116 Kotlin files validated).
+
+#### Next Steps
+- Phase 5, Wave 1 is complete.
+- Ready to proceed to **Phase 5, Wave 2 (Plan 5.2: Platform-Specific Detectors & Synthetic Tree Simulation Tests)**.
+
+---
+
+*Last updated: 2026-11-14*
 

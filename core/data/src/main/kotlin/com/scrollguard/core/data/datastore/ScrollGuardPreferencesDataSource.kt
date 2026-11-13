@@ -47,6 +47,21 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
         prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
     }
 
+    val diagnosticDevModeEnabledFlow: Flow<Boolean> = preferencesFlow.map { prefs ->
+        prefs[KEY_DIAGNOSTIC_DEV_MODE_ENABLED] ?: false
+    }
+
+    suspend fun isDiagnosticDevModeEnabled(): Boolean {
+        val prefs = preferencesFlow.first()
+        return prefs[KEY_DIAGNOSTIC_DEV_MODE_ENABLED] ?: false
+    }
+
+    suspend fun setDiagnosticDevModeEnabled(enabled: Boolean) {
+        editWithRetry { prefs ->
+            prefs[KEY_DIAGNOSTIC_DEV_MODE_ENABLED] = enabled
+        }
+    }
+
     suspend fun isConsentGranted(): Boolean {
         val prefs = preferencesFlow.first()
         return prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
@@ -158,5 +173,6 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
         val KEY_LAST_RECONCILED_DATE = stringPreferencesKey("last_reconciled_date")
         val KEY_ACCESSIBILITY_CONSENT_GRANTED = booleanPreferencesKey("accessibility_consent_granted")
         val KEY_ACCESSIBILITY_CONSENT_TIMESTAMP = longPreferencesKey("accessibility_consent_timestamp")
+        val KEY_DIAGNOSTIC_DEV_MODE_ENABLED = booleanPreferencesKey("diagnostic_dev_mode_enabled")
     }
 }
