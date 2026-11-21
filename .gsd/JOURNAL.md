@@ -654,6 +654,52 @@ Execute Wave 2 of Phase 6 strictly following `.gsd/phases/6/02-PLAN.md`, impleme
 
 ---
 
+### 2026-11-21 — Phase 6, Wave 3 Execution: Limit Intervention & Google Play Policy Assessment
+
+#### Goal
+Execute Wave 3 of Phase 6 strictly following `.gsd/phases/6/03-PLAN.md`, implementing the daily limit intervention screen via `AccessibilityOverlayManager`, wiring Room-backed quota triggers via `OverlayCoordinator`, authoring the formal Google Play Accessibility Policy Assessment, and verifying unobstructed system navigation.
+
+#### Accomplishments
+- ✅ Task 1: Author Google Play Policy Assessment for Intervention Overlays:
+  - Authored `.gsd/phases/6/GOOGLE_PLAY_POLICY_ASSESSMENT.md`: Comprehensive evaluation of Google Play Accessibility API policy (10964491), Device and Network Abuse policy (9888379), `isAccessibilityTool="false"`, prominent in-app disclosure with affirmative consent, non-intercepting soft intervention pattern, comparative analysis of 4 blocking modalities, and clear acknowledgment that Google Play approval is never guaranteed.
+  - Documented strict non-trapping compliance: Android Back gestures, Home gestures, and Recents gestures remain completely unobstructed. Zero automated redirection to Home (`GLOBAL_ACTION_HOME`).
+- ✅ Task 2: Integrate DailyLimitBlockingScreen into AccessibilityOverlayManager:
+  - Updated `AccessibilityOverlayManager.kt`:
+    - Added management of `DailyLimitBlockingScreen` Compose view using `TYPE_ACCESSIBILITY_OVERLAY`.
+    - Declared `FLAG_NOT_FOCUSABLE or FLAG_LAYOUT_IN_SCREEN or FLAG_LAYOUT_NO_LIMITS` while strictly omitting `FLAG_NOT_TOUCHABLE` for the intervention screen, enabling clicks on "Back to Feed" and "Open Dashboard" buttons while guaranteeing zero system navigation hijacking.
+    - Implemented reactive `BlockingScreenState` flow, calculating avoided counts and formatting reclaimed time via `ReclaimedTimeMetrics` (~35s per avoided video).
+    - Wired "Back to Feed" action to call `hideIntervention()`, dismissing the overlay cleanly.
+    - Wired "Open Dashboard" action to launch `MainActivity` with `FLAG_ACTIVITY_NEW_TASK` and dismiss the intervention.
+    - Maintained synchronized lifecycle and thread-safe main thread dispatching.
+  - Updated `OverlayCoordinator.kt`:
+    - When `QuotaState.isBlocked == true`, automatically hides counter pill and shows limit intervention overlay with appropriate headline/subheadline (distinguishing per-app vs global limit cap).
+    - When `QuotaState.isBlocked == false` (e.g. after midnight reset), hides intervention overlay and restores floating counter pill.
+    - When active app exits or transitions to non-short-video surface, immediately calls `overlayManager.hideAll()`.
+  - Authored `LimitInterventionTest.kt`: 9 Robolectric unit tests:
+    - `createInterventionLayoutParams_declaresPolicyCompliantFlags`: Verifies `TYPE_ACCESSIBILITY_OVERLAY`, `FLAG_NOT_FOCUSABLE`, and absence of `FLAG_NOT_TOUCHABLE`.
+    - `perAppLimitReached_triggersInterventionDisplayAndHidesPill`: Tests per-app limit reached triggers intervention with accurate headline, subheadline, and hidden pill.
+    - `globalLimitReached_triggersGlobalInterventionDisplay`: Tests global limit reached triggers global intervention with combined totals.
+    - `belowLimit_showsPillAndHidesIntervention`: Tests normal usage displays pill and hides intervention.
+    - `midnightReset_clearsBlockedStateAndRestoresPill`: Tests midnight reset unblock restores pill with count = 0.
+    - `backToFeedDismissAction_dismissesInterventionOverlay`: Tests "Back to Feed" dismisses overlay view.
+    - `openDashboardAction_launchesMainActivityAndDismissesIntervention`: Tests "Open Dashboard" intent dispatch with `FLAG_ACTIVITY_NEW_TASK`.
+    - `appExited_dismissesInterventionOverlay`: Tests app switch immediately removes intervention.
+    - `reclaimedTimeCalculation_formatsAccuratelyForVariousAvoidanceLevels`: Tests accurate time formatting across avoidance levels.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :app:testDebugUnitTest --tests "*LimitInterventionTest*"`: 9/9 tests passed (100%).
+- [x] `.\gradlew.bat :app:testDebugUnitTest --tests "*Overlay*" --tests "*LimitIntervention*"`: 31/31 overlay tests passed (100%).
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% pass rate across all project modules.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (148 Kotlin source files validated, ZERO INTERNET).
+
+#### Next Steps
+- Wave 3 is complete.
+- Stop and await user review and approval before executing **Wave 4: Plan 6.4 (Testing, Performance & Real-Device Verification)**.
+
+---
+
 *Last updated: 2026-11-21*
 
 

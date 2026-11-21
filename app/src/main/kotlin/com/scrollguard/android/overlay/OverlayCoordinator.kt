@@ -93,15 +93,30 @@ class OverlayCoordinator @Inject constructor(
             }.collect { quotaState ->
                 if (quotaState != null) {
                     wasShowing = true
-                    overlayManager.showPill(
-                        app = quotaState.app,
-                        currentCount = quotaState.currentCount,
-                        dailyLimit = quotaState.dailyLimit,
-                        isBlocked = quotaState.isBlocked
-                    )
+                    if (quotaState.isBlocked) {
+                        val isGlobal = quotaState.blockReason == QuotaState.BlockReason.GlobalLimitExceeded
+                        val countToShow = if (isGlobal) quotaState.totalCount else quotaState.currentCount
+                        val limitToShow = if (isGlobal) (quotaState.globalLimit ?: quotaState.dailyLimit) else quotaState.dailyLimit
+                        overlayManager.hidePill()
+                        overlayManager.showIntervention(
+                            app = quotaState.app,
+                            currentCount = countToShow,
+                            dailyLimit = limitToShow,
+                            isGlobal = isGlobal
+                        )
+                    } else {
+                        overlayManager.hideIntervention()
+                        overlayManager.showPill(
+                            app = quotaState.app,
+                            currentCount = quotaState.currentCount,
+                            dailyLimit = quotaState.dailyLimit,
+                            isBlocked = false
+                        )
+                    }
                 } else if (wasShowing) {
                     wasShowing = false
                     overlayManager.hidePill()
+                    overlayManager.hideIntervention()
                 }
             }
         }

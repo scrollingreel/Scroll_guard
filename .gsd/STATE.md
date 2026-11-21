@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-21T16:35:00Z
+updated: 2026-11-21T17:25:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,20 +8,16 @@ updated: 2026-11-21T16:35:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 6 — Floating Counter and Blocking Overlay  
-**Status:** 🟢 Wave 2 Complete (Plan 6.2 verified and tested; ready for Wave 3)  
-**Plan:** Ready for Plan 6.3 (Limit Intervention & Google Play Policy Assessment)
+**Status:** 🟢 Wave 3 Complete (Plan 6.3 verified and tested; ready for Wave 4)  
+**Plan:** Ready for Plan 6.4 (Testing, Performance & Real-Device Verification)
 
-## Accomplished: Phase 6 Wave 2 (Plan 6.2)
+## Accomplished: Phase 6 Wave 3 (Plan 6.3)
 
-Executed and verified Wave 2: Floating Counter Implementation & Compose WindowManager Hosting:
-- `AccessibilityOverlayManager.kt`: WindowManager-backed implementation of `OverlayManager` hosting `FloatingCounterPill` inside `TYPE_ACCESSIBILITY_OVERLAY` with `FLAG_NOT_TOUCHABLE` and `FLAG_NOT_FOCUSABLE` for 100% gesture passthrough to host video players.
-- `OverlayCoordinator.kt`: Coordinates detection pipeline outcomes (`Confirmed`, `Ignored`) and Room daily usage streams into the overlay pill reactively without window reconstruction.
-- `OverlayModule.kt`: Hilt module binding singleton `OverlayManager` to `AccessibilityOverlayManager`.
-- `ScrollGuardAccessibilityService.kt`: Integrated `OverlayCoordinator` and `OverlayManager` lifecycle handling across service connection, package transitions, and service destruction.
-- `ShortVideoDetectionPipeline.kt`: Wired detection outcomes to `OverlayCoordinator`.
-- `AccessibilityOverlayManagerTest.kt`: 7 Robolectric unit tests validating window layout parameters (`FLAG_NOT_TOUCHABLE`, `TYPE_ACCESSIBILITY_OVERLAY`), reactive state updates, and idempotent detachment.
-- `OverlayCoordinatorTest.kt`: 7 unit tests validating confirmed detection pill display, exit dismissal, reactive Room increments, app switching, external app dismissal, and reset.
-- `REAL_DEVICE_VALIDATION.md`: Authored physical-device test checklist covering 12 test scenarios (touch passthrough, gestures, cutout clearance, rotation, font scaling).
+Executed and verified Wave 3: Limit Intervention & Google Play Policy Assessment:
+- `.gsd/phases/6/GOOGLE_PLAY_POLICY_ASSESSMENT.md`: Comprehensive formal assessment of Google Play Accessibility API policy (10964491), Device and Network Abuse (9888379), `isAccessibilityTool="false"`, prominent in-app disclosure, affirmative consent, touchable overlay mechanics, comparison of 4 intervention strategies, and reviewer subjectivity/fallbacks. Explicitly states Google Play approval is never guaranteed.
+- `AccessibilityOverlayManager.kt`: Integrated `DailyLimitBlockingScreen` view attachment with `TYPE_ACCESSIBILITY_OVERLAY`, `FLAG_NOT_FOCUSABLE`, and absence of `FLAG_NOT_TOUCHABLE` for scoped touchable buttons ("Back to Feed", "Open Dashboard") while keeping system navigation (Back gesture, Home gesture, Recents) 100% unobstructed.
+- `OverlayCoordinator.kt`: Wired reactive Room `QuotaState` triggers (`isBlocked == true`) to show intervention overlay and hide counter pill; restores counter pill on unblock/midnight reset; hides all overlays on app exit or non-target surface.
+- `LimitInterventionTest.kt`: 9 Robolectric unit tests covering policy layout parameters, per-app quota trigger, global quota trigger, below-limit pill display, midnight reset unblock, "Back to Feed" dismiss action, "Open Dashboard" `MainActivity` launch, app exit dismissal, and reclaimed time calculation across avoidance tiers.
 
 ## Prior Accomplishments
 
@@ -31,12 +27,13 @@ Executed and verified Wave 2: Floating Counter Implementation & Compose WindowMa
 - **Phase 4: AccessibilityService Foundation** ✅ Complete & Verified (`3a10639`)
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
 - **Phase 6: Wave 1 (Contracts & Lifecycle Owner)** ✅ Complete & Verified (`1c95e07`)
+- **Phase 6: Wave 2 (Floating Counter Implementation)** ✅ Complete & Verified (`ad79462`)
 
 ## Next Steps
 
-1. Await user review and authorization before executing **Wave 3: Plan 6.3 (Limit Intervention & Google Play Policy Assessment)**.
-2. Author Google Play Policy Assessment for intervention overlays (`GOOGLE_PLAY_POLICY_ASSESSMENT.md`).
-3. Integrate `DailyLimitBlockingScreen` into `AccessibilityOverlayManager`.
+1. Await user review and authorization before executing **Wave 4: Plan 6.4 (Testing, Performance & Real-Device Verification)**.
+2. Implement `OverlayLifecycleStressTest` and `OverlayEndToEndIntegrationTest`.
+3. Complete full multi-module regression and validation audit for Phase 6.
 
 ## Active Decisions
 
