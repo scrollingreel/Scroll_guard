@@ -48,8 +48,7 @@
 - [x] Execute Phase 6 Wave 1: Overlay Architecture, Contracts & Lifecycle Management `high` — 2026-11-14 ✓ 2026-11-14
 - [x] Execute Phase 6 Wave 2: Floating Counter Implementation & Compose WindowManager Hosting `high` — 2026-11-14 ✓ 2026-11-21
 - [x] Execute Phase 6 Wave 3: Limit Intervention & Google Play Policy Assessment `high` — 2026-11-14 ✓ 2026-11-21
-- [ ] Execute Phase 6 Wave 4: Testing, Performance & Real-Device Verification `high` — 2026-11-21
-- [ ] Execute Phase 6 Wave 4: Testing, Performance & Real-Device Verification `high` — 2026-11-14
+- [x] Execute Phase 6 Wave 4: Testing, Performance & Real-Device Verification `high` — 2026-11-21 ✓ 2026-11-21
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 

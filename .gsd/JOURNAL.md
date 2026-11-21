@@ -700,6 +700,53 @@ Execute Wave 3 of Phase 6 strictly following `.gsd/phases/6/03-PLAN.md`, impleme
 
 ---
 
+### 2026-11-21 — Phase 6, Wave 4 Execution: Testing, Performance & Real-Device Verification
+
+#### Goal
+Execute Wave 4 of Phase 6 strictly following `.gsd/phases/6/04-PLAN.md`, implementing the lifecycle stress test suite (`OverlayLifecycleStressTest`), the end-to-end integration test suite (`OverlayEndToEndIntegrationTest`), expanding the real-device validation protocol (`REAL_DEVICE_VALIDATION.md`), inspecting `adb devices` for physical hardware, and running the full multi-module build, unit test, lint, and security verification suite.
+
+#### Accomplishments
+- ✅ Task 1: Author Real-Device Overlay Validation Protocol:
+  - Updated and expanded `.gsd/phases/6/REAL_DEVICE_VALIDATION.md` to cover:
+    - 12 Floating Counter Pill Scenarios (`FCP-01` through `FCP-12`).
+    - 6 Daily Limit Intervention Scenarios (`LIS-01` through `LIS-06`): quota exhaustion appearance, "Back to Feed" dismiss action, "Open Dashboard" deep-link, unobstructed system navigation, accurate reclaimed time calculation, midnight reset auto-dismissal.
+    - 3 Battery & Performance Scenarios (`BAT-01` through `BAT-03`): < 1.0% battery drain per hour, < 45MB PSS RAM footprint, 60/120fps smooth playback without frame jank.
+    - Inspected connected devices with `adb devices`: 0 physical devices currently attached in build environment. Real-device tests explicitly documented as PENDING PHYSICAL HARDWARE EXECUTION.
+- ✅ Task 2: Implement Overlay Lifecycle Stress & Integration Test Suites:
+  - Authored `OverlayLifecycleStressTest.kt` (10 tests, 100% pass):
+    - `rapidPillAttachDetach_100Cycles_doesNotThrowOrLeak`: 100 sequential attach/detach operations on pill overlay.
+    - `rapidInterventionAttachDetach_100Cycles_doesNotThrowOrLeak`: 100 sequential attach/detach operations on blocking screen overlay.
+    - `rapidPillAndInterventionAlternating_100Transitions_neverCollides`: 100 alternating switches ensuring pill and intervention never collide in WindowManager.
+    - `repeatedShowCalls_withoutHide_onlyAddsSingleViewAndReusesWindow`: 50 continuous in-place updates reusing single window.
+    - `idempotentHideCalls_whenAlreadyHidden_safeNoOps`: 25 redundant hide calls with zero crashes or exceptions.
+    - `concurrentShowHideStress_100Coroutines_threadSafeAndConsistent`: 100 parallel coroutines on `Dispatchers.Default` verifying synchronized thread safety.
+    - `serviceDisconnect_duringActivePillAndIntervention_cleansUpCleanly`: Service unbind/disconnect cleanup.
+    - `serviceReconnection_afterDisconnect_reAttachesSuccessfully`: Service reconnect and overlay restoration.
+    - `overlayLifecycleOwner_transitionsAndObserverNotifications`: Lifecycle owner state machine from `INITIALIZED` to `RESUMED` to `DESTROYED` and observer events.
+    - `screenRotationAndDensityScaling_recalculatesInsetsCorrectly`: Display configuration context changes across portrait and landscape.
+  - Authored `OverlayEndToEndIntegrationTest.kt` (7 tests, 100% pass):
+    - `endToEnd_reelTransition_updatesRoomAndDisplaysPill`: Reel transition updates persistence and streams reactively to the counter pill.
+    - `endToEnd_duplicateEvent_isRejectedByIdempotencyAndDoesNotIncrementTwice`: Replay protection rejects duplicate callbacks.
+    - `endToEnd_quotaExceeded_flipsOverlayFromPillToIntervention`: Limit exhaustion flips overlay from Pill to `DailyLimitBlockingScreen`.
+    - `endToEnd_commentsSheetNegativeOverride_dismissesPillImmediately`: Comments sheet exclusion immediately dismisses overlay.
+    - `endToEnd_globalLimitCap_triggersGlobalInterventionAcrossPlatforms`: Global quota coordinates usage across Instagram, YouTube, and Facebook.
+    - `endToEnd_midnightReset_clearsInterventionAndRestoresCounterPill`: Midnight reset unblocks daily quota, dismisses intervention, and restores pill.
+    - `endToEnd_appExited_immediatelyDismissesOverlay`: External app switch / Home navigation cleans up all overlays.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :core:domain:test`: 100% tests passed.
+- [x] `.\gradlew.bat :core:data:testDebugUnitTest`: 100% tests passed.
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% tests passed across all modules (54 overlay tests total).
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (150 Kotlin source files validated, ZERO INTERNET).
+
+#### Phase 6 Status
+- **Phase 6: Floating Counter and Blocking Overlay** is **COMPLETE** and verified across all automated test suites.
+- Stop after Wave 4 per instruction. Do NOT start Phase 7 automatically.
+
+---
+
 *Last updated: 2026-11-21*
 
 

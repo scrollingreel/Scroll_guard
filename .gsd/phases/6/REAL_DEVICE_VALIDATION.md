@@ -2,32 +2,34 @@
 
 **Phase:** Phase 6 — Floating Counter and Blocking Overlay  
 **Document:** `REAL_DEVICE_VALIDATION.md`  
-**Status:** Canonical Checklist (Pending Physical Device Execution)  
-**Compliance Authority:** DECISION-001, DECISION-002, DECISION-008, REQ-09, REQ-10, NFR-06, CON-02  
+**Status:** Canonical Checklist (Pending Physical Hardware Execution)  
+**Compliance Authority:** DECISION-001, DECISION-002, DECISION-008, REQ-08, REQ-09, REQ-10, NFR-06, CON-02  
 
 ---
 
 ## 1. Executive Summary & Verification Taxonomy
 
-Unit tests (`AccessibilityOverlayManagerTest`, `OverlayCoordinatorTest`, `OverlayLifecycleOwnerTest`) guarantee contract correctness, window parameter configuration (`FLAG_NOT_TOUCHABLE`, `TYPE_ACCESSIBILITY_OVERLAY`), and reactive Room integration under Robolectric simulation.
+Automated unit, stress, and integration tests (`AccessibilityOverlayManagerTest`, `OverlayCoordinatorTest`, `OverlayLifecycleOwnerTest`, `LimitInterventionTest`, `OverlayLifecycleStressTest`, `OverlayEndToEndIntegrationTest`) guarantee contract correctness, window parameter configuration (`FLAG_NOT_TOUCHABLE`, `FLAG_NOT_FOCUSABLE`, `TYPE_ACCESSIBILITY_OVERLAY`), and reactive Room integration under Robolectric simulation.
 
-However, **real-device validation on physical hardware is mandatory** before marking production readiness. Touch passthrough, window layering over proprietary vendor video surfaces (SurfaceView/TextureView), punch-hole camera cutouts, and gesture navigation (Android 10+ edge back swipes) must be validated empirically on physical devices.
+However, **real-device validation on physical hardware is mandatory** before marking production readiness. Touch passthrough, window layering over proprietary vendor video surfaces (SurfaceView/TextureView), punch-hole camera cutouts, gesture navigation (Android 10+ edge back swipes), and hardware battery drain must be validated empirically on physical devices.
 
 ```
 +-----------------------------------------------------------------------------------+
 |                        OVERLAY VERIFICATION TAXONOMY                              |
 +-----------------------------------------------------------------------------------+
 | 1. Unit & Robolectric Tests | Verifies WindowManager flags, ViewTree lifecycle,   |
-|                             | reactive StateFlows, and Room combine logic.        |
-| 2. Static Audits & Lint     | Verifies zero INTERNET, zero SYSTEM_ALERT_WINDOW,   |
-|                             | and clean syntax across all Kotlin source files.    |
-| 3. Physical Device Tests    | Verifies actual touch passthrough, screen insets,   |
-|    (This Checklist)         | SurfaceView rendering, and gesture navigation.      |
+|    (Automated: 54/54 PASS)  | reactive StateFlows, and Room combine logic.        |
+| 2. Stress & E2E Integration | Verifies 100 attach/detach cycles, concurrency,     |
+|    (Automated: 17/17 PASS)  | pipeline -> Room -> coordinator -> overlay.         |
+| 3. Static Audits & Lint     | Verifies zero INTERNET, zero SYSTEM_ALERT_WINDOW,   |
+|    (Automated: ALL PASS)    | and clean syntax across all Kotlin source files.    |
+| 4. Physical Device Tests    | Verifies actual touch passthrough, screen insets,   |
+|    (Pending User Hardware)  | SurfaceView rendering, and gesture navigation.      |
 +-----------------------------------------------------------------------------------+
 ```
 
 > [!IMPORTANT]
-> **Status Notice:** Real-device validation is **PENDING PHYSICAL HARDWARE EXECUTION**. Do not mark tests as passed until manually verified on a physical Android handset with installed versions of Instagram, YouTube, and Facebook.
+> **Status Notice:** Real-device validation is **PENDING PHYSICAL HARDWARE EXECUTION**. Zero physical devices were detected via `adb devices` in the current build environment. Do not mark tests as passed until manually verified on a physical Android handset with installed versions of Instagram, YouTube, and Facebook.
 
 ---
 
@@ -48,6 +50,8 @@ However, **real-device validation on physical hardware is mandatory** before mar
 
 ## 3. Physical Device Test Checklist
 
+### 3.1 Floating Counter Pill Scenarios
+
 | ID | Test Scenario | Test Procedure | Expected Outcome | Status |
 |:---|:---|:---|:---|:---:|
 | **FCP-01** | **Pill Appearance on Entry** | Launch Instagram, YouTube, or Facebook; navigate from feed into Reels/Shorts. | Floating counter pill appears in the top-right corner within 300ms of confirmed viewport entry. | ⬜ PENDING |
@@ -65,11 +69,34 @@ However, **real-device validation on physical hardware is mandatory** before mar
 
 ---
 
+### 3.2 Limit Intervention Scenarios
+
+| ID | Test Scenario | Test Procedure | Expected Outcome | Status |
+|:---|:---|:---|:---|:---:|
+| **LIS-01** | **Intervention Appearance on Quota Exhaustion** | Set limit to 5. Watch 5 short videos on Instagram Reels or YouTube Shorts. | Upon swiping to video #5, pill is detached and `DailyLimitBlockingScreen` appears immediately. | ⬜ PENDING |
+| **LIS-02** | **"Back to Feed" Escape Action** | On the blocking overlay, tap "Back to Feed". | Overlay is immediately dismissed; user returns to host application feed without crash or stuck overlay. | ⬜ PENDING |
+| **LIS-03** | **"Open Dashboard" Deep-Link** | On the blocking overlay, tap "Open Dashboard". | ScrollGuard `MainActivity` is launched with `FLAG_ACTIVITY_NEW_TASK`; overlay is dismissed cleanly. | ⬜ PENDING |
+| **LIS-04** | **Unobstructed System Navigation** | While intervention overlay is active, swipe from left/right edge (Back gesture) or swipe up from bottom (Home). | Android system navigation executes normally. User is NOT trapped; zero automated redirection to Home. | ⬜ PENDING |
+| **LIS-05** | **Accurate Reclaimed Time Metrics** | Verify displayed reclaimed time on blocking screen. | Displays estimated reclaimed time calculated at ~35 seconds per avoided video (e.g. 10m 30s for 18 avoided). | ⬜ PENDING |
+| **LIS-06** | **Midnight Reset Auto-Dismissal** | Set device clock to 23:59 with intervention screen displayed. Wait for clock to advance to 00:00. | At midnight local time, Room emits reset daily summary; intervention overlay disappears automatically and pill restores at 0. | ⬜ PENDING |
+
+---
+
+### 3.3 Battery & Performance Scenarios
+
+| ID | Test Scenario | Test Procedure | Expected Outcome | Status |
+|:---|:---|:---|:---|:---:|
+| **BAT-01** | **Battery Consumption** | Run 1 hour of active short-video viewing with ScrollGuard active. Inspect Battery Settings. | ScrollGuard consumes < 1.0% total battery power; zero wake locks or CPU runaway. | ⬜ PENDING |
+| **BAT-02** | **Memory Footprint** | Execute `adb shell dumpsys meminfo com.scrollguard.android`. | Total PSS memory footprint remains < 45MB; zero heap growth over 100 reel transitions. | ⬜ PENDING |
+| **BAT-03** | **UI Frame Rate Impact** | Enable GPU rendering profile in Developer Options. Scroll through Reels. | Video playback maintains 60/120fps; overlay rendering causes zero dropped frames or jank spikes. | ⬜ PENDING |
+
+---
+
 ## 4. Empirical Test Sign-Off Protocol
 
 To sign off this checklist:
 1. Deploy debug build (`app-debug.apk`) to a physical Android device via `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 2. Enable ScrollGuard in `Settings > Accessibility > Downloaded Apps > ScrollGuard`.
-3. Execute all 12 scenarios sequentially on physical hardware.
+3. Execute all scenarios sequentially on physical hardware.
 4. Record device model, Android OS version, and exact application version codes.
 5. Update status column from `⬜ PENDING` to `✅ PASS` with date and device signature.
