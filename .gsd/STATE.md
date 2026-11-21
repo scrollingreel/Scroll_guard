@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-14T01:30:00Z
+updated: 2026-11-21T16:35:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,18 +8,20 @@ updated: 2026-11-14T01:30:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 6 — Floating Counter and Blocking Overlay  
-**Status:** 🟢 Wave 1 Complete (Plan 6.1 verified and tested; ready for Wave 2)  
-**Plan:** Ready for Plan 6.2 (Floating Counter Implementation & Compose WindowManager Hosting)
+**Status:** 🟢 Wave 2 Complete (Plan 6.2 verified and tested; ready for Wave 3)  
+**Plan:** Ready for Plan 6.3 (Limit Intervention & Google Play Policy Assessment)
 
-## Accomplished: Phase 6 Wave 1 (Plan 6.1)
+## Accomplished: Phase 6 Wave 2 (Plan 6.2)
 
-Executed and verified Wave 1: Overlay Architecture, Contracts & Lifecycle Management:
-- `OverlayPresentationState.kt`: Pure domain sealed interface modeling immutable overlay presentation states (`Hidden`, `Pill`, `Intervention`) with zero Android framework dependencies.
-- `OverlayPosition.kt`: Pure domain coordinate and anchor model (`OverlayGravity`, x/y offsets).
-- `OverlayManager.kt`: Domain abstraction contract for overlay presentation state and commands (`showPill`, `showIntervention`, `hidePill`, `hideIntervention`, `hideAll`).
-- `OverlayLifecycleOwner.kt`: Custom `LifecycleOwner`, `ViewModelStoreOwner`, and `SavedStateRegistryOwner` managing ViewTree lifecycle contracts for WindowManager Compose hosting without an Activity.
-- `OverlayPresentationStateTest.kt`: 6 unit tests covering progress ratios, limit calculations, zero-limit edge cases, and state equality.
-- `OverlayLifecycleOwnerTest.kt`: 8 unit tests validating ViewTree owner attachments, lifecycle state progression (`INITIALIZED` -> `RESUMED` -> `DESTROYED`), catch-up handling, and ViewModelStore cleanup on destroy.
+Executed and verified Wave 2: Floating Counter Implementation & Compose WindowManager Hosting:
+- `AccessibilityOverlayManager.kt`: WindowManager-backed implementation of `OverlayManager` hosting `FloatingCounterPill` inside `TYPE_ACCESSIBILITY_OVERLAY` with `FLAG_NOT_TOUCHABLE` and `FLAG_NOT_FOCUSABLE` for 100% gesture passthrough to host video players.
+- `OverlayCoordinator.kt`: Coordinates detection pipeline outcomes (`Confirmed`, `Ignored`) and Room daily usage streams into the overlay pill reactively without window reconstruction.
+- `OverlayModule.kt`: Hilt module binding singleton `OverlayManager` to `AccessibilityOverlayManager`.
+- `ScrollGuardAccessibilityService.kt`: Integrated `OverlayCoordinator` and `OverlayManager` lifecycle handling across service connection, package transitions, and service destruction.
+- `ShortVideoDetectionPipeline.kt`: Wired detection outcomes to `OverlayCoordinator`.
+- `AccessibilityOverlayManagerTest.kt`: 7 Robolectric unit tests validating window layout parameters (`FLAG_NOT_TOUCHABLE`, `TYPE_ACCESSIBILITY_OVERLAY`), reactive state updates, and idempotent detachment.
+- `OverlayCoordinatorTest.kt`: 7 unit tests validating confirmed detection pill display, exit dismissal, reactive Room increments, app switching, external app dismissal, and reset.
+- `REAL_DEVICE_VALIDATION.md`: Authored physical-device test checklist covering 12 test scenarios (touch passthrough, gestures, cutout clearance, rotation, font scaling).
 
 ## Prior Accomplishments
 
@@ -28,12 +30,13 @@ Executed and verified Wave 1: Overlay Architecture, Contracts & Lifecycle Manage
 - **Phase 3: Data Persistence & Domain Engine** ✅ Complete & Verified (`1d300d8`)
 - **Phase 4: AccessibilityService Foundation** ✅ Complete & Verified (`3a10639`)
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
+- **Phase 6: Wave 1 (Contracts & Lifecycle Owner)** ✅ Complete & Verified (`1c95e07`)
 
 ## Next Steps
 
-1. Request approval to execute **Wave 2: Plan 6.2 (Floating Counter Implementation & Compose WindowManager Hosting)**.
-2. Implement `AccessibilityOverlayManager` using `TYPE_ACCESSIBILITY_OVERLAY` and `FLAG_NOT_TOUCHABLE` for 100% gesture passthrough.
-3. Implement `OverlayCoordinator` connecting detection pipeline outcomes and Room usage flows to overlay.
+1. Await user review and authorization before executing **Wave 3: Plan 6.3 (Limit Intervention & Google Play Policy Assessment)**.
+2. Author Google Play Policy Assessment for intervention overlays (`GOOGLE_PLAY_POLICY_ASSESSMENT.md`).
+3. Integrate `DailyLimitBlockingScreen` into `AccessibilityOverlayManager`.
 
 ## Active Decisions
 

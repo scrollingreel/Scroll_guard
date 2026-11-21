@@ -620,6 +620,41 @@ Execute Wave 1 of Phase 6 strictly following `.gsd/phases/6/01-PLAN.md`, impleme
 
 ---
 
-*Last updated: 2026-11-14*
+### 2026-11-21 — Phase 6, Wave 2 Execution: Floating Counter Implementation & Compose WindowManager Hosting
+
+#### Goal
+Execute Wave 2 of Phase 6 strictly following `.gsd/phases/6/02-PLAN.md`, implementing `AccessibilityOverlayManager`, `OverlayCoordinator`, `OverlayModule`, AccessibilityService integration, and the physical device validation checklist.
+
+#### Accomplishments
+- ✅ Task 1: Implement AccessibilityOverlayManager with Touch-Passthrough WindowManager Hosting:
+  - Created `AccessibilityOverlayManager.kt` in `:app`: Hosts `FloatingCounterPill` inside `WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY` with `FLAG_NOT_TOUCHABLE` and `FLAG_NOT_FOCUSABLE`. Guarantees 100% of user touches pass unimpeded to host applications.
+  - Positioned overlay safely with 48dp top inset (avoiding camera cutouts and status bars) and 16dp right inset.
+  - Implemented main thread dispatching via `Handler(Looper.getMainLooper())` and synchronized guards to prevent `View already added` or `View not attached` exceptions.
+  - Reused `ComposeView` and updated internal `MutableStateFlow<CounterPillState>` reactively without window reconstruction.
+  - Created `OverlayModule.kt` binding singleton `OverlayManager` to `AccessibilityOverlayManager`.
+  - Authored `AccessibilityOverlayManagerTest.kt`: 7 Robolectric unit tests validating window parameter flags, touch passthrough, reactive state updates, and idempotent detachment.
+- ✅ Task 2: Implement OverlayCoordinator Wiring Detection Pipeline to Counter Pill:
+  - Created `OverlayCoordinator.kt` in `:app`: Listens to `DetectionResult` transitions and reactively binds to Room's `UsageRepository.observeDailyUsage` and `PreferencesRepository.observeLimits`.
+  - Single Source of Truth: Room is the sole authority for counts; no duplicated mutable usage counters maintained in memory.
+  - Updated `ShortVideoDetectionPipeline.kt`: Dispatches confirmed/ignored transitions to `OverlayCoordinator`.
+  - Updated `ScrollGuardAccessibilityService.kt`: Binds service context to `overlayManager`, starts coordinator observation on service connection, handles external package navigation to hide overlays, and detaches cleanly on interrupt/destroy.
+  - Authored `OverlayCoordinatorTest.kt`: 7 unit tests validating confirmed detection pill display, exit dismissal, reactive Room increments, app switching, external app dismissal, and reset.
+  - Authored `.gsd/phases/6/REAL_DEVICE_VALIDATION.md`: Physical-device test protocol documenting 12 physical device test scenarios, marked PENDING PHYSICAL DEVICE EXECUTION.
+
+#### Empirical Verification Suite
+- [x] `.\gradlew.bat :app:testDebugUnitTest --tests "*Overlay*"`: 22/22 tests passed (100%).
+- [x] `.\gradlew.bat testDebugUnitTest`: 100% pass rate across all modules.
+- [x] `.\gradlew.bat assembleDebug`: **BUILD SUCCESSFUL** (106 tasks, 0 errors).
+- [x] `.\gradlew.bat lintDebug`: **BUILD SUCCESSFUL** (118 tasks, 0 lint errors).
+- [x] `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (147 Kotlin source files validated, ZERO INTERNET).
+
+#### Next Steps
+- Wave 2 is complete.
+- Stop and await authorization before executing **Wave 3: Plan 6.3 (Limit Intervention & Google Play Policy Assessment)**.
+
+---
+
+*Last updated: 2026-11-21*
+
 
 
