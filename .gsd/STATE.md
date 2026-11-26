@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-21T23:20:00Z
+updated: 2026-11-26T23:30:00Z
 ---
 
 # Project State — ScrollGuard
@@ -7,16 +7,16 @@ updated: 2026-11-21T23:20:00Z
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 6 — Floating Counter and Blocking Overlay  
-**Status:** ✅ Phase 6 Complete (All 4 Waves verified and automated tests 100% passing; physical device validation pending hardware)  
-**Plan:** Ready for Phase 7 (Dashboard, Profile and Analytics) Planning
+**Phase:** Phase 7 — Dashboard, Profile and Analytics  
+**Status:** 🟡 Phase 7 Planning Complete (Ready for Wave 1 / Plan 7.1 authorization)  
+**Plan:** Wave 1: Today's Dashboard Screen & Quick Limit Adjustments
 
-## Accomplished: Phase 6 Wave 4 (Plan 6.4)
+## Accomplished: Phase 7 Planning (`/plan 7`)
 
-Executed and verified Wave 4: Testing, Performance & Real-Device Verification:
-- `OverlayLifecycleStressTest.kt`: 10 Robolectric unit & stress tests validating 100 rapid sequential attach/detach cycles, 100 rapid intervention attach/detach cycles, 100 alternating transitions between pill and intervention, 50 in-place continuous updates without window recreation, 100 concurrent coroutines, service disconnect resilience during active overlay display, service reconnection, clean lifecycle disposal, and orientation/density layout insets.
-- `OverlayEndToEndIntegrationTest.kt`: 7 Robolectric integration tests validating the full end-to-end pipeline (`AccessibilityEvent` -> `ShortVideoDetectionPipeline` -> `IncrementUsageUseCase` -> persistence -> `OverlayCoordinator` -> `AccessibilityOverlayManager` -> Compose WindowManager), verifying view increments, replay protection (idempotency), limit exhaustion flipping from pill to blocking screen, comments sheet negative override immediate dismissal, global limit coordination across apps, midnight reset automatic recovery, and external app exit cleanup.
-- `.gsd/phases/6/REAL_DEVICE_VALIDATION.md`: Expanded comprehensive physical-device testing protocol detailing 12 Floating Counter Pill scenarios (FCP-01 to FCP-12), 6 Limit Intervention scenarios (LIS-01 to LIS-06), and 3 Battery/Performance scenarios (BAT-01 to BAT-03). Explicitly reported as PENDING PHYSICAL HARDWARE EXECUTION due to 0 attached hardware devices on `adb devices`.
+- **Architecture Research (`.gsd/phases/7/RESEARCH.md`):** Complete analysis of SQLite Room single source of truth, reactive stream combination, pure Jetpack Compose Canvas charting without third-party dependencies, milestone evaluation engine, and Material 3 bottom navigation shell.
+- **Wave 1 Plan (`.gsd/phases/7/01-PLAN.md`):** Today's Dashboard Screen & Quick Limit Adjustments (DashboardUiState, DashboardViewModel, hero circular gauge, AppUsageCards for Instagram/YouTube/Facebook, QuickLimitAdjustmentDialog, and automated tests).
+- **Wave 2 Plan (`.gsd/phases/7/02-PLAN.md`):** Historical Trends, Custom Canvas Charts & Analytics Screen (UsageRepository multi-day queries, GetHistoricalUsageUseCase with calendar gap filling, pure Compose Canvas UsageBarChart and PlatformShareDonut, AnalyticsUiState/ViewModel, and tests).
+- **Wave 3 Plan (`.gsd/phases/7/03-PLAN.md`):** Local Profile, Wellbeing Milestones & Navigation Shell (WellbeingMilestone models, GetProfileMilestonesUseCase, ProfileUiState/ViewModel, MilestoneBadgeCard, ScrollGuardBottomNavBar, MainActivity integration, and full multi-module verification suite).
 
 ## Prior Accomplishments
 
@@ -25,14 +25,12 @@ Executed and verified Wave 4: Testing, Performance & Real-Device Verification:
 - **Phase 3: Data Persistence & Domain Engine** ✅ Complete & Verified (`1d300d8`)
 - **Phase 4: AccessibilityService Foundation** ✅ Complete & Verified (`3a10639`)
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
-- **Phase 6: Wave 1 (Contracts & Lifecycle Owner)** ✅ Complete & Verified (`1c95e07`)
-- **Phase 6: Wave 2 (Floating Counter Implementation)** ✅ Complete & Verified (`ad79462`)
-- **Phase 6: Wave 3 (Limit Intervention & Policy Assessment)** ✅ Complete & Verified (`e5a6b51`)
+- **Phase 6: Floating Counter and Blocking Overlay** ✅ Complete & Verified (`4a67743`)
 
 ## Next Steps
 
-1. Stop after Phase 6 completion as mandated.
-2. Await user review and authorization before beginning **Phase 7: Dashboard, Profile and Analytics**.
+1. Await user review and authorization to execute **Phase 7, Wave 1: Today's Dashboard Screen & Quick Limit Adjustments** (`.gsd/phases/7/01-PLAN.md`).
+2. HARD STOP: Do NOT implement code until explicit user execution command is provided.
 3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
 
 ## Active Decisions
