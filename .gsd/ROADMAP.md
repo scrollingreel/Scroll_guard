@@ -121,14 +121,15 @@ updated: 2026-10-08T01:20:30Z
 
 ---
 
-### Phase 8: Onboarding, Privacy and Accessibility Disclosure
-**Status:** ⬜ Not Started  
-**Objective:** Implement Google Play-compliant onboarding flow featuring prominent AccessibilityService disclosure, explicit affirmative consent modal, and permission verification.  
+### Phase 8: Onboarding, Privacy and Settings
+**Status:** 🔄 In Progress (Planning Complete, Ready for Wave 1)  
+**Objective:** Implement Google Play-compliant onboarding flow, dedicated Privacy Center, full Settings screen with per-app and global limits, and true all-time historical metrics query.  
 **Requirements:** REQ-16, NFR-07  
 **Depends on:** Phase 7  
 **Plans:**
-- [ ] Plan 8.1: Multi-step interactive onboarding flow and educational value proposition.
-- [ ] Plan 8.2: Prominent disclosure dialog with affirmative consent button and deep-link to Accessibility Settings.
+- [ ] Plan 8.1: Multi-Step Interactive Onboarding Flow & First-Launch Experience (Wave 1)
+- [ ] Plan 8.2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction (Wave 2)
+- [ ] Plan 8.3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification (Wave 3)
 
 ---
 
