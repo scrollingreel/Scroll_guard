@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27T00:25:00Z
+updated: 2026-11-27T00:45:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,38 +8,54 @@ updated: 2026-11-27T00:25:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 7 — Dashboard, Profile and Analytics  
-**Status:** 🟡 Wave 2 Complete (Plan 7.2 executed, verified and tested; ready for Wave 3 authorization)  
-**Plan:** Wave 3: Local Profile, Wellbeing Milestones & Navigation Shell
+**Status:** ✅ Complete (Waves 1, 2, and 3 executed, tested and verified; Phase 7 100% complete; ready for Phase 8 planning)  
+**Plan:** Phase 7 Complete (Plans 7.1, 7.2, and 7.3 executed and verified)
 
-## Accomplished: Phase 7 Wave 2 (Plan 7.2)
+## Accomplished: Phase 7 Wave 3 (Plan 7.3)
 
-Executed and verified Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen:
-- **`UsageRepository.kt` & `UsageRepositoryImpl.kt`:** Added `observeRecentDailyUsage(limitDays: Int)` and `getRecentDailyUsage(limitDays: Int)` backed by Room `DailyStatDao`, providing reactive and one-shot historical daily summaries.
-- **`GetHistoricalUsageUseCase.kt`:** Pure Kotlin domain use case supporting 7-day and 30-day timeframes, continuous calendar gap filling (filling days with 0 short-video consumption using 0-count summaries) and chronological ascending sorting (oldest to newest).
-- **Custom Compose Canvas Charts (`:core:designsystem:component`):**
-  - Zero third-party charting libraries (100% native Compose Canvas, no MPAndroidChart/Vico dependencies).
-  - Decoupled UI data models (`BarChartEntry`, `DonutSlice`) preserving clean module boundaries.
-  - `UsageBarChart.kt`: Pure Compose Canvas chart with rounded bars, subtle horizontal grid lines, daily limit threshold reference line, formatted date labels, and pointer tap selection with selected bar highlight and tooltip.
-  - `PlatformShareDonut.kt`: Pure Compose Canvas donut ring with proportional platform arcs, centered aggregate count label, and platform share legend with percentage calculations.
-  - `ChartMath.kt`: Tested mathematical utility for adaptive Y-axis headroom scaling and proportional sweep angle geometry.
-- **`AnalyticsUiState.kt` & `AnalyticsViewModel.kt`:**
-  - Reactive ViewModel combining historical usage with daily limit settings.
-  - Supports switching between 7-day and 30-day analysis windows (`AnalyticsTimeRange`).
-  - Computes period totals, daily average, platform breakdowns, and tracks selected bar inspection state.
-  - Graceful empty state handling for new users without historical consumption.
-- **`AnalyticsScreen.kt` & Navigation:**
-  - Integrated into `ScrollGuardNavHost.kt`, replacing `DestinationShell("Analytics")`.
-  - Glassmorphic card surfaces, time range tab selector, hero summary cards (Total Videos, Daily Average), custom Canvas bar chart, platform share donut chart, and deep-dive bar tap inspection.
+Executed and verified Wave 3: Local Profile, Wellbeing Milestones & Navigation Shell:
+- **`WellbeingMilestone.kt` & `GetProfileMilestonesUseCase.kt`:**
+  - Implemented 6 deterministic digital wellbeing milestones:
+    - `FIRST_SHIELD`: Blocked at least 1 short-form binge attempt.
+    - `THREE_DAY_STREAK`: 3 consecutive days honoring daily limits.
+    - `WEEK_WARRIOR`: 7 consecutive days honoring daily limits.
+    - `MONTH_MASTER`: 30 consecutive days honoring daily limits.
+    - `CENTURY_SAVIOR`: 100 total short videos avoided.
+    - `TIME_GUARDIAN`: 10 hours of reclaimed life (36,000 seconds saved).
+  - Derived strictly from Room persistence without data fabrication.
+- **`MilestoneBadgeCard.kt`:**
+  - Custom Compose Canvas vector badge icons (shield, flame, medal, crown, star, clock) for 100% offline, zero-dependency rendering.
+  - Distinct visual states for unlocked achievements (emerald mint badge, glow accent) vs locked in-progress items with animated progress bar.
+- **`ProfileUiState.kt` & `ProfileViewModel.kt`:**
+  - Injects `UsageRepository` and `GetProfileMilestonesUseCase`.
+  - Combines `observeStreak()` and `observeRecentDailyUsage(365)` to reactively compute:
+    - Lifetime short videos avoided (sum of `blockedAttempts`).
+    - Cumulative short videos watched (sum of `totalCount`).
+    - Estimated reclaimed time (`ReclaimedTimeMetrics`, ~35s/video).
+    - Average daily consumption.
+    - Active and personal best habit streaks.
+  - Manages double-confirmation dialog workflow for permanent usage history deletion via `usageRepository.clearAllHistory()`.
+- **`ProfileScreen.kt`:**
+  - Hero Streak Card displaying Current Streak vs Personal Best.
+  - Lifetime Impact grid (`MetricCard`s for avoided videos, time reclaimed, total watched, daily average).
+  - Milestones & Achievements list with progress indicators and unlocked count badge.
+  - 100% On-Device Privacy Guarantee card explicitly reinforcing local SQLite storage and zero internet access.
+  - Danger Zone data management with "Clear All Usage History" destructive action and `ScrollGuardDialog` confirmation.
+- **`ScrollGuardBottomNavBar.kt` & Navigation Integration:**
+  - Material 3 `NavigationBar` with custom Canvas icons connecting Dashboard ("Today"), Analytics ("Trends"), Profile ("Profile"), and Settings ("Settings").
+  - Smooth tab navigation preserving state (`saveState = true`, `restoreState = true`, `launchSingleTop = true`).
+  - Hides bottom bar on full-screen flows (Prominent Disclosure, Diagnostics).
+  - Wired into `ScrollGuardNavHost.kt`.
 - **Unit & Robolectric Tests:**
-  - `GetHistoricalUsageUseCaseTest.kt`: 5/5 tests passed (7-day query, 30-day query, gap filling for missing days, chronological ordering, snapshot queries).
-  - `ChartMathTest.kt`: 4/4 tests passed (scale max calculation, headroom, sweep angles, single/zero-sum edge cases).
-  - `AnalyticsViewModelTest.kt`: 6/6 tests passed (initial 7-day loading, 30-day range switch, empty state, daily average computation, bar selection, platform breakdown).
-  - `AnalyticsScreenTest.kt`: 5/5 tests passed (loading state, empty state, populated content rendering, 30-day tab selection, bar tap callback).
+  - `GetProfileMilestonesUseCaseTest.kt`: 6/6 tests passed (zero state, first shield, streak thresholds, volume & time guardian milestones, intermediate percentages, negative inputs).
+  - `ProfileViewModelTest.kt`: 4/4 tests passed (initial empty state, populated history calculations, dialog open/dismiss, clear history repository invocation and state reset).
+  - `ProfileScreenTest.kt`: 3/3 tests passed (loading state, populated content rendering, confirmation dialog toggle).
+  - `ScrollGuardNavHostTest.kt`: 3/3 tests passed (bottom nav items specification, destination routing, active route detection).
 - **Verification:**
   - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules (`:app`, `:core:domain`, `:core:data`, `:core:designsystem`).
   - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
   - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 errors).
-  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (166 Kotlin source files validated, ZERO INTERNET).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (177 Kotlin source files validated, ZERO INTERNET).
 
 ## Prior Accomplishments
 
@@ -50,11 +66,12 @@ Executed and verified Wave 2: Historical Trends, Custom Canvas Charts & Analytic
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
 - **Phase 6: Floating Counter and Blocking Overlay** ✅ Complete & Verified (`4a67743`)
 - **Phase 7 Wave 1: Today's Dashboard Screen & Quick Limit Adjustments** ✅ Complete & Verified (`4c6ed9b`)
+- **Phase 7 Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen** ✅ Complete & Verified (`01442d8`)
 
 ## Next Steps
 
-1. Await user review and authorization to execute **Phase 7, Wave 3: Local Profile, Wellbeing Milestones & Navigation Shell** (`.gsd/phases/7/03-PLAN.md`).
-2. HARD STOP: Do NOT implement Wave 3 code until explicit user execution command is provided.
+1. Await user review and authorization to plan and execute **Phase 8: Onboarding, Privacy and Accessibility Disclosure** (`.gsd/ROADMAP.md`).
+2. HARD STOP: Do NOT implement Phase 8 code until explicit user execution command is provided.
 3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
 
 ## Active Decisions
