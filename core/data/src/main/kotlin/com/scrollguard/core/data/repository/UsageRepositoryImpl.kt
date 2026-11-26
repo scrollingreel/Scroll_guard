@@ -107,6 +107,16 @@ class UsageRepositoryImpl @Inject constructor(
         return entity?.toDailyUsageSummary() ?: DailyUsageSummary(dateKey = dateKey)
     }
 
+    override fun observeRecentDailyUsage(limitDays: Int): Flow<List<DailyUsageSummary>> {
+        return dailyStatDao.observeRecentStats(limitDays).map { list ->
+            list.map { it.toDailyUsageSummary() }
+        }
+    }
+
+    override suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> {
+        return dailyStatDao.getRecentStats(limitDays).map { it.toDailyUsageSummary() }
+    }
+
     override fun observeEvents(dateKey: String): Flow<List<UsageRecord>> {
         return usageDao.observeEvents(dateKey).map { list ->
             list.map { it.toUsageRecord() }

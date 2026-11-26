@@ -6,6 +6,39 @@
 
 ## Sessions
 
+### Session: 2026-11-27 00:25
+
+#### Objective
+Execute Phase 7, Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen (`.gsd/phases/7/02-PLAN.md`).
+
+#### Accomplished
+- ✅ Extended `UsageRepository` with `observeRecentDailyUsage(limitDays: Int)` and `getRecentDailyUsage(limitDays: Int)`.
+- ✅ Implemented Room-backed daily statistics flow queries in `UsageRepositoryImpl`.
+- ✅ Implemented `GetHistoricalUsageUseCase` with continuous calendar gap filling (0-count summaries for gap days) and chronological sorting (oldest to newest) supporting 7-day and 30-day timeframes.
+- ✅ Implemented pure Compose Canvas charts (`:core:designsystem:component`) with zero 3rd-party dependencies:
+  - `UsageBarChart.kt`: Canvas bars, rounded corners, threshold reference line, dates, and interactive tap detection.
+  - `PlatformShareDonut.kt`: Canvas donut ring, proportional platform arcs, centered aggregate count, and percentage legend.
+  - `ChartMath.kt`: Geometric sweep angle and Y-axis headroom scaling utility.
+- ✅ Built reactive state and presentation architecture:
+  - `AnalyticsUiState.kt` and `AnalyticsViewModel.kt` handling 7d/30d timeframe toggle, empty state, and bar inspection.
+  - `AnalyticsScreen.kt` glassmorphic UI integrated into `ScrollGuardNavHost.kt`.
+- ✅ Authored full unit and Robolectric test suites:
+  - `GetHistoricalUsageUseCaseTest.kt` (5/5 passing)
+  - `ChartMathTest.kt` (4/4 passing)
+  - `AnalyticsViewModelTest.kt` (6/6 passing)
+  - `AnalyticsScreenTest.kt` (5/5 passing)
+- ✅ Empirical verification:
+  - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules.
+  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
+  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (166 Kotlin source files validated, ZERO INTERNET).
+
+#### Handoff Notes
+- Wave 2 implementation and verification is 100% complete.
+- HARD STOP: Do NOT proceed to Wave 3 until explicit user authorization is provided.
+
+---
+
 ### Session: 2026-10-08 01:21
 
 #### Objective

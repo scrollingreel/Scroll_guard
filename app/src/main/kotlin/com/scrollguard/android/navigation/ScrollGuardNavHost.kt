@@ -21,6 +21,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.scrollguard.android.ui.analytics.AnalyticsScreen
 import com.scrollguard.android.ui.dashboard.DashboardScreen
 import com.scrollguard.android.ui.diagnostic.DiagnosticCard
 import com.scrollguard.android.ui.diagnostic.DiagnosticScreen
@@ -83,10 +84,7 @@ fun ScrollGuardNavHost(
             )
         }
         composable(NavDestinations.Analytics) {
-            DestinationShell(
-                title = "Analytics",
-                subtitle = "Short video consumption insights"
-            )
+            AnalyticsScreen()
         }
         composable(NavDestinations.Profile) {
             DestinationShell(

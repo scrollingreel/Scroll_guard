@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-26T23:55:00Z
+updated: 2026-11-27T00:25:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,30 +8,38 @@ updated: 2026-11-26T23:55:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 7 — Dashboard, Profile and Analytics  
-**Status:** 🟡 Wave 1 Complete (Plan 7.1 executed, verified and tested; ready for Wave 2 authorization)  
-**Plan:** Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen
+**Status:** 🟡 Wave 2 Complete (Plan 7.2 executed, verified and tested; ready for Wave 3 authorization)  
+**Plan:** Wave 3: Local Profile, Wellbeing Milestones & Navigation Shell
 
-## Accomplished: Phase 7 Wave 1 (Plan 7.1)
+## Accomplished: Phase 7 Wave 2 (Plan 7.2)
 
-Executed and verified Wave 1: Today's Dashboard Screen & Quick Limit Adjustments:
-- **`DashboardUiState.kt`:** Immutable state model encapsulating today's Room summary, DataStore limits, streak record, service operational state, detector health map, reclaimed time metrics, and modal limit adjustment state.
-- **`DashboardViewModel.kt`:** Reactive ViewModel combining 6 distinct flows into a unified `StateFlow<DashboardUiState>`, managing quick limit adjustment dialog workflows and dispatching `UpdateAppLimitUseCase` and `SetGlobalLimitUseCase`.
-- **`QuickLimitAdjustmentDialog.kt`:** Material 3 glassmorphic dialog with steppers (-10, -5, +5, +10) and a continuous slider for fast daily limit tuning within [5, 500].
-- **`DashboardScreen.kt`:** Complete Today's Dashboard experience featuring:
-  - Header with title, subtitle, and active streak badge.
-  - Hero Quota Consumption Card with `UsageProgressRing` showing today's total watched vs limit and threshold color cues.
-  - Secondary metrics row: Time Reclaimed (`ReclaimedTimeMetrics`, ~35s per avoided video) and Discipline Streak.
-  - Platform Quotas Breakdown with interactive `AppUsageCard`s for Instagram Reels, YouTube Shorts, and Facebook Reels.
-  - Operational `ServiceStatusCard` and Developer Mode `DiagnosticCard`.
-- **`ScrollGuardNavHost.kt`:** Replaced placeholder box with live `DashboardScreen`.
+Executed and verified Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen:
+- **`UsageRepository.kt` & `UsageRepositoryImpl.kt`:** Added `observeRecentDailyUsage(limitDays: Int)` and `getRecentDailyUsage(limitDays: Int)` backed by Room `DailyStatDao`, providing reactive and one-shot historical daily summaries.
+- **`GetHistoricalUsageUseCase.kt`:** Pure Kotlin domain use case supporting 7-day and 30-day timeframes, continuous calendar gap filling (filling days with 0 short-video consumption using 0-count summaries) and chronological ascending sorting (oldest to newest).
+- **Custom Compose Canvas Charts (`:core:designsystem:component`):**
+  - Zero third-party charting libraries (100% native Compose Canvas, no MPAndroidChart/Vico dependencies).
+  - Decoupled UI data models (`BarChartEntry`, `DonutSlice`) preserving clean module boundaries.
+  - `UsageBarChart.kt`: Pure Compose Canvas chart with rounded bars, subtle horizontal grid lines, daily limit threshold reference line, formatted date labels, and pointer tap selection with selected bar highlight and tooltip.
+  - `PlatformShareDonut.kt`: Pure Compose Canvas donut ring with proportional platform arcs, centered aggregate count label, and platform share legend with percentage calculations.
+  - `ChartMath.kt`: Tested mathematical utility for adaptive Y-axis headroom scaling and proportional sweep angle geometry.
+- **`AnalyticsUiState.kt` & `AnalyticsViewModel.kt`:**
+  - Reactive ViewModel combining historical usage with daily limit settings.
+  - Supports switching between 7-day and 30-day analysis windows (`AnalyticsTimeRange`).
+  - Computes period totals, daily average, platform breakdowns, and tracks selected bar inspection state.
+  - Graceful empty state handling for new users without historical consumption.
+- **`AnalyticsScreen.kt` & Navigation:**
+  - Integrated into `ScrollGuardNavHost.kt`, replacing `DestinationShell("Analytics")`.
+  - Glassmorphic card surfaces, time range tab selector, hero summary cards (Total Videos, Daily Average), custom Canvas bar chart, platform share donut chart, and deep-dive bar tap inspection.
 - **Unit & Robolectric Tests:**
-  - `DashboardViewModelTest.kt`: 7/7 tests passed (initial defaults, reactive increments, per-app & global limit exceeded calculations, dialog open/dismiss, save limit with bounds coercion, service state changes).
-  - `DashboardScreenTest.kt`: 6/6 tests passed (new-user zero state, populated metrics calculation, limit exceeded warning thresholds, global limit override, quick limit dialog interaction, diagnostic visibility rules).
+  - `GetHistoricalUsageUseCaseTest.kt`: 5/5 tests passed (7-day query, 30-day query, gap filling for missing days, chronological ordering, snapshot queries).
+  - `ChartMathTest.kt`: 4/4 tests passed (scale max calculation, headroom, sweep angles, single/zero-sum edge cases).
+  - `AnalyticsViewModelTest.kt`: 6/6 tests passed (initial 7-day loading, 30-day range switch, empty state, daily average computation, bar selection, platform breakdown).
+  - `AnalyticsScreenTest.kt`: 5/5 tests passed (loading state, empty state, populated content rendering, 30-day tab selection, bar tap callback).
 - **Verification:**
-  - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules.
-  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (106 tasks, 0 errors).
-  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (118 tasks, 0 errors).
-  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (156 Kotlin source files validated, ZERO INTERNET).
+  - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules (`:app`, `:core:domain`, `:core:data`, `:core:designsystem`).
+  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
+  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (166 Kotlin source files validated, ZERO INTERNET).
 
 ## Prior Accomplishments
 
@@ -41,11 +49,12 @@ Executed and verified Wave 1: Today's Dashboard Screen & Quick Limit Adjustments
 - **Phase 4: AccessibilityService Foundation** ✅ Complete & Verified (`3a10639`)
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
 - **Phase 6: Floating Counter and Blocking Overlay** ✅ Complete & Verified (`4a67743`)
+- **Phase 7 Wave 1: Today's Dashboard Screen & Quick Limit Adjustments** ✅ Complete & Verified (`4c6ed9b`)
 
 ## Next Steps
 
-1. Await user review and authorization to execute **Phase 7, Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen** (`.gsd/phases/7/02-PLAN.md`).
-2. HARD STOP: Do NOT implement Wave 2 code until explicit user execution command is provided.
+1. Await user review and authorization to execute **Phase 7, Wave 3: Local Profile, Wellbeing Milestones & Navigation Shell** (`.gsd/phases/7/03-PLAN.md`).
+2. HARD STOP: Do NOT implement Wave 3 code until explicit user execution command is provided.
 3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
 
 ## Active Decisions

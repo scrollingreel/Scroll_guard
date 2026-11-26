@@ -38,6 +38,16 @@ interface UsageRepository {
     suspend fun getDailyUsage(dateKey: String): DailyUsageSummary
 
     /**
+     * Observes recent [DailyUsageSummary] records up to [limitDays] in reverse chronological order.
+     */
+    fun observeRecentDailyUsage(limitDays: Int): Flow<List<DailyUsageSummary>> = kotlinx.coroutines.flow.emptyFlow()
+
+    /**
+     * Retrieves recent [DailyUsageSummary] records up to [limitDays] in reverse chronological order.
+     */
+    suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> = emptyList()
+
+    /**
      * Observes all canonical [UsageRecord] events recorded for [dateKey].
      */
     fun observeEvents(dateKey: String): Flow<List<UsageRecord>>
