@@ -43,4 +43,12 @@ class PreferencesRepositoryImpl @Inject constructor(
     override suspend fun resetToDefaults() {
         preferencesDataSource.resetToDefaults()
     }
+
+    override fun observeOnboardingCompleted(): Flow<Boolean> = preferencesDataSource.onboardingCompletedFlow
+
+    override suspend fun isOnboardingCompleted(): Boolean = preferencesDataSource.isOnboardingCompleted()
+
+    override suspend fun setOnboardingCompleted(completed: Boolean) {
+        preferencesDataSource.setOnboardingCompleted(completed)
+    }
 }

@@ -30,6 +30,8 @@ import com.scrollguard.android.ui.diagnostic.DiagnosticScreen
 import com.scrollguard.android.ui.diagnostic.DiagnosticViewModel
 import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
 import com.scrollguard.android.ui.disclosure.ProminentDisclosureScreen
+import com.scrollguard.android.ui.onboarding.OnboardingScreen
+import com.scrollguard.android.ui.onboarding.OnboardingViewModel
 import com.scrollguard.android.ui.profile.ProfileScreen
 import com.scrollguard.android.ui.status.ServiceStatusCard
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
@@ -45,18 +47,37 @@ import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 fun ScrollGuardNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: String = NavDestinations.Dashboard,
+    startDestination: String? = null,
+    onboardingViewModel: OnboardingViewModel = hiltViewModel(),
     accessibilityViewModel: AccessibilityViewModel = hiltViewModel(),
     diagnosticViewModel: DiagnosticViewModel = hiltViewModel()
 ) {
+    val onboardingState by onboardingViewModel.uiState.collectAsState()
     val serviceState by accessibilityViewModel.serviceState.collectAsState()
     val healthMap by diagnosticViewModel.healthMap.collectAsState()
     val isDevModeEnabled by diagnosticViewModel.isDevModeEnabled.collectAsState()
 
+    // Loading protection: Avoid route flickering while reading DataStore preferences on cold start
+    if (onboardingState.isLoading && startDestination == null) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(ScrollGuardTheme.colors.background)
+        )
+        return
+    }
+
+    val resolvedStartDestination = startDestination ?: if (onboardingState.isOnboardingCompleted) {
+        NavDestinations.Dashboard
+    } else {
+        NavDestinations.Onboarding
+    }
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route ?: startDestination
+    val currentRoute = navBackStackEntry?.destination?.route ?: resolvedStartDestination
 
     val isFullScreenDestination = currentRoute in listOf(
+        NavDestinations.Onboarding,
         NavDestinations.Disclosure,
         NavDestinations.Diagnostic
     )
@@ -75,9 +96,22 @@ fun ScrollGuardNavHost(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = startDestination,
+            startDestination = resolvedStartDestination,
             modifier = Modifier.padding(innerPadding)
         ) {
+            composable(NavDestinations.Onboarding) {
+                OnboardingScreen(
+                    onNavigateToDisclosure = {
+                        navController.navigate(NavDestinations.Disclosure)
+                    },
+                    onNavigateToDashboard = {
+                        navController.navigate(NavDestinations.Dashboard) {
+                            popUpTo(NavDestinations.Onboarding) { inclusive = true }
+                        }
+                    },
+                    viewModel = onboardingViewModel
+                )
+            }
             composable(NavDestinations.Dashboard) {
                 DashboardScreen(
                     onReviewDisclosure = {
@@ -91,10 +125,22 @@ fun ScrollGuardNavHost(
             composable(NavDestinations.Disclosure) {
                 ProminentDisclosureScreen(
                     onConsentGrantedNavigate = {
-                        navController.popBackStack()
+                        if (navController.previousBackStackEntry?.destination?.route == NavDestinations.Onboarding) {
+                            navController.navigate(NavDestinations.Dashboard) {
+                                popUpTo(NavDestinations.Onboarding) { inclusive = true }
+                            }
+                        } else {
+                            navController.popBackStack()
+                        }
                     },
                     onConsentDeclinedNavigate = {
-                        navController.popBackStack()
+                        if (navController.previousBackStackEntry?.destination?.route == NavDestinations.Onboarding) {
+                            navController.navigate(NavDestinations.Dashboard) {
+                                popUpTo(NavDestinations.Onboarding) { inclusive = true }
+                            }
+                        } else {
+                            navController.popBackStack()
+                        }
                     },
                     viewModel = accessibilityViewModel
                 )

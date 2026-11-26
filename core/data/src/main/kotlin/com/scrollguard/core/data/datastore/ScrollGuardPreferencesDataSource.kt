@@ -51,6 +51,28 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
         prefs[KEY_DIAGNOSTIC_DEV_MODE_ENABLED] ?: false
     }
 
+    val onboardingCompletedFlow: Flow<Boolean> = preferencesFlow.map { prefs ->
+        val explicitlyCompleted = prefs[KEY_ONBOARDING_COMPLETED]
+        if (explicitlyCompleted != null) {
+            explicitlyCompleted
+        } else {
+            // Backward compatibility: existing installs that previously granted consent bypass onboarding
+            prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
+        }
+    }
+
+    suspend fun isOnboardingCompleted(): Boolean {
+        val prefs = preferencesFlow.first()
+        val explicitlyCompleted = prefs[KEY_ONBOARDING_COMPLETED]
+        return explicitlyCompleted ?: (prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false)
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        editWithRetry { prefs ->
+            prefs[KEY_ONBOARDING_COMPLETED] = completed
+        }
+    }
+
     suspend fun isDiagnosticDevModeEnabled(): Boolean {
         val prefs = preferencesFlow.first()
         return prefs[KEY_DIAGNOSTIC_DEV_MODE_ENABLED] ?: false
@@ -174,5 +196,6 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
         val KEY_ACCESSIBILITY_CONSENT_GRANTED = booleanPreferencesKey("accessibility_consent_granted")
         val KEY_ACCESSIBILITY_CONSENT_TIMESTAMP = longPreferencesKey("accessibility_consent_timestamp")
         val KEY_DIAGNOSTIC_DEV_MODE_ENABLED = booleanPreferencesKey("diagnostic_dev_mode_enabled")
+        val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 }

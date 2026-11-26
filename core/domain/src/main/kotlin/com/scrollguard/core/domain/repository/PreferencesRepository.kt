@@ -53,4 +53,19 @@ interface PreferencesRepository {
      * Resets all preferences and limits to application defaults.
      */
     suspend fun resetToDefaults()
+
+    /**
+     * Observes whether first-launch onboarding has been completed or skipped.
+     */
+    fun observeOnboardingCompleted(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+
+    /**
+     * Retrieves whether onboarding has been completed or skipped.
+     */
+    suspend fun isOnboardingCompleted(): Boolean = false
+
+    /**
+     * Updates the onboarding completion status.
+     */
+    suspend fun setOnboardingCompleted(completed: Boolean) {}
 }
