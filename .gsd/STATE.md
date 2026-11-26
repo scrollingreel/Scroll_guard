@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-26T23:30:00Z
+updated: 2026-11-26T23:55:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,15 +8,30 @@ updated: 2026-11-26T23:30:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 7 — Dashboard, Profile and Analytics  
-**Status:** 🟡 Phase 7 Planning Complete (Ready for Wave 1 / Plan 7.1 authorization)  
-**Plan:** Wave 1: Today's Dashboard Screen & Quick Limit Adjustments
+**Status:** 🟡 Wave 1 Complete (Plan 7.1 executed, verified and tested; ready for Wave 2 authorization)  
+**Plan:** Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen
 
-## Accomplished: Phase 7 Planning (`/plan 7`)
+## Accomplished: Phase 7 Wave 1 (Plan 7.1)
 
-- **Architecture Research (`.gsd/phases/7/RESEARCH.md`):** Complete analysis of SQLite Room single source of truth, reactive stream combination, pure Jetpack Compose Canvas charting without third-party dependencies, milestone evaluation engine, and Material 3 bottom navigation shell.
-- **Wave 1 Plan (`.gsd/phases/7/01-PLAN.md`):** Today's Dashboard Screen & Quick Limit Adjustments (DashboardUiState, DashboardViewModel, hero circular gauge, AppUsageCards for Instagram/YouTube/Facebook, QuickLimitAdjustmentDialog, and automated tests).
-- **Wave 2 Plan (`.gsd/phases/7/02-PLAN.md`):** Historical Trends, Custom Canvas Charts & Analytics Screen (UsageRepository multi-day queries, GetHistoricalUsageUseCase with calendar gap filling, pure Compose Canvas UsageBarChart and PlatformShareDonut, AnalyticsUiState/ViewModel, and tests).
-- **Wave 3 Plan (`.gsd/phases/7/03-PLAN.md`):** Local Profile, Wellbeing Milestones & Navigation Shell (WellbeingMilestone models, GetProfileMilestonesUseCase, ProfileUiState/ViewModel, MilestoneBadgeCard, ScrollGuardBottomNavBar, MainActivity integration, and full multi-module verification suite).
+Executed and verified Wave 1: Today's Dashboard Screen & Quick Limit Adjustments:
+- **`DashboardUiState.kt`:** Immutable state model encapsulating today's Room summary, DataStore limits, streak record, service operational state, detector health map, reclaimed time metrics, and modal limit adjustment state.
+- **`DashboardViewModel.kt`:** Reactive ViewModel combining 6 distinct flows into a unified `StateFlow<DashboardUiState>`, managing quick limit adjustment dialog workflows and dispatching `UpdateAppLimitUseCase` and `SetGlobalLimitUseCase`.
+- **`QuickLimitAdjustmentDialog.kt`:** Material 3 glassmorphic dialog with steppers (-10, -5, +5, +10) and a continuous slider for fast daily limit tuning within [5, 500].
+- **`DashboardScreen.kt`:** Complete Today's Dashboard experience featuring:
+  - Header with title, subtitle, and active streak badge.
+  - Hero Quota Consumption Card with `UsageProgressRing` showing today's total watched vs limit and threshold color cues.
+  - Secondary metrics row: Time Reclaimed (`ReclaimedTimeMetrics`, ~35s per avoided video) and Discipline Streak.
+  - Platform Quotas Breakdown with interactive `AppUsageCard`s for Instagram Reels, YouTube Shorts, and Facebook Reels.
+  - Operational `ServiceStatusCard` and Developer Mode `DiagnosticCard`.
+- **`ScrollGuardNavHost.kt`:** Replaced placeholder box with live `DashboardScreen`.
+- **Unit & Robolectric Tests:**
+  - `DashboardViewModelTest.kt`: 7/7 tests passed (initial defaults, reactive increments, per-app & global limit exceeded calculations, dialog open/dismiss, save limit with bounds coercion, service state changes).
+  - `DashboardScreenTest.kt`: 6/6 tests passed (new-user zero state, populated metrics calculation, limit exceeded warning thresholds, global limit override, quick limit dialog interaction, diagnostic visibility rules).
+- **Verification:**
+  - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules.
+  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (106 tasks, 0 errors).
+  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (118 tasks, 0 errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (156 Kotlin source files validated, ZERO INTERNET).
 
 ## Prior Accomplishments
 
@@ -29,8 +44,8 @@ updated: 2026-11-26T23:30:00Z
 
 ## Next Steps
 
-1. Await user review and authorization to execute **Phase 7, Wave 1: Today's Dashboard Screen & Quick Limit Adjustments** (`.gsd/phases/7/01-PLAN.md`).
-2. HARD STOP: Do NOT implement code until explicit user execution command is provided.
+1. Await user review and authorization to execute **Phase 7, Wave 2: Historical Trends, Custom Canvas Charts & Analytics Screen** (`.gsd/phases/7/02-PLAN.md`).
+2. HARD STOP: Do NOT implement Wave 2 code until explicit user execution command is provided.
 3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
 
 ## Active Decisions

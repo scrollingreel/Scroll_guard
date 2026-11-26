@@ -21,6 +21,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.scrollguard.android.ui.dashboard.DashboardScreen
 import com.scrollguard.android.ui.diagnostic.DiagnosticCard
 import com.scrollguard.android.ui.diagnostic.DiagnosticScreen
 import com.scrollguard.android.ui.diagnostic.DiagnosticViewModel
@@ -53,48 +54,14 @@ fun ScrollGuardNavHost(
         modifier = modifier
     ) {
         composable(NavDestinations.Dashboard) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(ScrollGuardTheme.colors.background)
-                    .padding(24.dp)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Dashboard",
-                        style = ScrollGuardTheme.typography.titleLarge,
-                        color = ScrollGuardTheme.colors.textPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "ScrollGuard digital wellbeing overview",
-                        style = ScrollGuardTheme.typography.bodyMedium,
-                        color = ScrollGuardTheme.colors.textSecondary,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    ServiceStatusCard(
-                        serviceState = serviceState,
-                        onReviewDisclosure = {
-                            navController.navigate(NavDestinations.Disclosure)
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    DiagnosticCard(
-                        healthMap = healthMap,
-                        isDevModeEnabled = isDevModeEnabled,
-                        onOpenDiagnostics = {
-                            navController.navigate(NavDestinations.Diagnostic)
-                        }
-                    )
+            DashboardScreen(
+                onReviewDisclosure = {
+                    navController.navigate(NavDestinations.Disclosure)
+                },
+                onOpenDiagnostics = {
+                    navController.navigate(NavDestinations.Diagnostic)
                 }
-            }
+            )
         }
         composable(NavDestinations.Disclosure) {
             ProminentDisclosureScreen(
