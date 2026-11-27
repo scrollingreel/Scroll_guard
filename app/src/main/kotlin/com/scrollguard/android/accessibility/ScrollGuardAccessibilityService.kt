@@ -3,12 +3,17 @@ package com.scrollguard.android.accessibility
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
 import com.scrollguard.android.detector.ShortVideoDetectionPipeline
+import com.scrollguard.android.di.ApplicationScope
 import com.scrollguard.android.overlay.AccessibilityOverlayManager
 import com.scrollguard.android.overlay.OverlayCoordinator
 import com.scrollguard.core.domain.model.ShortVideoApp
 import com.scrollguard.core.domain.overlay.OverlayManager
 import com.scrollguard.core.domain.repository.AccessibilityStateRepository
+import com.scrollguard.core.domain.repository.ConsentRepository
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -41,6 +46,17 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
     @Inject
     lateinit var overlayCoordinator: OverlayCoordinator
 
+    @Inject
+    lateinit var consentRepository: ConsentRepository
+
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
+
+    @Volatile
+    private var isConsentGranted: Boolean = false
+    private var consentObserverJob: Job? = null
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         try {
@@ -48,15 +64,33 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
 
             // Attach service context to overlay manager for WindowManager access
             (overlayManager as? AccessibilityOverlayManager)?.attachService(this)
-            overlayCoordinator.start()
 
-            // Capture initial baseline without counting if a supported app is already active
-            val root = rootInActiveWindow
-            val packageName = root?.packageName?.toString()
-            val app = packageName?.let { ShortVideoApp.fromPackageName(it) }
-            if (app != null) {
-                val evidence = ShortLivedNodeProcessor.extractStructure(root)
-                detectionPipeline.establishBaseline(app, evidence)
+            // Observe affirmative consent reactively so revoking consent in Privacy Center
+            // immediately pauses event processing and hides overlays even if the OS switch remains on
+            consentObserverJob?.cancel()
+            consentObserverJob = applicationScope.launch {
+                consentRepository.observeConsentState().collect { granted ->
+                    isConsentGranted = granted
+                    if (!granted) {
+                        overlayCoordinator.stop()
+                        overlayManager.hideAll()
+                        detectionPipeline.resetAll()
+                        PrivacySafeLogger.logLifecycle("Consent revoked: monitoring paused and overlays cleared")
+                    } else {
+                        overlayCoordinator.start()
+                    }
+                }
+            }
+
+            // Capture initial baseline without counting if a supported app is already active and consent is granted
+            if (isConsentGranted) {
+                val root = rootInActiveWindow
+                val packageName = root?.packageName?.toString()
+                val app = packageName?.let { ShortVideoApp.fromPackageName(it) }
+                if (app != null) {
+                    val evidence = ShortLivedNodeProcessor.extractStructure(root)
+                    detectionPipeline.establishBaseline(app, evidence)
+                }
             }
 
             PrivacySafeLogger.logLifecycle("Service connected and baseline initialized")
@@ -66,6 +100,9 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (!isConsentGranted) {
+            return
+        }
         try {
             val eventPackage = event?.packageName?.toString()
             if (eventPackage != null && ShortVideoApp.fromPackageName(eventPackage) == null) {
@@ -83,6 +120,8 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         try {
+            consentObserverJob?.cancel()
+            consentObserverJob = null
             overlayCoordinator.stop()
             overlayManager.hideAll()
             (overlayManager as? AccessibilityOverlayManager)?.detachService()
@@ -96,6 +135,8 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         try {
+            consentObserverJob?.cancel()
+            consentObserverJob = null
             overlayCoordinator.stop()
             overlayManager.hideAll()
             (overlayManager as? AccessibilityOverlayManager)?.detachService()

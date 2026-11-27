@@ -32,8 +32,9 @@ import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
 import com.scrollguard.android.ui.disclosure.ProminentDisclosureScreen
 import com.scrollguard.android.ui.onboarding.OnboardingScreen
 import com.scrollguard.android.ui.onboarding.OnboardingViewModel
+import com.scrollguard.android.ui.privacy.PrivacyCenterScreen
 import com.scrollguard.android.ui.profile.ProfileScreen
-import com.scrollguard.android.ui.status.ServiceStatusCard
+import com.scrollguard.android.ui.settings.SettingsScreen
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 
 /**
@@ -79,7 +80,8 @@ fun ScrollGuardNavHost(
     val isFullScreenDestination = currentRoute in listOf(
         NavDestinations.Onboarding,
         NavDestinations.Disclosure,
-        NavDestinations.Diagnostic
+        NavDestinations.Diagnostic,
+        NavDestinations.PrivacyCenter
     )
 
     Scaffold(
@@ -160,41 +162,32 @@ fun ScrollGuardNavHost(
                 ProfileScreen()
             }
             composable(NavDestinations.Settings) {
-                DestinationShell(
-                    title = "Settings",
-                    subtitle = "Daily limits and preference controls"
+                SettingsScreen(
+                    onNavigateToPrivacyCenter = {
+                        navController.navigate(NavDestinations.PrivacyCenter)
+                    },
+                    onNavigateToDisclosure = {
+                        navController.navigate(NavDestinations.Disclosure)
+                    },
+                    onNavigateToOnboarding = {
+                        navController.navigate(NavDestinations.Onboarding)
+                    },
+                    onNavigateToDiagnostics = {
+                        navController.navigate(NavDestinations.Diagnostic)
+                    }
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun DestinationShell(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ScrollGuardTheme.colors.background)
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = title,
-                style = ScrollGuardTheme.typography.titleLarge,
-                color = ScrollGuardTheme.colors.textPrimary,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = subtitle,
-                style = ScrollGuardTheme.typography.bodyMedium,
-                color = ScrollGuardTheme.colors.textSecondary
-            )
+            composable(NavDestinations.PrivacyCenter) {
+                PrivacyCenterScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToDisclosure = {
+                        navController.navigate(NavDestinations.Disclosure)
+                    },
+                    viewModel = accessibilityViewModel
+                )
+            }
         }
     }
 }

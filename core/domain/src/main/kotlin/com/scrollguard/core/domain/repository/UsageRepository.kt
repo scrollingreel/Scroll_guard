@@ -1,6 +1,7 @@
 package com.scrollguard.core.domain.repository
 
 import com.scrollguard.core.domain.model.DailyUsageSummary
+import com.scrollguard.core.domain.model.LifetimeUsageSummary
 import com.scrollguard.core.domain.model.RecordEventResult
 import com.scrollguard.core.domain.model.ShortVideoApp
 import com.scrollguard.core.domain.model.StreakRecord
@@ -46,6 +47,17 @@ interface UsageRepository {
      * Retrieves recent [DailyUsageSummary] records up to [limitDays] in reverse chronological order.
      */
     suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> = emptyList()
+
+    /**
+     * Observes the aggregated [LifetimeUsageSummary] across all retained history in SQLite.
+     * Uses SQLite aggregation over all records in `daily_stats`.
+     */
+    fun observeLifetimeSummary(): Flow<LifetimeUsageSummary> = kotlinx.coroutines.flow.flowOf(LifetimeUsageSummary())
+
+    /**
+     * Retrieves a one-shot snapshot of [LifetimeUsageSummary].
+     */
+    suspend fun getLifetimeSummary(): LifetimeUsageSummary = LifetimeUsageSummary()
 
     /**
      * Observes all canonical [UsageRecord] events recorded for [dateKey].

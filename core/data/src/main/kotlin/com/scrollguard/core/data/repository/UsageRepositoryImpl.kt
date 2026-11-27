@@ -10,6 +10,7 @@ import com.scrollguard.core.data.database.entity.StreakEntity
 import com.scrollguard.core.data.database.entity.UsageEventEntity
 import com.scrollguard.core.data.engine.MidnightResetEngine
 import com.scrollguard.core.domain.model.DailyUsageSummary
+import com.scrollguard.core.domain.model.LifetimeUsageSummary
 import com.scrollguard.core.domain.model.QuotaState
 import com.scrollguard.core.domain.model.RecordEventResult
 import com.scrollguard.core.domain.model.ShortVideoApp
@@ -115,6 +116,14 @@ class UsageRepositoryImpl @Inject constructor(
 
     override suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> {
         return dailyStatDao.getRecentStats(limitDays).map { it.toDailyUsageSummary() }
+    }
+
+    override fun observeLifetimeSummary(): Flow<LifetimeUsageSummary> {
+        return dailyStatDao.observeLifetimeSummary()
+    }
+
+    override suspend fun getLifetimeSummary(): LifetimeUsageSummary {
+        return dailyStatDao.getLifetimeSummary()
     }
 
     override fun observeEvents(dateKey: String): Flow<List<UsageRecord>> {

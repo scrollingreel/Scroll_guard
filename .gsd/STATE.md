@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27T01:20:00Z
+updated: 2026-11-27T18:55:00Z
 ---
 
 # Project State — ScrollGuard
@@ -8,33 +8,48 @@ updated: 2026-11-27T01:20:00Z
 
 **Milestone:** v1.0  
 **Phase:** Phase 8 — Onboarding, Privacy and Settings  
-**Status:** 🟡 Wave 1 Complete (Plan 8.1 executed, verified and tested; ready for Wave 2 authorization)  
-**Plan:** Wave 2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction (`.gsd/phases/8/02-PLAN.md`)
+**Status:** 🟡 Wave 2 Complete (Plan 8.2 executed, verified and tested; ready for Wave 3 authorization)  
+**Plan:** Wave 3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification (`.gsd/phases/8/03-PLAN.md`)
 
-## Accomplished: Phase 8 Wave 1 (Plan 8.1)
+## Accomplished: Phase 8 Wave 2 (Plan 8.2)
 
-Executed and verified Wave 1: Multi-Step Interactive Onboarding Flow & First-Launch Experience:
-- **DataStore Onboarding Preference (`ScrollGuardPreferencesDataSource.kt`, `PreferencesRepository.kt`):**
-  - Added `KEY_ONBOARDING_COMPLETED` with reactive `observeOnboardingCompleted(): Flow<Boolean>`.
-  - Backward compatibility logic ensures existing installations that previously granted accessibility consent bypass onboarding directly to Dashboard.
-  - Onboarding completion is strictly decoupled from accessibility consent: completing or skipping onboarding never silently grants accessibility privileges.
-- **Interactive Onboarding Experience (`app/src/main/kotlin/com/scrollguard/android/ui/onboarding/`):**
-  - `OnboardingPage.kt`: 4 educational slides covering Mission, Supported Apps (Instagram Reels, YouTube Shorts, Facebook Reels), Daily Limits & Floating Counter (`FLAG_NOT_TOUCHABLE`), and Accessibility Transparency.
-  - `OnboardingUiState.kt` & `OnboardingViewModel.kt`: Reactive ViewModel managing pager navigation, skip controls, and DataStore completion persistence.
-  - `OnboardingScreen.kt`: Material 3 Compose `HorizontalPager` with custom Canvas illustrations (shield, video player, limit gauge, security lock), dynamic page indicator dots, top bar Back/Skip controls, and dual action buttons on the final slide ("Review Permission & Continue" and "Not Now / Explore App").
-- **First-Launch Navigation Routing (`ScrollGuardNavHost.kt`, `NavDestinations.kt`):**
-  - Integrated `NavDestinations.Onboarding`.
-  - Cold-start loading protection: Renders background surface while DataStore reads preferences, completely eliminating route flickering.
-  - Automatically routes fresh installs to `NavDestinations.Onboarding`, transitioning to `NavDestinations.Dashboard` upon completion or skip.
-  - Bottom navigation bar is cleanly suppressed on Onboarding.
-- **Unit & Robolectric Tests:**
-  - `OnboardingViewModelTest.kt`: 6/6 tests passed (initial state, forward/backward page progression, bounds enforcement, skip logic, completion persistence, existing-install compatibility).
-  - `OnboardingScreenTest.kt`: 4/4 tests passed (first page rendering, intermediate pages, last page accessibility disclosure with dual actions, and callback triggers).
+Executed and verified Wave 2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction:
+- **All-Time SQLite Aggregation Query (`DailyStatDao.kt`, `UsageRepository.kt`, `UsageRepositoryImpl.kt`):**
+  - Created `LifetimeUsageSummary` model (`totalWatched`, `totalAvoided`, `recordedDaysCount`).
+  - Added `observeLifetimeSummary()` and `getLifetimeSummary()` in `DailyStatDao` performing SQLite aggregation `COALESCE(SUM(totalCount), 0)`, `COALESCE(SUM(blockedAttempts), 0)`, and `COUNT(*)` over all retained history.
+  - Extended `UsageRepository` and `UsageRepositoryImpl` to expose reactive lifetime flow.
+  - Refactored `ProfileViewModel` from a capped 365-day query to `observeLifetimeSummary()`.
+- **Full Settings Screen (`SettingsUiState.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`):**
+  - Replaced `DestinationShell("Settings")` with a comprehensive dark-first Material 3 settings interface.
+  - Per-app sliders for Instagram Reels, YouTube Shorts, and Facebook Reels (5 to 500 range, step 5).
+  - Global daily limit toggle and allowance slider (5 to 1000 range).
+  - Real-time `ServiceStatusCard` with live operational badge and system settings shortcut.
+  - Dedicated Privacy Center entry point.
+  - Data management: "Reset Limits to Defaults" and "Clear All Usage History" with double-confirmation dialogs.
+  - Diagnostics: Developer Mode toggle, "How ScrollGuard Works" onboarding launcher, installed app version, and zero-internet verification banner.
+- **Dedicated Privacy Center (`PrivacyCenterScreen.kt`):**
+  - Explains 100% offline architecture (zero internet permission, zero cloud transmission, zero telemetry SDKs).
+  - Explicitly enumerates what layout node information is inspected vs what is NEVER captured (no DMs, no captions, no comments, no keystrokes, no audio/video, no URLs).
+  - Local SQLite storage transparency breakdown.
+  - Prominent Disclosure review button.
+  - Affirmative consent status and revocation action with clear system settings guidance.
+- **Safe Data Deletion & Consent Gating (`ScrollGuardAccessibilityService.kt`, `ScrollGuardPreferencesDataSource.kt`):**
+  - `clearAllHistory()` permanently deletes database events/stats/streaks while leaving limits, consent, onboarding, and dev mode untouched.
+  - AccessibilityService reactively observes affirmative consent: revoking consent immediately pauses event processing, tears down overlays, and logs consent status.
+  - Existing-install migration preserves onboarding bypass for pre-existing consent holders without resetting preferences on repeat onboarding.
+- **Unit & Robolectric Test Suites:**
+  - `DailyStatDaoTest.kt`: 4/4 passing (empty database, multi-year aggregation, reactive upsert/increment, reset on clear).
+  - `ProfileViewModelTest.kt`: 5/5 passing (including multi-year lifetime aggregates beyond 365 days).
+  - `SettingsViewModelTest.kt`: 6/6 passing (initial state, app limits, global limit, dev mode, clear history, reset limits).
+  - `SettingsScreenTest.kt`: 3/3 passing (rendering, global limit/feedback banner, dialogs).
+  - `PrivacyCenterScreenTest.kt`: 2/2 passing (cards, navigation callbacks, consent states).
 - **Verification:**
-  - `.\gradlew.bat testDebugUnitTest`: 100% passing across all modules (`:app`, `:core:domain`, `:core:data`, `:core:designsystem`).
+  - `.\gradlew.bat :core:domain:test`: BUILD SUCCESSFUL.
+  - `.\gradlew.bat :core:data:testDebugUnitTest`: BUILD SUCCESSFUL.
+  - `.\gradlew.bat testDebugUnitTest`: BUILD SUCCESSFUL (100% passing across all modules).
   - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
-  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 errors).
-  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (183 Kotlin source files validated, ZERO INTERNET).
+  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 lint errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (192 Kotlin source files validated, ZERO INTERNET).
 
 ## Prior Accomplishments
 
@@ -45,11 +60,12 @@ Executed and verified Wave 1: Multi-Step Interactive Onboarding Flow & First-Lau
 - **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
 - **Phase 6: Floating Counter and Blocking Overlay** ✅ Complete & Verified (`4a67743`)
 - **Phase 7: Dashboard, Profile and Analytics** ✅ Complete & Verified (`5395c78`)
+- **Phase 8 Wave 1: Interactive Onboarding & First-Launch Routing** ✅ Complete & Verified (`a71c636`)
 
 ## Next Steps
 
-1. Await user review and authorization to execute **Phase 8, Wave 2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction** (`.gsd/phases/8/02-PLAN.md`).
-2. HARD STOP: Do NOT implement Wave 2 code until explicit user execution command is provided.
+1. Await user review and authorization to execute **Phase 8, Wave 3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification** (`.gsd/phases/8/03-PLAN.md`).
+2. HARD STOP: Do NOT implement Wave 3 code until explicit user execution command is provided.
 3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
 
 ## Active Decisions

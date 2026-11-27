@@ -29,14 +29,14 @@ class ProfileViewModel @Inject constructor(
 
     val uiState: StateFlow<ProfileUiState> = combine(
         usageRepository.observeStreak(),
-        usageRepository.observeRecentDailyUsage(limitDays = 365),
+        usageRepository.observeLifetimeSummary(),
         _isClearHistoryDialogOpen,
         _isClearing
-    ) { streak, historyList, isDialogOpen, isClearing ->
-        val totalAvoided = historyList.sumOf { it.blockedAttempts }
-        val totalWatched = historyList.sumOf { it.totalCount }
-        val avgWatched = if (historyList.isNotEmpty()) {
-            totalWatched.toDouble() / historyList.size
+    ) { streak, lifetimeSummary, isDialogOpen, isClearing ->
+        val totalAvoided = lifetimeSummary.totalAvoided
+        val totalWatched = lifetimeSummary.totalWatched
+        val avgWatched = if (lifetimeSummary.recordedDaysCount > 0) {
+            totalWatched.toDouble() / lifetimeSummary.recordedDaysCount
         } else {
             0.0
         }

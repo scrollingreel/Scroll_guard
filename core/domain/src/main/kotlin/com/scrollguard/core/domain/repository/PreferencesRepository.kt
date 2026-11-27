@@ -55,6 +55,12 @@ interface PreferencesRepository {
     suspend fun resetToDefaults()
 
     /**
+     * Resets only daily app limits and global cap preferences to application defaults,
+     * preserving accessibility consent, onboarding state, timezone, and diagnostic preferences.
+     */
+    suspend fun resetLimitsToDefaults() {}
+
+    /**
      * Observes whether first-launch onboarding has been completed or skipped.
      */
     fun observeOnboardingCompleted(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.scrollguard.core.data.database.entity.DailyStatEntity
+import com.scrollguard.core.domain.model.LifetimeUsageSummary
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -68,4 +69,17 @@ interface DailyStatDao {
      */
     @Query("SELECT COUNT(*) FROM daily_stats")
     suspend fun countDailyStats(): Int
+
+    /**
+     * Observes lifetime usage statistics across all retained records in `daily_stats`.
+     * Uses SQLite aggregation to compute sums and row count without loading individual entities into memory.
+     */
+    @Query("SELECT COALESCE(SUM(totalCount), 0) AS totalWatched, COALESCE(SUM(blockedAttempts), 0) AS totalAvoided, COUNT(*) AS recordedDaysCount FROM daily_stats")
+    fun observeLifetimeSummary(): Flow<LifetimeUsageSummary>
+
+    /**
+     * Retrieves a one-shot snapshot of lifetime usage statistics.
+     */
+    @Query("SELECT COALESCE(SUM(totalCount), 0) AS totalWatched, COALESCE(SUM(blockedAttempts), 0) AS totalAvoided, COUNT(*) AS recordedDaysCount FROM daily_stats")
+    suspend fun getLifetimeSummary(): LifetimeUsageSummary
 }

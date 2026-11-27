@@ -122,13 +122,13 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 8: Onboarding, Privacy and Settings
-**Status:** 🔄 In Progress (Wave 1 Complete)  
+**Status:** 🔄 In Progress (Wave 2 Complete)  
 **Objective:** Implement Google Play-compliant onboarding flow, dedicated Privacy Center, full Settings screen with per-app and global limits, and true all-time historical metrics query.  
 **Requirements:** REQ-16, NFR-07  
 **Depends on:** Phase 7  
 **Plans:**
 - [x] Plan 8.1: Multi-Step Interactive Onboarding Flow & First-Launch Experience (Wave 1)
-- [ ] Plan 8.2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction (Wave 2)
+- [x] Plan 8.2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction (Wave 2)
 - [ ] Plan 8.3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification (Wave 3)
 
 ---
@@ -190,7 +190,7 @@ updated: 2026-10-08T01:20:30Z
 | 5 | Reel/Short Detection Engine | ✅ | 3/3 | 100% |
 | 6 | Floating Counter & Overlay | ✅ | 4/4 | 100% |
 | 7 | Dashboard, Profile & Analytics | ✅ | 3/3 | 100% |
-| 8 | Onboarding & Play Disclosure | 🔄 | 1/3 | 33% |
+| 8 | Onboarding & Play Disclosure | 🔄 | 2/3 | 67% |
 | 9 | Security Hardening | ⬜ | 0/2 | 0% |
 | 10 | Testing & Performance | ⬜ | 0/3 | 0% |
 | 11 | Play Release Preparation | ⬜ | 0/3 | 0% |

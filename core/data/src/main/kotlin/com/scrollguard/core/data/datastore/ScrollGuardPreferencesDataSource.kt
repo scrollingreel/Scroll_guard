@@ -91,6 +91,10 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
 
     suspend fun setConsentGranted(granted: Boolean, timestamp: Long) {
         editWithRetry { prefs ->
+            val previouslyGranted = prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] ?: false
+            if (!granted && previouslyGranted && prefs[KEY_ONBOARDING_COMPLETED] == null) {
+                prefs[KEY_ONBOARDING_COMPLETED] = true
+            }
             prefs[KEY_ACCESSIBILITY_CONSENT_GRANTED] = granted
             prefs[KEY_ACCESSIBILITY_CONSENT_TIMESTAMP] = timestamp
         }
@@ -157,6 +161,16 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
     suspend fun resetToDefaults() {
         editWithRetry { prefs ->
             prefs.clear()
+        }
+    }
+
+    suspend fun resetLimitsToDefaults() {
+        editWithRetry { prefs ->
+            prefs.remove(KEY_LIMIT_INSTAGRAM)
+            prefs.remove(KEY_LIMIT_YOUTUBE)
+            prefs.remove(KEY_LIMIT_FACEBOOK)
+            prefs.remove(KEY_GLOBAL_LIMIT_ENABLED)
+            prefs.remove(KEY_GLOBAL_LIMIT_COUNT)
         }
     }
 

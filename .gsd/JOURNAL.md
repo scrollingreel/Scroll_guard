@@ -6,6 +6,56 @@
 
 ## Sessions
 
+### Session: 2026-11-27 18:55
+
+#### Objective
+Execute Phase 8, Wave 2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction (`.gsd/phases/8/02-PLAN.md`).
+
+#### Accomplished
+- ✅ Implemented True All-Time SQLite Aggregation Query:
+  - Created `LifetimeUsageSummary.kt` in `:core:domain:model` (`totalWatched`, `totalAvoided`, `recordedDaysCount`).
+  - Implemented `observeLifetimeSummary()` and `getLifetimeSummary()` in `DailyStatDao` performing SQLite aggregation `COALESCE(SUM(totalCount), 0)`, `COALESCE(SUM(blockedAttempts), 0)`, and `COUNT(*)` over all retained history.
+  - Extended `UsageRepository` and `UsageRepositoryImpl` with reactive lifetime stream.
+  - Refactored `ProfileViewModel` to consume `observeLifetimeSummary()` instead of the 365-day capped list.
+- ✅ Full Settings Screen Implementation:
+  - Built `SettingsUiState.kt`, `SettingsViewModel.kt`, and `SettingsScreen.kt` replacing `DestinationShell("Settings")`.
+  - Configured per-app daily limit adjustment sliders (Instagram, YouTube, Facebook, range 5..500).
+  - Configured global daily limit toggle and combined allowance slider (range 5..1000).
+  - Integrated `ServiceStatusCard` with live operational badge and system settings shortcut.
+  - Linked to dedicated Privacy Center (`NavDestinations.PrivacyCenter`).
+  - Added "Reset Limits to Defaults" and "Clear All Usage History" with double-confirmation dialogs.
+  - Added Developer / Diagnostic Mode toggle, "How ScrollGuard Works" onboarding launcher, installed app version, and verified zero-internet architecture badge.
+- ✅ Dedicated Privacy Center (`PrivacyCenterScreen.kt`):
+  - 100% on-device offline architecture guarantees (zero internet permission, zero network sockets, zero cloud transmission, zero telemetry SDKs).
+  - Enumerated structural UI layout inspection vs data that is NEVER captured (no DMs, no captions, no comments, no keystrokes, no audio/video, no URLs).
+  - Local SQLite storage transparency breakdown.
+  - Prominent Disclosure review launcher.
+  - Affirmative consent status and revocation action with clear system settings guidance.
+- ✅ Safe Data Deletion & Consent Gating:
+  - `clearAllHistory()` in `UsageRepositoryImpl` clears only database tables (`usage_events`, `daily_stats`, `streaks`), preserving limits, consent, onboarding, and dev mode preferences.
+  - `resetLimitsToDefaults()` resets only limit preferences, leaving consent, history, and onboarding untouched.
+  - `ScrollGuardAccessibilityService` reactively observes affirmative consent: revoking consent immediately pauses event processing, tears down overlays, and logs consent status.
+  - Existing-install migration preserves onboarding bypass for pre-existing consent holders without resetting preferences on repeat onboarding.
+- ✅ Automated Tests:
+  - `DailyStatDaoTest.kt`: 4/4 passed (empty database, multi-year aggregation, reactive upsert/increment, reset on clear).
+  - `ProfileViewModelTest.kt`: 5/5 passed (including multi-year lifetime aggregates beyond 365 days).
+  - `SettingsViewModelTest.kt`: 6/6 passed (initial state, app limits, global limit, dev mode, clear history, reset limits).
+  - `SettingsScreenTest.kt`: 3/3 passed (rendering, global limit/feedback banner, dialogs).
+  - `PrivacyCenterScreenTest.kt`: 2/2 passed (cards, navigation callbacks, consent states).
+- ✅ Full Empirical Verification Passed:
+  - `.\gradlew.bat :core:domain:test`: BUILD SUCCESSFUL.
+  - `.\gradlew.bat :core:data:testDebugUnitTest`: BUILD SUCCESSFUL.
+  - `.\gradlew.bat testDebugUnitTest`: BUILD SUCCESSFUL (100% tests passed across all modules).
+  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
+  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 lint errors).
+  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (192 Kotlin source files validated, ZERO INTERNET).
+
+#### Handoff Notes
+- Wave 2 is 100% complete and verified.
+- HARD STOP: Await user review and authorization before proceeding to Phase 8, Wave 3.
+
+---
+
 ### Session: 2026-11-27 01:15
 
 #### Objective

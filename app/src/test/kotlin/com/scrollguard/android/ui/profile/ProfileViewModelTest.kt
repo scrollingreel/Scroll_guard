@@ -1,6 +1,7 @@
 package com.scrollguard.android.ui.profile
 
 import com.scrollguard.core.domain.model.DailyUsageSummary
+import com.scrollguard.core.domain.model.LifetimeUsageSummary
 import com.scrollguard.core.domain.model.RecordEventResult
 import com.scrollguard.core.domain.model.ShortVideoApp
 import com.scrollguard.core.domain.model.StreakRecord
@@ -33,7 +34,7 @@ class ProfileViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
     private val streakFlow = MutableStateFlow(StreakRecord())
-    private val recentDailyUsageFlow = MutableStateFlow<List<DailyUsageSummary>>(emptyList())
+    private val lifetimeSummaryFlow = MutableStateFlow(LifetimeUsageSummary())
 
     private lateinit var fakeUsageRepository: FakeUsageRepository
     private lateinit var getProfileMilestonesUseCase: GetProfileMilestonesUseCase
@@ -42,7 +43,7 @@ class ProfileViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        fakeUsageRepository = FakeUsageRepository(streakFlow, recentDailyUsageFlow)
+        fakeUsageRepository = FakeUsageRepository(streakFlow, lifetimeSummaryFlow)
         getProfileMilestonesUseCase = GetProfileMilestonesUseCase()
         viewModel = ProfileViewModel(fakeUsageRepository, getProfileMilestonesUseCase)
     }
@@ -80,10 +81,10 @@ class ProfileViewModelTest {
         }
 
         streakFlow.value = StreakRecord(currentStreakDays = 4, bestStreakDays = 7)
-        recentDailyUsageFlow.value = listOf(
-            DailyUsageSummary(dateKey = "2026-11-25", totalCount = 20, blockedAttempts = 5),
-            DailyUsageSummary(dateKey = "2026-11-26", totalCount = 30, blockedAttempts = 10),
-            DailyUsageSummary(dateKey = "2026-11-27", totalCount = 40, blockedAttempts = 5)
+        lifetimeSummaryFlow.value = LifetimeUsageSummary(
+            totalWatched = 90,
+            totalAvoided = 20,
+            recordedDaysCount = 3
         )
 
         advanceUntilIdle()
@@ -135,8 +136,10 @@ class ProfileViewModelTest {
         }
 
         streakFlow.value = StreakRecord(currentStreakDays = 5, bestStreakDays = 5)
-        recentDailyUsageFlow.value = listOf(
-            DailyUsageSummary(dateKey = "2026-11-27", totalCount = 50, blockedAttempts = 12)
+        lifetimeSummaryFlow.value = LifetimeUsageSummary(
+            totalWatched = 50,
+            totalAvoided = 12,
+            recordedDaysCount = 1
         )
 
         advanceUntilIdle()
@@ -159,9 +162,34 @@ class ProfileViewModelTest {
         collectJob.cancel()
     }
 
+    @Test
+    fun lifetimeQuery_handlesMultiYearAggregatesBeyond365Days() = runTest(testDispatcher) {
+        val collectJob = launch(UnconfinedTestDispatcher()) {
+            viewModel.uiState.collect()
+        }
+
+        streakFlow.value = StreakRecord(currentStreakDays = 500, bestStreakDays = 500)
+        lifetimeSummaryFlow.value = LifetimeUsageSummary(
+            totalWatched = 15000,
+            totalAvoided = 3500,
+            recordedDaysCount = 450 // Over 365 days of retained records!
+        )
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(3500, state.totalAvoidedVideos)
+        assertEquals(15000, state.totalWatchedVideos)
+        assertEquals(15000.0 / 450.0, state.averageDailyWatched, 0.001)
+        assertEquals(3500L * 35L, state.reclaimedTime.estimatedSecondsSaved)
+        assertTrue(state.hasAnyHistory)
+
+        collectJob.cancel()
+    }
+
     private class FakeUsageRepository(
         private val streakFlow: MutableStateFlow<StreakRecord>,
-        private val recentStatsFlow: MutableStateFlow<List<DailyUsageSummary>>
+        private val lifetimeSummaryFlow: MutableStateFlow<LifetimeUsageSummary>
     ) : UsageRepository {
 
         var clearAllHistoryCalled = false
@@ -178,9 +206,13 @@ class ProfileViewModelTest {
             throw UnsupportedOperationException()
         }
 
-        override fun observeRecentDailyUsage(limitDays: Int): Flow<List<DailyUsageSummary>> = recentStatsFlow
+        override fun observeRecentDailyUsage(limitDays: Int): Flow<List<DailyUsageSummary>> = kotlinx.coroutines.flow.emptyFlow()
 
-        override suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> = recentStatsFlow.value
+        override suspend fun getRecentDailyUsage(limitDays: Int): List<DailyUsageSummary> = emptyList()
+
+        override fun observeLifetimeSummary(): Flow<LifetimeUsageSummary> = lifetimeSummaryFlow
+
+        override suspend fun getLifetimeSummary(): LifetimeUsageSummary = lifetimeSummaryFlow.value
 
         override fun observeEvents(dateKey: String): Flow<List<UsageRecord>> {
             throw UnsupportedOperationException()
@@ -193,7 +225,7 @@ class ProfileViewModelTest {
         override suspend fun clearAllHistory() {
             clearAllHistoryCalled = true
             streakFlow.value = StreakRecord()
-            recentStatsFlow.value = emptyList()
+            lifetimeSummaryFlow.value = LifetimeUsageSummary()
         }
 
         override fun observeStreak(): Flow<StreakRecord> = streakFlow
