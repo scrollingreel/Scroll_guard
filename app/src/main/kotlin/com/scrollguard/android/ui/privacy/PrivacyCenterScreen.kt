@@ -151,7 +151,7 @@ fun PrivacyCenterContent(
                 )
                 Spacer(modifier = Modifier.height(spacing.small))
                 Text(
-                    text = "• Zero external network sockets\n• Zero analytics or crash-reporting SDKs\n• Zero advertising identifiers\n• Zero cloud databases",
+                    text = "• Zero INTERNET permission declared\n• Zero analytics or crash-reporting SDKs\n• Zero advertising identifiers\n• Zero cloud sync or remote databases",
                     style = typography.labelMedium,
                     color = colors.textMuted,
                     lineHeight = 20.sp
@@ -172,7 +172,7 @@ fun PrivacyCenterContent(
                 )
                 Spacer(modifier = Modifier.height(spacing.small))
                 Text(
-                    text = "• View container hierarchy and layout IDs\n• Video surface dimensions and aspect ratios\n• Scroll gestures and window state transitions\n• Ephemeral node inspection (discarded immediately)",
+                    text = "• View container hierarchy and layout IDs\n• Video surface dimensions and aspect ratios\n• Scroll gestures and window state transitions\n• Ephemeral in-memory node inspection (recycled immediately)",
                     style = typography.labelMedium,
                     color = colors.textMuted,
                     lineHeight = 20.sp
