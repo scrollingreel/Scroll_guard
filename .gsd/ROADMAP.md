@@ -134,13 +134,16 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 9: Security Hardening
-**Status:** ⬜ Not Started  
-**Objective:** Eliminate raw text extraction, verify zero network socket allocation, audit ProGuard/R8 obfuscation rules, and ensure privacy boundary compliance.  
-**Requirements:** NFR-01, NFR-03  
+**Status:** 📋 Planned (Waves 1–5 Ready for Execution)  
+**Objective:** Audit and harden local data storage/retention/erasure, AccessibilityService package boundaries, overlay revocation races, logging/diagnostics & R8 stripping, release signing separation, and dependency/supply-chain verification before production release preparation.  
+**Requirements:** NFR-01, NFR-03, NFR-07  
 **Depends on:** Phase 8  
 **Plans:**
-- [ ] Plan 9.1: Privacy audit of accessibility event handlers and strict node recycle guarantees.
-- [ ] Plan 9.2: ProGuard/R8 configuration, manifest audit, and offline verification suite.
+- [ ] Plan 9.1: Security Threat Modelling & Android Platform Audit (Wave 1)
+- [ ] Plan 9.2: Local Data Protection & Privacy Hardening (Wave 2)
+- [ ] Plan 9.3: Android Component & Accessibility Security (Wave 3)
+- [ ] Plan 9.4: Dependency, Build & Release Security Audit (Wave 4)
+- [ ] Plan 9.5: Security Regression Testing & Final Audit (Wave 5)
 
 ---
 
@@ -190,12 +193,12 @@ updated: 2026-10-08T01:20:30Z
 | 5 | Reel/Short Detection Engine | ✅ | 3/3 | 100% |
 | 6 | Floating Counter & Overlay | ✅ | 4/4 | 100% |
 | 7 | Dashboard, Profile & Analytics | ✅ | 3/3 | 100% |
-| 8 | Onboarding & Play Disclosure | 🔄 | 2/3 | 67% |
-| 9 | Security Hardening | ⬜ | 0/2 | 0% |
+| 8 | Onboarding & Play Disclosure | ✅ | 3/3 | 100% |
+| 9 | Security Hardening | 📋 | 0/5 | 0% (Planned) |
 | 10 | Testing & Performance | ⬜ | 0/3 | 0% |
 | 11 | Play Release Preparation | ⬜ | 0/3 | 0% |
 | 12 | Closed Testing & Launch | ⬜ | 0/2 | 0% |
 
 ---
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-12-06*

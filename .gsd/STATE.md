@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-27T19:15:00Z
+updated: 2026-12-06T00:35:00+05:30
 ---
 
 # Project State — ScrollGuard
@@ -7,9 +7,9 @@ updated: 2026-11-27T19:15:00Z
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 8 — Onboarding, Privacy and Settings  
-**Status:** ✅ Phase 8 Complete (Waves 1, 2, and 3 executed, fully verified and tested; ready for Phase 9 authorization)  
-**Plan:** All 3 plans completed (`.gsd/phases/8/01-PLAN.md`, `02-PLAN.md`, `03-PLAN.md`)
+**Phase:** Phase 9 — Security Hardening  
+**Status:** 📋 Planned (Threat model, security audit, checklist, and Waves 1–5 plans complete; awaiting explicit execution authorization — HARD STOP)  
+**Plan:** 5 plans authored (`.gsd/phases/9/01-PLAN.md` through `05-PLAN.md`), plus `.gsd/phases/9/THREAT_MODEL.md`, `SECURITY_AUDIT.md`, and `SECURITY_CHECKLIST.md`
 
 ## Accomplished: Phase 8 Wave 3 (Plan 8.3)
 
@@ -46,9 +46,9 @@ Executed and verified Wave 3: End-to-End Integration, Google Play Compliance Aud
 
 ## Next Steps
 
-1. Await user review and explicit authorization to proceed to **Phase 9: Security Hardening** (`.gsd/phases/9/`).
-2. HARD STOP: Do NOT implement Phase 9 code until explicit user execution command is provided.
-3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` remains pending user handset attachment.
+1. Await user review and explicit authorization to execute **Phase 9: Security Hardening** starting with Wave 1 (`.gsd/phases/9/01-PLAN.md`) through Wave 5 (`05-PLAN.md`).
+2. HARD STOP: Do NOT implement application code, change dependencies, or alter permissions until explicit execution authorization is provided.
+3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` and unresolved real-device detector troubleshooting (Instagram Reels / YouTube Shorts) remain open and must not be conflated with automated unit/Robolectric security verification.
 
 ## Active Decisions
 

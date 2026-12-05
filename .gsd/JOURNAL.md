@@ -6,6 +6,34 @@
 
 ## Sessions
 
+### Session: 2026-12-06 00:35
+
+#### Objective
+Run `/plan 9` — Create formal security threat model, audit baseline, security checklist, and 5 sequential implementation plans for **Phase 9: Security Hardening** (Planning only; zero app code mutations).
+
+#### Accomplished
+- ✅ Audited entire codebase, manifests, build/ProGuard rules, Room/DataStore persistence, AccessibilityService/overlay pipelines, and version catalog (`4f699a5`):
+  - Identified 6 Security Defects (`SEC-01`..`SEC-06`): release build uses debug signing key, `Log.println` bypasses R8 `-assumenosideeffects`, `${e.message}` interpolation, unguarded working-tree `dump()`/`PROBE` trace, `dataExtractionRules="@null"`, and lack of early return in `ScrollGuardAccessibilityService.onAccessibilityEvent` before `resolveRootForEvent` for non-target packages.
+  - Identified 9 Security Improvements (`IMP-01`..`IMP-09`): wiring 30-day `PurgeOldUsageUseCase`, WAL checkpoint + `VACUUM` in `clearAllHistory()`, non-blocking `delay()` in `editWithRetry`, Dev Mode ring-buffer gating, broadened `PrivacySafeLogger.sanitize()`, atomic `overlayEpoch` revocation race guard, `MainActivity` incoming `Intent` sanitization, XML DOM manifest checks, and Gradle SHA-256 `verification-metadata.xml` + `assembleRelease` verification.
+  - Documented formal SQLCipher evaluation (NOT warranted for zero-PII counts; avoids native `.so` attack surface and key-management failure modes).
+  - Honestly documented unresolved physical-device detection issues and pending `REAL_DEVICE_VALIDATION.md` sign-off.
+- ✅ Created Phase 9 planning artifacts in `.gsd/phases/9/`:
+  - `THREAT_MODEL.md` (Assets, Trust Boundaries, and Threats `T-01`..`T-11`)
+  - `SECURITY_AUDIT.md` (Findings taxonomy, SQLCipher decision, Dependency/Toolchain audit, Official Android/Google Play citations accessed `2026-12-06`)
+  - `SECURITY_CHECKLIST.md` (Verification checklist mapped across Waves 1–5)
+  - `01-PLAN.md` (Wave 1: Threat Model & Platform Audit Automation)
+  - `02-PLAN.md` (Wave 2: Local Data Protection & Privacy Hardening)
+  - `03-PLAN.md` (Wave 3: Android Component & Accessibility Security)
+  - `04-PLAN.md` (Wave 4: Dependency, Build & Release Security Audit)
+  - `05-PLAN.md` (Wave 5: Security Regression Testing & Final Audit)
+- ✅ Updated `.gsd/STATE.md`, `.gsd/ROADMAP.md`, `.gsd/TODO.md`, `.gsd/JOURNAL.md`.
+
+#### Handoff Notes
+- Working tree retains unrelated uncommitted detector/diagnostic debugging edits from a prior session; strictly excluded from the Phase 9 planning commit.
+- HARD STOP: Await explicit user authorization before executing Phase 9 Wave 1 (`01-PLAN.md`).
+
+---
+
 ### Session: 2026-11-27 19:15
 
 #### Objective
