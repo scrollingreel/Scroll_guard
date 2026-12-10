@@ -6,6 +6,23 @@
 
 ## Sessions
 
+### Session: 2026-12-11 00:45
+
+#### Objective
+Execute authorized **Phase 9: Security Hardening** across Waves 1–5 (`01-PLAN.md` through `05-PLAN.md`).
+
+#### Accomplished
+- ✅ **Wave 1 (`6ff335d`):** Upgraded `scripts/verify-android-env.ps1` to namespace-aware XML DOM inspection across source, debug merged, and release merged manifests + comment-stripped Kotlin security scans; added `ManifestSecurityAuditTest.kt` (`4/4` passing after backup rules update).
+- ✅ **Wave 2 (`663cd8f`):** Added `res/xml/data_extraction_rules.xml` & `backup_rules.xml` (`allowBackup="false"` retained); wired 30-day `PurgeOldUsageUseCase` pruning into `MidnightResetEngine`; added `PRAGMA wal_checkpoint(TRUNCATE)` & `VACUUM` compaction in `UsageRepositoryImpl.clearAllHistory()`; replaced blocking `Thread.sleep` with `kotlinx.coroutines.delay`; hardened `PrivacySafeLogger` (`FLAG_DEBUGGABLE` gating, `@handle`/phone/path sanitization, `safeExceptionTag` removing raw `${e.message}`, `Log.println` removed); gated ring-buffer recording on Dev Mode & `dump()`/`PROBE` on `isDebuggableBuild()` (`StorageHardeningTest`: `3/3`, `PrivacyBoundarySecurityTest`: `6/6`).
+- ✅ **Wave 3 (`8c35884`):** Added non-target package short-circuit in `ScrollGuardAccessibilityService.handleAccessibilityEvent` before `resolveRootForEvent()`; added atomic `overlayEpoch`, `isServiceDetached`, and `isStopped` revocation guards in `AccessibilityOverlayManager` & `OverlayCoordinator`; scrubbed external `Intent` extras/URIs in `MainActivity` and extracted shared `launchAccessibilitySettings` helper (`OverlayRevocationSecurityTest`: `4/4`, `ComponentIntentSecurityTest`: `2/2`).
+- ✅ **Wave 4 (`0992455`):** Removed `signingConfigs.getByName("debug")` from `release` buildType (`app/build.gradle.kts`, external keystore support, `.gitignore`); strengthened R8 `-assumenosideeffects` (`app/proguard-rules.pro`, verified in `mapping.txt`) & `core/data/consumer-rules.pro` (`ShortVideoApp` & Room keep rules); audited `processReleaseManifest/AndroidManifest.xml` (0 debug tooling components, 0 `INTERNET`); generated SHA-256 `gradle/verification-metadata.xml` (`ReleaseBuildConfigAuditTest`: `5/5`, `--offline` build green).
+- ✅ **Wave 5:** Verified unfiltered multi-module suite (`354/354` tests passed across 68 suites), `assembleDebug`, `lintDebug`, `assembleRelease`, `lintRelease`, `aapt2 dump permissions` on both built APKs, and `verify-android-env.ps1` (`10/10` checks, 0 warnings/blockers). Updated `SECURITY_CHECKLIST.md`, `05-SUMMARY.md`, `VERIFICATION.md`, `STATE.md`, `ROADMAP.md`, `TODO.md`, and `JOURNAL.md`.
+
+#### Handoff Notes
+- `adb.exe devices -l` returned 0 connected devices; physical hardware execution (`adb shell dumpsys package ...` and `.gsd/phases/6/REAL_DEVICE_VALIDATION.md`) and pre-existing working-tree detector changes remain pending device testing.
+
+---
+
 ### Session: 2026-12-06 00:35
 
 #### Objective

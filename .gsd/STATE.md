@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-06T00:35:00+05:30
+updated: 2026-12-11T00:45:00+05:30
 ---
 
 # Project State — ScrollGuard
@@ -8,47 +8,26 @@ updated: 2026-12-06T00:35:00+05:30
 
 **Milestone:** v1.0  
 **Phase:** Phase 9 — Security Hardening  
-**Status:** 📋 Planned (Threat model, security audit, checklist, and Waves 1–5 plans complete; awaiting explicit execution authorization — HARD STOP)  
-**Plan:** 5 plans authored (`.gsd/phases/9/01-PLAN.md` through `05-PLAN.md`), plus `.gsd/phases/9/THREAT_MODEL.md`, `SECURITY_AUDIT.md`, and `SECURITY_CHECKLIST.md`
+**Status:** ✅ Phase 9 Complete & Verified (Waves 1–5 executed, committed across `6ff335d`..HEAD; automated security, R8 release build, lint, and SHA-256 verification gates passed; physical hardware checks remain pending device attachment)  
+**Plan:** All 5 plans completed (`.gsd/phases/9/01-PLAN.md` through `05-PLAN.md`), plus `THREAT_MODEL.md`, `SECURITY_AUDIT.md`, `SECURITY_CHECKLIST.md`, `01-SUMMARY.md`–`05-SUMMARY.md`, and `VERIFICATION.md`
 
-## Accomplished: Phase 8 Wave 3 (Plan 8.3)
+## Accomplished: Phase 9 Waves 1–5 (Security Hardening)
 
-Executed and verified Wave 3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification:
-- **Refined Privacy Center Technical Assertions (`PrivacyCenterScreen.kt`):**
-  - Replaced unmeasured latency and socket claims with strictly verified architectural facts: Zero INTERNET permission declared, Zero cloud sync or remote databases, and Ephemeral in-memory node inspection (recycled immediately).
-- **Comprehensive Navigation Integration Test Suites:**
-  - `OnboardingNavigationIntegrationTest.kt` (8/8 passed): Verified fresh install routing, 4-slide sequential bounds, completion preference persistence without granting consent, non-punitive skip flow to dashboard, existing-install migration with pre-existing consent, and preference preservation on re-open.
-  - `SettingsNavigationIntegrationTest.kt` (6/6 passed): Verified full-screen vs standard navigation routes, per-app and global daily cap propagation, diagnostic dev mode persistence, reset limits to defaults (preserves history/consent), clear all history (preserves limits/consent/dev mode), and consent revocation immediately halting service state to `ConsentPending`.
-- **Google Play Policy Compliance Audit (`.gsd/phases/8/GOOGLE_PLAY_POLICY_AUDIT.md`):**
-  - Documented official policy citations (Google Play Accessibility API, User Data, Prominent Disclosure, Device & Network Abuse) with official URLs and 2026-11-27 access dates.
-  - Validated declaration of `android:isAccessibilityTool="false"` with full justification.
-  - Verified package filtering strictly limited to Instagram, YouTube, and Facebook.
-  - Audited disabled capabilities: `canPerformGestures="false"` and `canTakeScreenshot="false"`.
-  - Audited affirmative consent timing prior to OS settings redirection, non-punitive decline exploration, zero-internet manifest, and window overlay flags (`FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE`).
-  - Outlined Play Console declaration responses and 60-90 second demonstration video storyboard.
-- **Empirical Multi-Module Verification:**
-  - `.\gradlew.bat :core:domain:test`: BUILD SUCCESSFUL.
-  - `.\gradlew.bat testDebugUnitTest`: BUILD SUCCESSFUL (200 tests passing across all modules).
-  - `.\gradlew.bat assembleDebug`: BUILD SUCCESSFUL (0 errors).
-  - `.\gradlew.bat lintDebug`: BUILD SUCCESSFUL (0 lint errors).
-  - `.\scripts\verify-android-env.ps1`: ALL 7 AUDITS PASSED (194 Kotlin source files validated, ZERO INTERNET).
+Executed and empirically verified Phase 9 Security Hardening across Waves 1–5:
+- **Wave 1 (`6ff335d`):** Upgraded `scripts/verify-android-env.ps1` to full namespace-aware XML DOM checks across source, debug merged, and release merged manifests + comment-stripped source scanning; created `ManifestSecurityAuditTest.kt` (`4/4` passing).
+- **Wave 2 (`663cd8f`):** Added `res/xml/data_extraction_rules.xml` & `backup_rules.xml`; wired 30-day `PurgeOldUsageUseCase` pruning into `MidnightResetEngine`; added SQLite `PRAGMA wal_checkpoint(TRUNCATE)` & `VACUUM` compaction to `UsageRepositoryImpl.clearAllHistory()`; replaced blocking `Thread.sleep` with `kotlinx.coroutines.delay`; refactored `PrivacySafeLogger` (`FLAG_DEBUGGABLE` gating, broadened `@handle`/phone/path redaction, `safeExceptionTag` replacing all 10 `${e.message}` sites, `Log.println` removal); gated `DiagnosticEventRingBuffer` recording on Dev Mode and `dump()`/`PROBE` on `isDebuggableBuild()` (`StorageHardeningTest`: `3/3`, `PrivacyBoundarySecurityTest`: `6/6`).
+- **Wave 3 (`8c35884`):** Added non-target package short-circuit in `ScrollGuardAccessibilityService.handleAccessibilityEvent` before `resolveRootForEvent()`; added atomic `overlayEpoch` + `isServiceDetached` + `isStopped` revocation guards in `AccessibilityOverlayManager` & `OverlayCoordinator`; scrubbed external `Intent` extras/URIs in `MainActivity` and unified safe Settings launching (`OverlayRevocationSecurityTest`: `4/4`, `ComponentIntentSecurityTest`: `2/2`).
+- **Wave 4 (`0992455`):** Removed `signingConfigs.getByName("debug")` from `release` buildType (`app/build.gradle.kts`, external keystore support, `.gitignore`); hardened R8 `-assumenosideeffects` (`app/proguard-rules.pro`) & Room/`ShortVideoApp` consumer rules (`core/data/consumer-rules.pro`); verified R8 `mapping.txt` & release merged manifest; generated SHA-256 `gradle/verification-metadata.xml` (`ReleaseBuildConfigAuditTest`: `5/5`).
+- **Wave 5:** Verified unfiltered multi-module test suite (`354/354` passing across 68 suites: `:app` `220`, `:core:data` `74`, `:core:designsystem` `10`, `:core:domain` `50`), `assembleDebug`, `lintDebug`, `assembleRelease`, `lintRelease`, `aapt2 dump permissions` on both APKs, and `verify-android-env.ps1` (`10 passed, 0 warnings`).
 
 ## Prior Accomplishments
 
-- **Phase 1: UI/UX & Design System** ✅ Complete & Verified (`83335cb`)
-- **Phase 2: Android Project Foundation** ✅ Complete & Verified (`ebec25c`)
-- **Phase 3: Data Persistence & Domain Engine** ✅ Complete & Verified (`1d300d8`)
-- **Phase 4: AccessibilityService Foundation** ✅ Complete & Verified (`3a10639`)
-- **Phase 5: Reel/Short Detection Engine** ✅ Complete & Verified (`64efe2e`)
-- **Phase 6: Floating Counter and Blocking Overlay** ✅ Complete & Verified (`4a67743`)
-- **Phase 7: Dashboard, Profile and Analytics** ✅ Complete & Verified (`5395c78`)
-- **Phase 8: Onboarding, Privacy and Settings** ✅ Complete & Verified (`HEAD`)
+- **Phase 1–8:** All complete & verified.
 
 ## Next Steps
 
-1. Await user review and explicit authorization to execute **Phase 9: Security Hardening** starting with Wave 1 (`.gsd/phases/9/01-PLAN.md`) through Wave 5 (`05-PLAN.md`).
-2. HARD STOP: Do NOT implement application code, change dependencies, or alter permissions until explicit execution authorization is provided.
-3. Physical hardware sign-off on `REAL_DEVICE_VALIDATION.md` and unresolved real-device detector troubleshooting (Instagram Reels / YouTube Shorts) remain open and must not be conflated with automated unit/Robolectric security verification.
+1. Await user review and authorization to begin **Phase 10: Automated Testing and Performance Testing** (or prioritize physical hardware detector troubleshooting in parallel working-tree files).
+2. Physical hardware validation (`adb shell dumpsys package ...` and `.gsd/phases/6/REAL_DEVICE_VALIDATION.md`) remains pending user handset attachment (`adb devices -l` showed 0 connected devices).
 
 ## Active Decisions
 

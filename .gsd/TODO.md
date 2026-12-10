@@ -58,10 +58,11 @@
 - [x] Execute Phase 8 Wave 2: Full Settings Screen, Privacy Center & All-Time Historical Metrics Correction `high` — 2026-11-27 ✓ 2026-11-27
 - [x] Execute Phase 8 Wave 3: End-to-End Integration, Google Play Compliance Audit & Multi-Module Verification `high` — 2026-11-27 ✓ 2026-11-27
 - [x] Plan Phase 9: Security Hardening (Threat Model, Security Audit, Checklist, Waves 1-5) `high` — 2026-12-06 ✓ 2026-12-06
-- [ ] Execute Phase 9 Waves 1-5: Security Hardening `high` — 2026-12-06
+- [x] Execute Phase 9 Waves 1-5: Security Hardening `high` — 2026-12-06 ✓ 2026-12-11
+- [ ] Resolve physical-device short-video detector discrepancy & execute REAL_DEVICE_VALIDATION.md on hardware `high` — 2026-12-11
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 
 ---
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-11*
