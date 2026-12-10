@@ -1,7 +1,5 @@
 package com.scrollguard.android.ui.privacy
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.scrollguard.android.navigation.launchAccessibilitySettings
 import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
@@ -88,6 +87,7 @@ fun PrivacyCenterContent(
 ) {
     val context = LocalContext.current
     var showRevokeDialog by remember { mutableStateOf(false) }
+    var settingsLaunchFailed by remember { mutableStateOf(false) }
 
     val colors = ScrollGuardTheme.colors
     val spacing = ScrollGuardTheme.spacing
@@ -325,18 +325,21 @@ fun PrivacyCenterContent(
                     ScrollGuardButton(
                         text = "Android Settings",
                         onClick = {
-                            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            }
-                            try {
-                                context.startActivity(intent)
-                            } catch (_: Exception) {
-                            }
+                            settingsLaunchFailed = !launchAccessibilitySettings(context)
                         },
                         variant = ScrollGuardButtonVariant.Secondary,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("OpenAccessibilitySettingsButton")
+                    )
+                }
+
+                if (settingsLaunchFailed) {
+                    Spacer(modifier = Modifier.height(spacing.small))
+                    Text(
+                        text = "Unable to open Accessibility Settings automatically. Open Android Settings > Accessibility > ScrollGuard.",
+                        style = typography.labelMedium,
+                        color = colors.warning
                     )
                 }
             }

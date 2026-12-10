@@ -51,6 +51,8 @@ class OverlayCoordinator @Inject constructor(
 
     private val activeAppFlow = MutableStateFlow<ShortVideoApp?>(null)
     private var observationJob: Job? = null
+    @Volatile
+    private var isStopped: Boolean = false
 
     val activeApp: ShortVideoApp?
         get() = activeAppFlow.value
@@ -65,6 +67,7 @@ class OverlayCoordinator @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
+        isStopped = false
         if (observationJob?.isActive == true) return
 
         observationJob = applicationScope.launch {
@@ -128,7 +131,9 @@ class OverlayCoordinator @Inject constructor(
     fun onDetectionResult(result: DetectionResult) {
         when (result) {
             is DetectionResult.Confirmed -> {
-                activeAppFlow.value = result.app
+                if (!isStopped) {
+                    activeAppFlow.value = result.app
+                }
             }
             is DetectionResult.Ignored -> {
                 // User navigated away from short-video surface inside the host app (e.g. Feed, DMs, Profile)
@@ -152,6 +157,7 @@ class OverlayCoordinator @Inject constructor(
      * Stops observation, clears active state, and hides all overlays.
      */
     fun stop() {
+        isStopped = true
         activeAppFlow.value = null
         observationJob?.cancel()
         observationJob = null

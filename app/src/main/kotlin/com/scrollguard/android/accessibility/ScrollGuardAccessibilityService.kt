@@ -76,6 +76,7 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
     private var lastStructuralLogTimeMs: Long = 0L
 
     internal var isDebuggableForTest: Boolean? = null
+    internal var rootAcquisitionCountForTest: Int = 0
 
     private fun isDebuggableBuild(): Boolean {
         isDebuggableForTest?.let { return it }
@@ -156,6 +157,7 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
         eventPackage: String?,
         eventSource: AccessibilityNodeInfo? = null
     ): AccessibilityNodeInfo? {
+        rootAcquisitionCountForTest++
         val active = try {
             rootInActiveWindow
         } catch (_: Exception) {
@@ -186,16 +188,26 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        handleAccessibilityEvent(event)
+    }
+
+    internal fun setConsentGrantedForTest(granted: Boolean) {
+        isConsentGranted = granted
+    }
+
+    internal fun handleAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) return
+
         val devMode = ringBuffer.isDiagnosticsEnabled()
         val eventPackage = try {
-            event?.packageName?.toString()
+            event.packageName?.toString()
         } catch (_: Exception) {
             null
         }
         val targetApp = eventPackage?.let { ShortVideoApp.fromPackageName(it) }
 
         if (!isConsentGranted) {
-            if (event != null && devMode) {
+            if (devMode) {
                 ringBuffer.recordAccessibilityEvent(
                     eventType = event.eventType,
                     isTargetPackage = targetApp != null,
@@ -205,13 +217,25 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
             }
             return
         }
-        try {
-            if (eventPackage != null && targetApp == null) {
-                // User is in an external package (launcher, browser, settings)
+
+        // Strict least-privilege boundary (SEC-06): exit BEFORE touching rootInActiveWindow, windows,
+        // or event.source whenever the foreground package is not a configured short-video target.
+        if (eventPackage == null || targetApp == null) {
+            if (eventPackage != null) {
                 overlayCoordinator.onAppExited()
             }
+            if (devMode) {
+                ringBuffer.recordAccessibilityEvent(
+                    eventType = event.eventType,
+                    isTargetPackage = false,
+                    rootObtained = false
+                )
+            }
+            return
+        }
 
-            val eventSource = event?.source
+        try {
+            val eventSource = event.source
             val root = resolveRootForEvent(eventPackage, eventSource)
             val rootPackage = try {
                 root?.packageName?.toString()
@@ -219,11 +243,11 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
                 null
             }
 
-            if (root != null && eventPackage != null && rootPackage != null && rootPackage != eventPackage) {
-                if (devMode && event != null) {
+            if (root != null && rootPackage != null && rootPackage != eventPackage) {
+                if (devMode) {
                     ringBuffer.recordAccessibilityEvent(
                         eventType = event.eventType,
-                        isTargetPackage = targetApp != null,
+                        isTargetPackage = true,
                         rootObtained = false
                     )
                     ringBuffer.recordZeroConfidenceReason("Active window package mismatch ($rootPackage != $eventPackage)")
@@ -234,10 +258,10 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
                 return
             }
 
-            if (event != null && devMode) {
+            if (devMode) {
                 ringBuffer.recordAccessibilityEvent(
                     eventType = event.eventType,
-                    isTargetPackage = targetApp != null,
+                    isTargetPackage = true,
                     rootObtained = root != null
                 )
             }
@@ -255,16 +279,16 @@ class ScrollGuardAccessibilityService : AccessibilityService() {
                 )
 
                 val now = System.currentTimeMillis()
-                if (isDebuggableBuild() && targetApp != null && now - lastStructuralLogTimeMs >= 300L) {
+                if (isDebuggableBuild() && now - lastStructuralLogTimeMs >= 300L) {
                     lastStructuralLogTimeMs = now
                     val deepProbe = ShortLivedNodeProcessor.probeDeepStructure(root)
-                    val summary = "pkg=$eventPackage type=${event?.eventType} rootNull=${root == null} rootPkg=${root?.packageName} nodes=$nodesInspected fields=$structuralFields scroll=$scrollableNodes deepTotal=${deepProbe.totalNodes} maxDepth=${deepProbe.maxDepthSeen} scrollSigs=${deepProbe.scrollableSignatures}"
+                    val summary = "pkg=$eventPackage type=${event.eventType} rootNull=${root == null} rootPkg=${root?.packageName} nodes=$nodesInspected fields=$structuralFields scroll=$scrollableNodes deepTotal=${deepProbe.totalNodes} maxDepth=${deepProbe.maxDepthSeen} scrollSigs=${deepProbe.scrollableSignatures}"
                     lastStructuralSnapshot = "$summary | visIds=${deepProbe.viewIdsByDepth.filter { it.contains("[vis=true]") }.take(45)}"
                     PrivacySafeLogger.logStructuralTrace("PROBE", summary)
                 }
             }
 
-            if (root == null && devMode && targetApp != null) {
+            if (root == null && devMode) {
                 ringBuffer.recordZeroConfidenceReason("Root window and event source were null")
             }
 

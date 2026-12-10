@@ -1,5 +1,6 @@
 package com.scrollguard.android
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        sanitizeIncomingIntent(intent)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -34,5 +36,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleNewIntent(intent)
+    }
+
+    internal fun handleNewIntent(intent: Intent) {
+        sanitizeIncomingIntent(intent)
+        setIntent(intent)
+    }
+
+    internal fun sanitizeIncomingIntent(incomingIntent: Intent?) {
+        if (incomingIntent == null) return
+        incomingIntent.data = null
+        incomingIntent.clipData = null
+        incomingIntent.replaceExtras(null as Bundle?)
     }
 }

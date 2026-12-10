@@ -1,7 +1,5 @@
 package com.scrollguard.android.ui.status
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.scrollguard.android.navigation.launchAccessibilitySettings
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.theme.ButtonShape
@@ -53,6 +52,7 @@ fun ServiceStatusCard(
 ) {
     val context = LocalContext.current
     var showDisableHelp by remember { mutableStateOf(false) }
+    var settingsLaunchFailed by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -119,16 +119,19 @@ fun ServiceStatusCard(
                     ScrollGuardButton(
                         text = "Open Settings to Enable",
                         onClick = {
-                            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            }
-                            try {
-                                context.startActivity(intent)
-                            } catch (_: Exception) {}
+                            settingsLaunchFailed = !launchAccessibilitySettings(context)
                         },
                         variant = ScrollGuardButtonVariant.Primary,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    if (settingsLaunchFailed) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Unable to open Accessibility Settings automatically. Open Android Settings > Accessibility > ScrollGuard.",
+                            style = ScrollGuardTheme.typography.labelSmall,
+                            color = ScrollGuardTheme.colors.warning
+                        )
+                    }
                 }
 
                 is AccessibilityServiceState.ConsentPending -> {

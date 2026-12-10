@@ -26,6 +26,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -55,6 +56,9 @@ class AccessibilityOverlayManager @Inject constructor(
 
     private val lock = Any()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val overlayEpoch = AtomicLong(0L)
+    @Volatile
+    private var isServiceDetached: Boolean = false
 
     private val _presentationState = MutableStateFlow<OverlayPresentationState>(OverlayPresentationState.Hidden)
     override val presentationState: StateFlow<OverlayPresentationState> = _presentationState.asStateFlow()
@@ -97,6 +101,7 @@ class AccessibilityOverlayManager @Inject constructor(
     fun attachService(context: Context) {
         synchronized(lock) {
             this.serviceContext = context
+            this.isServiceDetached = false
         }
     }
 
@@ -104,10 +109,12 @@ class AccessibilityOverlayManager @Inject constructor(
      * Detaches the service context and dismisses all active overlay views.
      */
     fun detachService() {
-        hideAll()
+        overlayEpoch.incrementAndGet()
         synchronized(lock) {
+            this.isServiceDetached = true
             this.serviceContext = null
         }
+        hideAll()
     }
 
     /**
@@ -125,6 +132,9 @@ class AccessibilityOverlayManager @Inject constructor(
         dailyLimit: Int,
         isBlocked: Boolean
     ) {
+        if (isServiceDetached) return
+        val expectedEpoch = overlayEpoch.get()
+
         _presentationState.value = OverlayPresentationState.Pill(
             app = app,
             currentCount = currentCount,
@@ -140,6 +150,9 @@ class AccessibilityOverlayManager @Inject constructor(
 
         runOnMain {
             synchronized(lock) {
+                if (overlayEpoch.get() != expectedEpoch || isServiceDetached) {
+                    return@runOnMain
+                }
                 if (isInterventionAttached) {
                     detachInterventionView()
                 }
@@ -175,6 +188,9 @@ class AccessibilityOverlayManager @Inject constructor(
         isGlobal: Boolean,
         avoidedCount: Int
     ) {
+        if (isServiceDetached) return
+        val expectedEpoch = overlayEpoch.get()
+
         _presentationState.value = OverlayPresentationState.Intervention(
             app = app,
             currentCount = currentCount,
@@ -214,6 +230,9 @@ class AccessibilityOverlayManager @Inject constructor(
 
         runOnMain {
             synchronized(lock) {
+                if (overlayEpoch.get() != expectedEpoch || isServiceDetached) {
+                    return@runOnMain
+                }
                 if (isPillAttached) {
                     detachPillView()
                 }
@@ -225,6 +244,7 @@ class AccessibilityOverlayManager @Inject constructor(
     }
 
     override fun hidePill() {
+        overlayEpoch.incrementAndGet()
         if (_presentationState.value is OverlayPresentationState.Pill) {
             _presentationState.value = OverlayPresentationState.Hidden
         }
@@ -240,6 +260,7 @@ class AccessibilityOverlayManager @Inject constructor(
     }
 
     override fun hideIntervention() {
+        overlayEpoch.incrementAndGet()
         if (_presentationState.value is OverlayPresentationState.Intervention) {
             _presentationState.value = OverlayPresentationState.Hidden
         }
@@ -255,6 +276,7 @@ class AccessibilityOverlayManager @Inject constructor(
     }
 
     override fun hideAll() {
+        overlayEpoch.incrementAndGet()
         _presentationState.value = OverlayPresentationState.Hidden
         _pillState.value = null
         _interventionState.value = null
