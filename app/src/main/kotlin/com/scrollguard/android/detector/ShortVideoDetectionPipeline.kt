@@ -1,5 +1,6 @@
 package com.scrollguard.android.detector
 
+import com.scrollguard.android.accessibility.PrivacySafeLogger
 import com.scrollguard.android.di.ApplicationScope
 import com.scrollguard.android.overlay.OverlayCoordinator
 import com.scrollguard.core.data.diagnostic.DiagnosticEventRingBuffer
@@ -58,6 +59,8 @@ class ShortVideoDetectionPipeline @Inject constructor(
         applicationScope = applicationScope
     )
 
+    private val lastLoggedConfirmedEventIds = mutableMapOf<ShortVideoApp, String>()
+
     /**
      * Implements [ShortVideoEventConsumer] for legacy accessibility routing without pre-extracted evidence.
      */
@@ -81,21 +84,107 @@ class ShortVideoDetectionPipeline @Inject constructor(
 
         val detectorStateName = compositeDetector.getDetector(app).currentState::class.simpleName ?: "Unknown"
 
+        val diagnosticsEnabled = ringBuffer.isDiagnosticsEnabled()
+
+        val nodesInspected = if (diagnosticsEnabled) StructuralMatcher.countNodes(evidence) else 0
+        val structuralFields = if (diagnosticsEnabled) StructuralMatcher.countStructuralFieldsPopulated(evidence) else 0
+        val scrollableCount = if (diagnosticsEnabled) StructuralMatcher.countScrollableNodes(evidence) else 0
+
+        val resourceMatchCount = if (!diagnosticsEnabled) 0 else when (app) {
+            ShortVideoApp.INSTAGRAM -> StructuralMatcher.countMatchingViewIdSubstrings(
+                evidence,
+                *InstagramReelsDetector.ALL_KNOWN_RESOURCE_IDS
+            )
+            ShortVideoApp.YOUTUBE -> StructuralMatcher.countMatchingViewIdSubstrings(
+                evidence,
+                *YouTubeShortsDetector.ALL_KNOWN_RESOURCE_IDS
+            )
+            ShortVideoApp.FACEBOOK -> StructuralMatcher.countMatchingViewIdSubstrings(
+                evidence,
+                *FacebookReelsDetector.ALL_KNOWN_RESOURCE_IDS
+            )
+        }
+        val classMatchCount = if (!diagnosticsEnabled) 0 else when (app) {
+            ShortVideoApp.INSTAGRAM -> StructuralMatcher.countMatchingClassNames(
+                evidence,
+                *InstagramReelsDetector.PAGER_CLASSES
+            )
+            ShortVideoApp.YOUTUBE -> StructuralMatcher.countMatchingClassNames(
+                evidence,
+                *YouTubeShortsDetector.PAGER_CLASSES
+            )
+            ShortVideoApp.FACEBOOK -> StructuralMatcher.countMatchingClassNames(
+                evidence,
+                *FacebookReelsDetector.PAGER_CLASSES
+            )
+        }
+        val positiveMatchedId = if (!diagnosticsEnabled) null else when (app) {
+            ShortVideoApp.INSTAGRAM -> StructuralMatcher.findFirstMatchingViewId(
+                evidence,
+                *InstagramReelsDetector.REEL_CONTAINERS
+            )
+            ShortVideoApp.YOUTUBE -> StructuralMatcher.findFirstMatchingViewId(
+                evidence,
+                *YouTubeShortsDetector.SHORTS_CONTAINERS
+            )
+            ShortVideoApp.FACEBOOK -> StructuralMatcher.findFirstMatchingViewId(
+                evidence,
+                *FacebookReelsDetector.REELS_CONTAINERS
+            )
+        } ?: evidence?.viewIdResourceName
+
+        if (diagnosticsEnabled) {
+            val outcomeLabel = result::class.simpleName ?: "Unknown"
+            val scoreVal = when (result) {
+                is DetectionResult.Confirmed -> result.confidence.score
+                is DetectionResult.Unknown -> result.confidence.score
+                is DetectionResult.Evaluating -> result.confidence.score
+                is DetectionResult.Ignored -> 0.0f
+            }
+            val reasonText = when (result) {
+                is DetectionResult.Confirmed -> "REEL_TRANSITION(${result.eventId})"
+                is DetectionResult.Unknown -> result.reason
+                is DetectionResult.Evaluating -> result.reason
+                is DetectionResult.Ignored -> result.reason
+            }
+            PrivacySafeLogger.logStructuralTrace(
+                "EVAL",
+                "app=$app outcome=$outcomeLabel score=${(scoreVal * 100).toInt()}% state=$detectorStateName reason=$reasonText nodes=$nodesInspected fields=$structuralFields resMatch=$resourceMatchCount clsMatch=$classMatchCount scroll=$scrollableCount id=$positiveMatchedId"
+            )
+        }
+
         when (result) {
             is DetectionResult.Confirmed -> {
-                // Record in diagnostic ring buffer (strictly zero PII)
-                ringBuffer.record(
-                    DiagnosticDetectorEvent(
-                        app = result.app,
-                        timestamp = result.timestamp,
-                        eventType = eventType,
-                        state = detectorStateName,
-                        confidenceScore = result.confidence.score,
+                if (diagnosticsEnabled) {
+                    val isReplay = lastLoggedConfirmedEventIds[result.app] == result.eventId
+                    lastLoggedConfirmedEventIds[result.app] = result.eventId
+                    val reasonCode = if (isReplay) "REEL_ACTIVE_EPOCH" else "REEL_TRANSITION"
+
+                    ringBuffer.recordEvaluationMetrics(
                         outcome = "Confirmed",
-                        reasonCode = "REEL_TRANSITION",
-                        matchedContainerId = evidence?.viewIdResourceName
+                        confidenceScore = result.confidence.score,
+                        resourceIdsMatched = resourceMatchCount,
+                        classNamesMatched = classMatchCount,
+                        zeroConfidenceReason = null
                     )
-                )
+                    ringBuffer.record(
+                        DiagnosticDetectorEvent(
+                            app = result.app,
+                            timestamp = result.timestamp,
+                            eventType = eventType,
+                            state = detectorStateName,
+                            confidenceScore = result.confidence.score,
+                            outcome = "Confirmed",
+                            reasonCode = reasonCode,
+                            matchedContainerId = positiveMatchedId,
+                            nodesInspected = nodesInspected,
+                            structuralFieldsPopulated = structuralFields,
+                            resourceIdsMatched = resourceMatchCount,
+                            classNamesMatched = classMatchCount,
+                            scrollableNodesFound = scrollableCount
+                        )
+                    )
+                }
 
                 // Dispatch transactional database update asynchronously
                 applicationScope.launch {
@@ -104,37 +193,77 @@ class ShortVideoDetectionPipeline @Inject constructor(
             }
 
             is DetectionResult.Unknown -> {
-                ringBuffer.record(
-                    DiagnosticDetectorEvent(
-                        app = result.app,
-                        timestamp = eventTime,
-                        eventType = eventType,
-                        state = detectorStateName,
-                        confidenceScore = result.confidence.score,
+                if (diagnosticsEnabled) {
+                    val zeroReason = if (result.confidence.score == 0.0f) result.reason else null
+                    ringBuffer.recordEvaluationMetrics(
                         outcome = "Unknown",
-                        reasonCode = result.reason,
-                        matchedContainerId = evidence?.viewIdResourceName
+                        confidenceScore = result.confidence.score,
+                        resourceIdsMatched = resourceMatchCount,
+                        classNamesMatched = classMatchCount,
+                        zeroConfidenceReason = zeroReason
                     )
-                )
+                    ringBuffer.record(
+                        DiagnosticDetectorEvent(
+                            app = result.app,
+                            timestamp = eventTime,
+                            eventType = eventType,
+                            state = detectorStateName,
+                            confidenceScore = result.confidence.score,
+                            outcome = "Unknown",
+                            reasonCode = result.reason,
+                            matchedContainerId = positiveMatchedId,
+                            nodesInspected = nodesInspected,
+                            structuralFieldsPopulated = structuralFields,
+                            resourceIdsMatched = resourceMatchCount,
+                            classNamesMatched = classMatchCount,
+                            scrollableNodesFound = scrollableCount,
+                            zeroConfidenceReason = zeroReason
+                        )
+                    )
+                }
             }
 
             is DetectionResult.Ignored -> {
-                ringBuffer.record(
-                    DiagnosticDetectorEvent(
-                        app = result.app,
-                        timestamp = eventTime,
-                        eventType = eventType,
-                        state = detectorStateName,
-                        confidenceScore = 0.0f,
+                if (diagnosticsEnabled) {
+                    ringBuffer.recordEvaluationMetrics(
                         outcome = "Ignored",
-                        reasonCode = result.reason,
-                        matchedContainerId = evidence?.viewIdResourceName
+                        confidenceScore = 0.0f,
+                        resourceIdsMatched = resourceMatchCount,
+                        classNamesMatched = classMatchCount,
+                        zeroConfidenceReason = result.reason
                     )
-                )
+                    ringBuffer.record(
+                        DiagnosticDetectorEvent(
+                            app = result.app,
+                            timestamp = eventTime,
+                            eventType = eventType,
+                            state = detectorStateName,
+                            confidenceScore = 0.0f,
+                            outcome = "Ignored",
+                            reasonCode = result.reason,
+                            matchedContainerId = positiveMatchedId,
+                            nodesInspected = nodesInspected,
+                            structuralFieldsPopulated = structuralFields,
+                            resourceIdsMatched = resourceMatchCount,
+                            classNamesMatched = classMatchCount,
+                            scrollableNodesFound = scrollableCount,
+                            zeroConfidenceReason = result.reason
+                        )
+                    )
+                }
             }
 
             is DetectionResult.Evaluating -> {
-                // In-flight debounce; no diagnostic record or database write
+                if (diagnosticsEnabled) {
+                    val zeroReason = if (result.confidence.score == 0.0f) result.reason else null
+                    ringBuffer.recordEvaluationMetrics(
+                        outcome = "Evaluating",
+                        confidenceScore = result.confidence.score,
+                        resourceIdsMatched = resourceMatchCount,
+                        classNamesMatched = classMatchCount,
+                        zeroConfidenceReason = zeroReason
+                    )
+                }
             }
         }
 
@@ -155,6 +284,7 @@ class ShortVideoDetectionPipeline @Inject constructor(
      * Resets detection states across all platforms (e.g. on service disconnect).
      */
     fun resetAll() {
+        lastLoggedConfirmedEventIds.clear()
         overlayCoordinator.reset()
         ShortVideoApp.entries.forEach { app ->
             compositeDetector.getDetector(app).reset()

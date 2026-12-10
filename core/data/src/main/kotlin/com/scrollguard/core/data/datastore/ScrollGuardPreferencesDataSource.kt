@@ -183,8 +183,7 @@ class ScrollGuardPreferencesDataSource @Inject constructor(
             } catch (e: IOException) {
                 attempts++
                 if (attempts >= 5) throw e
-                kotlinx.coroutines.yield()
-                Thread.sleep(30L * attempts)
+                kotlinx.coroutines.delay(30L * attempts)
             }
         }
     }

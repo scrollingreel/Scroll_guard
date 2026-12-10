@@ -85,6 +85,16 @@ class ManifestSecurityAuditTest {
                 "false",
                 androidAttr(appElem, "allowBackup")
             )
+            assertEquals(
+                "[$label] android:dataExtractionRules must reference explicit XML rules",
+                "@xml/data_extraction_rules",
+                androidAttr(appElem, "dataExtractionRules")
+            )
+            assertEquals(
+                "[$label] android:fullBackupContent must reference explicit XML rules",
+                "@xml/backup_rules",
+                androidAttr(appElem, "fullBackupContent")
+            )
 
             val isRelease = label == "release-merged"
             val children = appElem.childNodes
@@ -175,6 +185,37 @@ class ManifestSecurityAuditTest {
 
         val eventTypes = androidAttr(root, "accessibilityEventTypes")
         assertFalse("typeAllMask must never be requested", eventTypes.contains("typeAllMask"))
+    }
+
+    @Test
+    fun backupRules_explicitlyExcludeDatabasesAndDataStoreFiles() {
+        val extractionFile = resolveAppFile("src/main/res/xml/data_extraction_rules.xml")
+        val extractionDoc = parseXml(extractionFile)
+        val cloudBackupNodes = extractionDoc.getElementsByTagName("cloud-backup")
+        val deviceTransferNodes = extractionDoc.getElementsByTagName("device-transfer")
+        assertEquals(1, cloudBackupNodes.length)
+        assertEquals(1, deviceTransferNodes.length)
+
+        for (section in listOf(cloudBackupNodes.item(0) as Element, deviceTransferNodes.item(0) as Element)) {
+            val excludes = (0 until section.getElementsByTagName("exclude").length).map { idx ->
+                val el = section.getElementsByTagName("exclude").item(idx) as Element
+                el.getAttribute("domain") to el.getAttribute("path")
+            }.toSet()
+            assertTrue("Must exclude database domain", excludes.contains("database" to "."))
+            assertTrue("Must exclude file domain (DataStore)", excludes.contains("file" to "."))
+            assertTrue("Must exclude root domain", excludes.contains("root" to "."))
+        }
+
+        val fullBackupFile = resolveAppFile("src/main/res/xml/backup_rules.xml")
+        val fullBackupDoc = parseXml(fullBackupFile)
+        val fullRoot = fullBackupDoc.documentElement
+        assertEquals("full-backup-content", fullRoot.tagName)
+        val legacyExcludes = (0 until fullRoot.getElementsByTagName("exclude").length).map { idx ->
+            val el = fullRoot.getElementsByTagName("exclude").item(idx) as Element
+            el.getAttribute("domain") to el.getAttribute("path")
+        }.toSet()
+        assertTrue("Legacy rules must exclude database", legacyExcludes.contains("database" to "."))
+        assertTrue("Legacy rules must exclude file", legacyExcludes.contains("file" to "."))
     }
 
     companion object {

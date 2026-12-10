@@ -1,6 +1,8 @@
 package com.scrollguard.android
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
+import com.scrollguard.android.accessibility.PrivacySafeLogger
 import dagger.hilt.android.HiltAndroidApp
 
 /**
@@ -13,5 +15,7 @@ import dagger.hilt.android.HiltAndroidApp
 class ScrollGuardApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        PrivacySafeLogger.configureDebugLogging(isDebuggable)
     }
 }

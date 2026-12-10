@@ -48,7 +48,9 @@ class DetectorServiceIntegrationTest {
         fakeUsageRepository = FakeUsageRepository()
         incrementUsageUseCase = IncrementUsageUseCase(fakeUsageRepository)
         healthManager = DetectorHealthManager()
-        ringBuffer = DiagnosticEventRingBuffer(50)
+        ringBuffer = DiagnosticEventRingBuffer(50).apply {
+            setDiagnosticsEnabled(true)
+        }
         compositeDetector = CompositeShortVideoDetector(
             InstagramReelsDetector(),
             YouTubeShortsDetector(),

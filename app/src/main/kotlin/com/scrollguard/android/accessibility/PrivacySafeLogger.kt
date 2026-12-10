@@ -8,21 +8,51 @@ import com.scrollguard.core.domain.model.ShortVideoApp
  *
  * Forbids logging:
  * - UI node text, user comments, captions, post descriptions, or direct messages.
- * - HTTP/HTTPS URLs, domains, query parameters, or resource paths.
- * - Personally identifiable information (usernames, email addresses, phone numbers).
+ * - HTTP/HTTPS URLs, domains, query parameters, @handles, phone numbers, or file paths.
+ * - Personally identifiable information or raw Throwable.message strings.
  *
- * Permits logging ONLY:
- * - Supported package identifiers ([ShortVideoApp]).
- * - Accessibility event type integers and standard names.
- * - Event timestamps.
- * - Structural container counts and hierarchy depth.
+ * Release Builds:
+ * - Logs ONLY when debug logging is explicitly configured on debuggable builds, AND uses
+ *   explicit `Log.d` / `Log.i` / `Log.w` calls stripped by R8 `-assumenosideeffects`.
  */
 object PrivacySafeLogger {
 
     private const val TAG = "ScrollGuardAccessibility"
 
     private val EMAIL_PATTERN = Regex("""[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+""")
-    private val URL_PATTERN = Regex("""(https?://\S+|www\.\S+|(?<!@)\b[a-zA-Z0-9.-]+\.(com|org|net|edu|io|co|app)\b\S*)""", RegexOption.IGNORE_CASE)
+    private val URL_PATTERN = Regex(
+        """(https?://\S+|www\.\S+|(?<!@)\b[a-zA-Z0-9.-]+\.(com|org|net|edu|io|co|app)\b\S*)""",
+        RegexOption.IGNORE_CASE
+    )
+    private val HANDLE_PATTERN = Regex("""(?<![a-zA-Z0-9_.])@[a-zA-Z0-9_.]{2,}""")
+    private val PHONE_PATTERN = Regex("""(?:\+\d[\d\s\-().]{6,}\d|(?:(?:\(\d{3}\)|\b\d{3})[\s.-]\d{3}[\s.-]\d{4}\b))""")
+    private val PATH_PATTERN = Regex("""(?:/(?:data|storage|sdcard|system|vendor|apex|mnt)/[\w./:-]+)""")
+
+    @Volatile
+    private var isDebugBuild: Boolean = false
+
+    @Volatile
+    private var debugLoggingOverride: Boolean? = null
+
+    /**
+     * Configures whether runtime debuggable logging is enabled (set from FLAG_DEBUGGABLE).
+     */
+    fun configureDebugLogging(isDebuggable: Boolean) {
+        isDebugBuild = isDebuggable
+    }
+
+    internal fun setDebugLoggingForTest(enabled: Boolean?) {
+        debugLoggingOverride = enabled
+    }
+
+    internal fun isDebugLoggingEnabled(): Boolean = debugLoggingOverride ?: isDebugBuild
+
+    /**
+     * Extracts a non-sensitive exception class name without raw message details.
+     */
+    fun safeExceptionTag(throwable: Throwable): String {
+        return throwable::class.simpleName ?: "Exception"
+    }
 
     /**
      * Logs an accessibility event dispatch using strictly structural attributes.
@@ -33,6 +63,7 @@ object PrivacySafeLogger {
         eventTime: Long,
         nodeCount: Int = 0
     ) {
+        if (!isDebugLoggingEnabled()) return
         val eventName = eventTypeToString(eventType)
         val appName = app?.displayName ?: "Unknown"
         val message = "Event received: app=$appName, type=$eventName, time=$eventTime, nodes=$nodeCount"
@@ -43,6 +74,7 @@ object PrivacySafeLogger {
      * Logs lifecycle transitions (connect, disconnect, interrupt).
      */
     fun logLifecycle(action: String) {
+        if (!isDebugLoggingEnabled()) return
         val sanitized = sanitize(action)
         logInternal(Log.INFO, "Service lifecycle: $sanitized")
     }
@@ -51,30 +83,53 @@ object PrivacySafeLogger {
      * Logs diagnostic informational messages after sanitization.
      */
     fun logDiagnostic(message: String) {
+        if (!isDebugLoggingEnabled()) return
         val sanitized = sanitize(message)
-        logInternal(Log.DEBUG, sanitized)
+        logInternal(Log.WARN, sanitized)
     }
 
     /**
-     * Sanitizes an arbitrary message string, stripping out any detected emails or URLs.
+     * Sanitizes an arbitrary message string, stripping emails, URLs, handles, phone numbers, and filesystem paths.
      */
     fun sanitize(message: String): String {
         var clean = EMAIL_PATTERN.replace(message, "[REDACTED_EMAIL]")
         clean = URL_PATTERN.replace(clean, "[REDACTED_URL]")
+        clean = HANDLE_PATTERN.replace(clean, "[REDACTED_HANDLE]")
+        clean = PHONE_PATTERN.replace(clean, "[REDACTED_NUMBER]")
+        clean = PATH_PATTERN.replace(clean, "[REDACTED_PATH]")
         return clean
     }
 
     /**
-     * Validates whether a message is free from URLs and email addresses.
+     * Validates whether a message is free from URLs, emails, handles, phone numbers, and file paths.
      */
     fun isPrivacySafe(message: String): Boolean {
-        return !URL_PATTERN.containsMatchIn(message) && !EMAIL_PATTERN.containsMatchIn(message)
+        return !EMAIL_PATTERN.containsMatchIn(message) &&
+            !URL_PATTERN.containsMatchIn(message) &&
+            !HANDLE_PATTERN.containsMatchIn(message) &&
+            !PHONE_PATTERN.containsMatchIn(message) &&
+            !PATH_PATTERN.containsMatchIn(message)
+    }
+
+    /**
+     * Logs purely structural hierarchy metadata (class names, view IDs, depth, counts).
+     * Never accepts or logs UI text, content descriptions, captions, messages, or URLs.
+     */
+    fun logStructuralTrace(tagSuffix: String, structuralSummary: String) {
+        if (!isDebugLoggingEnabled()) return
+        val sanitized = sanitize(structuralSummary)
+        logInternal(Log.DEBUG, "STRUCT[$tagSuffix]: $sanitized")
     }
 
     private fun logInternal(priority: Int, message: String) {
+        if (!isDebugLoggingEnabled()) return
         try {
             val safeMessage = sanitize(message)
-            Log.println(priority, TAG, safeMessage)
+            when (priority) {
+                Log.INFO -> Log.i(TAG, safeMessage)
+                Log.WARN -> Log.w(TAG, safeMessage)
+                else -> Log.d(TAG, safeMessage)
+            }
         } catch (_: Exception) {
             // Android Log may fail during headless unit testing if unmocked
         }

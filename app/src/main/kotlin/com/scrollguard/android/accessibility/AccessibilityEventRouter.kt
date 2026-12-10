@@ -75,7 +75,7 @@ class AccessibilityEventRouter @Inject constructor(
                 null
             }
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Error in event consumer: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Error in event consumer: ${PrivacySafeLogger.safeExceptionTag(e)}")
             null
         }
     }

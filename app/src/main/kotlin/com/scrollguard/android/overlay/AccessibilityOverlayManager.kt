@@ -303,7 +303,7 @@ class AccessibilityOverlayManager @Inject constructor(
             this.pillView = null
             this.pillLifecycleOwner = null
             this.isPillAttached = false
-            PrivacySafeLogger.logDiagnostic("Failed to attach overlay pill view: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed to attach overlay pill view: ${PrivacySafeLogger.safeExceptionTag(e)}")
         }
     }
 
@@ -318,7 +318,7 @@ class AccessibilityOverlayManager @Inject constructor(
                 PrivacySafeLogger.logLifecycle("Removed FloatingCounterPill overlay")
             }
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to remove overlay pill view: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed to remove overlay pill view: ${PrivacySafeLogger.safeExceptionTag(e)}")
         } finally {
             owner?.destroy()
             this.pillView = null
@@ -367,7 +367,7 @@ class AccessibilityOverlayManager @Inject constructor(
             this.interventionView = null
             this.interventionLifecycleOwner = null
             this.isInterventionAttached = false
-            PrivacySafeLogger.logDiagnostic("Failed to attach overlay intervention view: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed to attach overlay intervention view: ${PrivacySafeLogger.safeExceptionTag(e)}")
         }
     }
 
@@ -382,7 +382,7 @@ class AccessibilityOverlayManager @Inject constructor(
                 PrivacySafeLogger.logLifecycle("Removed DailyLimitBlockingScreen overlay")
             }
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to remove overlay intervention view: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed to remove overlay intervention view: ${PrivacySafeLogger.safeExceptionTag(e)}")
         } finally {
             owner?.destroy()
             this.interventionView = null
@@ -401,7 +401,7 @@ class AccessibilityOverlayManager @Inject constructor(
             context.startActivity(intent)
             hideIntervention()
         } catch (e: Exception) {
-            PrivacySafeLogger.logDiagnostic("Failed to launch dashboard from intervention: ${e.message}")
+            PrivacySafeLogger.logDiagnostic("Failed to launch dashboard from intervention: ${PrivacySafeLogger.safeExceptionTag(e)}")
         }
     }
 

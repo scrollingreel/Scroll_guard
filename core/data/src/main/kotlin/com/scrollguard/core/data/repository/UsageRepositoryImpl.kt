@@ -19,8 +19,10 @@ import com.scrollguard.core.domain.model.UsageRecord
 import com.scrollguard.core.domain.repository.PreferencesRepository
 import com.scrollguard.core.domain.repository.UsageRepository
 import com.scrollguard.core.domain.time.TimeProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -171,6 +173,25 @@ class UsageRepositoryImpl @Inject constructor(
             usageDao.clearAllEvents()
             dailyStatDao.clearAllStats()
             streakDao.clearAllStreaks()
+        }
+        compactDatabaseAfterDeletion()
+    }
+
+    private suspend fun compactDatabaseAfterDeletion() {
+        withContext(Dispatchers.IO) {
+            val db = database.openHelper.writableDatabase
+            try {
+                db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { cursor ->
+                    cursor.moveToFirst()
+                }
+            } catch (_: Exception) {
+                // Safe no-op on in-memory or non-WAL journal modes
+            }
+            try {
+                db.execSQL("VACUUM")
+            } catch (_: Exception) {
+                // Safe fallback if active connection prevents exclusive VACUUM lock
+            }
         }
     }
 

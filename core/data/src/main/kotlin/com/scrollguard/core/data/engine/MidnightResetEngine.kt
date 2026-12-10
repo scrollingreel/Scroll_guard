@@ -2,11 +2,13 @@ package com.scrollguard.core.data.engine
 
 import com.scrollguard.core.data.database.dao.DailyStatDao
 import com.scrollguard.core.data.database.dao.StreakDao
+import com.scrollguard.core.data.database.dao.UsageDao
 import com.scrollguard.core.data.database.entity.DailyStatEntity
 import com.scrollguard.core.data.database.entity.StreakEntity
 import com.scrollguard.core.data.datastore.ScrollGuardPreferencesDataSource
 import com.scrollguard.core.domain.model.UsageLimit
 import com.scrollguard.core.domain.time.TimeProvider
+import com.scrollguard.core.domain.usecase.PurgeOldUsageUseCase
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
@@ -23,12 +25,25 @@ import javax.inject.Singleton
  * - Idempotency: Multiple invocations on the same calendar day execute as safe no-ops.
  */
 @Singleton
-class MidnightResetEngine @Inject constructor(
+class MidnightResetEngine(
     private val dailyStatDao: DailyStatDao,
     private val streakDao: StreakDao,
     private val preferencesDataSource: ScrollGuardPreferencesDataSource,
     private val timeProvider: TimeProvider
 ) {
+
+    private var usageDao: UsageDao? = null
+
+    @Inject
+    constructor(
+        dailyStatDao: DailyStatDao,
+        streakDao: StreakDao,
+        usageDao: UsageDao,
+        preferencesDataSource: ScrollGuardPreferencesDataSource,
+        timeProvider: TimeProvider
+    ) : this(dailyStatDao, streakDao, preferencesDataSource, timeProvider) {
+        this.usageDao = usageDao
+    }
 
     /**
      * Reconciles device date boundaries and timezone shifts for [currentDateKey].
@@ -117,6 +132,12 @@ class MidnightResetEngine @Inject constructor(
 
         streakDao.upsertStreak(currentStreak)
         preferencesDataSource.setLastReconciledDate(currentDateKey)
+
+        usageDao?.let { dao ->
+            val retentionMillis = PurgeOldUsageUseCase.DEFAULT_RETENTION_DAYS.toLong() * 24L * 60L * 60L * 1000L
+            val cutoffTimestamp = timeProvider.currentTimeMillis() - retentionMillis
+            dao.purgeOldEvents(cutoffTimestamp)
+        }
     }
 
     private fun isLimitExceeded(stat: DailyStatEntity, limits: UsageLimit): Boolean {
