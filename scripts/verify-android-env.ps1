@@ -481,10 +481,26 @@ $AppGradlePath = "$ProjectRoot\app\build.gradle.kts"
 if (Test-Path $AppGradlePath) {
     $gradleContent = Get-Content $AppGradlePath -Raw
     if ($gradleContent -match 'release\s*\{[\s\S]*?signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)') {
-        $Warnings += "app/build.gradle.kts release buildType still references debug signingConfig (scheduled fix in Wave 4)"
-        Write-Host "  [WARNING] Release buildType references debug signingConfig (Wave 4 target)." -ForegroundColor Magenta
+        $Blockers += "SECURITY VIOLATION: app/build.gradle.kts release buildType uses debug signingConfig"
+        Write-Host "  [FAILED] Release buildType references debug signingConfig!" -ForegroundColor Red
     } else {
+        $Successes += "Release buildType separates release signing from debug keystore"
         Write-Host "  [OK] Release buildType does not hardcode debug signingConfig." -ForegroundColor Green
+    }
+}
+
+$ProguardPath = "$ProjectRoot\app\proguard-rules.pro"
+if (Test-Path $ProguardPath) {
+    $pgContent = Get-Content $ProguardPath -Raw
+    if ($pgContent -match '-assumenosideeffects\s+class\s+android\.util\.Log' -and
+        $pgContent -match 'println\s*\(' -and
+        $pgContent -match 'd\s*\(' -and
+        $pgContent -match 'i\s*\(') {
+        $Successes += "ProGuard/R8 rules strip Log.v/d/i/w/println calls in release"
+        Write-Host "  [OK] R8 Log stripping rules cover v/d/i/w/println." -ForegroundColor Green
+    } else {
+        $Blockers += "app/proguard-rules.pro incomplete for stripping Log.* and Log.println"
+        Write-Host "  [FAILED] ProGuard/R8 Log stripping rules incomplete!" -ForegroundColor Red
     }
 }
 
