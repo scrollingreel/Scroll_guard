@@ -1,8 +1,8 @@
 # Real-Device Detection Validation & Test Results
 
-**Phase:** Phase 10 — Automated Testing & Performance (Wave 2)  
+**Phase:** Phase 10 — Automated Testing & Performance (Wave 2 Track A Complete; Track B Hardware PENDING)  
 **Document:** `.gsd/phases/10/REAL_DEVICE_TEST_RESULTS.md`  
-**Status:** Baseline Protocol & Structural Audit Complete — **Live Physical-Device Validation PENDING**  
+**Status:** Track A Automated Detector & Pipeline Regression Suites Passed (`85/85` detector & accessibility tests) — **Track B Live Physical-Device Validation PENDING (No ADB Device Attached During Wave 2 Execution)**  
 **Verification Policy:** Automated tests and static audits NEVER substitute for live on-device verification. No physical scenario below may be marked PASS without empirical execution and recorded evidence on physical hardware.
 
 ---
@@ -22,7 +22,9 @@ Verified via read-only `C:\Users\utkar\AppData\Local\Android\Sdk\platform-tools\
 | **Installed Target Apps** | `com.instagram.android` `458.0.0.58.163`, `com.google.android.youtube` `21.49.127`, `com.facebook.katana` `437.0.0.35.116` |
 
 > [!IMPORTANT]
-> The ScrollGuard AccessibilityService is currently disabled (`accessibility_enabled=0`) and has not been enabled during this planning session. All physical-device scenarios below remain **PENDING HARDWARE EXECUTION**.
+> The ScrollGuard AccessibilityService was disabled (`accessibility_enabled=0`) at baseline inspection, and `C:\Users\utkar\AppData\Local\Android\Sdk\platform-tools\adb.exe devices -l` returned `List of devices attached` (empty / handset disconnected) during Wave 2 execution. All physical-device scenarios below remain **PENDING HARDWARE EXECUTION**.
+>
+> **Wave 2 Track A Automated Verification Passed (`0` Failures, `0` Skipped):** Executed `.\gradlew.bat --offline :app:testDebugUnitTest --tests "com.scrollguard.android.detector.*" --tests "com.scrollguard.android.accessibility.*"` cleanly atop all 9 preserved uncommitted files (`85/85` tests passing, including new suites: `VisibilityAndFingerprintMatcherTest` `6/6`, `DeepTraversalAndRootResolutionTest` `4/4`, `PipelineDiagnosticCountersIntegrationTest` `2/2`).
 
 ---
 
