@@ -1,11 +1,13 @@
 package com.scrollguard.android.ui.profile
 
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 import com.scrollguard.core.domain.model.ReclaimedTimeMetrics
 import com.scrollguard.core.domain.model.StreakRecord
 import com.scrollguard.core.domain.model.WellbeingMilestone
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -15,17 +17,27 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ProfileScreenTest {
 
+    private lateinit var activityController: ActivityController<ComponentActivity>
     private lateinit var activity: ComponentActivity
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activityController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        activity = activityController.get()
+    }
+
+    @After
+    fun tearDown() {
+        activityController.pause().stop().destroy()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test

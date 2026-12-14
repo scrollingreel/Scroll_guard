@@ -1,5 +1,6 @@
 package com.scrollguard.android.navigation
 
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import com.scrollguard.android.ui.profile.ProfileUiState
 import com.scrollguard.android.ui.profile.ProfileViewModel
@@ -41,6 +42,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -54,6 +57,7 @@ import org.robolectric.annotation.Config
 class SettingsNavigationIntegrationTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private lateinit var activityController: ActivityController<ComponentActivity>
     private lateinit var activity: ComponentActivity
 
     private val limitsFlow = MutableStateFlow(UsageLimit())
@@ -75,7 +79,8 @@ class SettingsNavigationIntegrationTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activityController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        activity = activityController.get()
 
         fakePreferencesRepository = FakePreferencesRepository(limitsFlow)
         fakeUsageRepository = FakeUsageRepository(streakFlow, lifetimeSummaryFlow)
@@ -99,6 +104,8 @@ class SettingsNavigationIntegrationTest {
 
     @After
     fun tearDown() {
+        activityController.pause().stop().destroy()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
         Dispatchers.resetMain()
     }
 

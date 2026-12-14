@@ -1,5 +1,6 @@
 package com.scrollguard.android.navigation
 
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.Modifier
@@ -32,6 +33,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -45,6 +48,7 @@ import org.robolectric.annotation.Config
 class OnboardingNavigationIntegrationTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private lateinit var activityController: ActivityController<ComponentActivity>
     private lateinit var activity: ComponentActivity
 
     private val onboardingCompletedFlow = MutableStateFlow(false)
@@ -56,7 +60,8 @@ class OnboardingNavigationIntegrationTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activityController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        activity = activityController.get()
 
         fakePreferencesRepository = FakePreferencesRepository(onboardingCompletedFlow)
         fakeConsentRepository = FakeConsentRepository(consentFlow)
@@ -65,6 +70,8 @@ class OnboardingNavigationIntegrationTest {
 
     @After
     fun tearDown() {
+        activityController.pause().stop().destroy()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
         Dispatchers.resetMain()
     }
 

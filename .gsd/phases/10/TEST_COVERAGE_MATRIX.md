@@ -1,22 +1,22 @@
 # Automated Test Coverage Audit & Matrix
 
-**Phase:** Phase 10 — Automated Testing & Performance (Wave 1 Baseline)  
+**Phase:** Phase 10 — Automated Testing & Performance (Wave 1 Complete; Wave 2–4 Suites Planned)  
 **Document:** `.gsd/phases/10/TEST_COVERAGE_MATRIX.md`  
-**Audit Method:** Direct file inventory & source inspection across `:core:domain`, `:core:data`, `:core:designsystem`, and `:app` (`HEAD = e440a28` + preserved uncommitted detector changes)
+**Audit Method:** Direct file inventory, source inspection & full unfiltered offline test execution across `:core:domain`, `:core:data`, `:core:designsystem`, and `:app` (`--offline --rerun-tasks`)
 
 ---
 
 ## 1. Module Coverage Summary
 
-> **Verification Note:** Phase 9 Wave 5 verified **354 tests across 68 suites** (`0 failures`, `0 skipped`) on commit `e440a28`. Live post-change execution across the 9 uncommitted detector/diagnostic files is currently under verification in Wave 1 / Wave 2 baseline checks.
+> **Verification Note (Wave 1 Observed):** Unfiltered `.\gradlew.bat --offline :core:domain:test :core:data:testDebugUnitTest :core:designsystem:testDebugUnitTest :app:testDebugUnitTest --rerun-tasks` executed on working tree (`e57723e` + 9 preserved detector files + Wave 1 additions) with **386 tests across 76 suites passing (`0 failures`, `0 errors`, `0 skipped`)**, up from the `354` baseline tests across `68` suites (`+8` new suites, `+32` new tests).
 
-| Module | `src/main` Kotlin Files | Existing Test Suites / Files | Existing Test Cases | Primary Coverage Gaps Identified |
+| Module | `src/main` Kotlin Files | Current Test Suites | Current Test Cases | Primary Remaining Coverage Gaps (Targeted in Waves 2–4) |
 |---|---|---|---|---|
-| **`:core:domain`** | `41` (`39` source logic files + interfaces) | `9` suites (`10` files incl. helper) | `50` | `6` of `9` UseCases lack direct unit tests (`IncrementUsage`, `UpdateAppLimit`, `SetGlobalLimit`, `PurgeOldUsage`, `RebuildDailyStats`, `GetUsageStats`); `PlatformDetectionConfig`, `UsageLimit`, `ReclaimedTimeMetrics`, `ShortVideoApp`, `DailyUsageSummary`, `DetectorHealth`/`DetectorState` helpers lack direct tests |
-| **`:core:data`** | `19` | `18` suites (`20` files incl. testutils) | `74` | `DiagnosticEventRingBuffer` missing tests for uncommitted pipeline stage counters/clearCounters/disabled short-circuit; multi-day streak gap & post-`purgeAllUsageData` preference preservation in `UsageRepositoryImpl`/`MidnightResetEngine` |
-| **`:core:designsystem`** | `21` | `2` suites | `10` | **Zero Compose UI tests** for components & overlays (`FloatingCounterPill`, `DailyLimitBlockingScreen`, `UsageBarChart`, `PlatformShareDonut`, `ScrollGuardButton`, `ScrollGuardDialog`, `AppUsageCard`, `MetricCard`, `EmptyState`, `ProgressIndicator`), accessibility semantics & `1.5x`/`2.0x` font scaling |
-| **`:app`** | `51` Kotlin + `4` XML (`src/main`) / `0` `src/androidTest` | `39` suites (`40` files incl. fixtures) | `220` | `*ScreenTest` files only verify non-crashing `setContent {}` without Compose semantics/click/dialog assertions (`ui-test-junit4` only in `androidTestImplementation`); zero UI tests for `ProminentDisclosureScreen`, `DiagnosticScreen`, `ServiceStatusCard`, `QuickLimitAdjustmentDialog`, `MainActivity`; `NavHost` lacks real `NavController` backstack/rotation/process-recreation tests; `ScrollGuardAccessibilityService` lacks `resolveRootForEvent` window fallback & reconnect tests; uncommitted visibility/container fingerprint & deep traversal rules lack regression tests |
-| **Total** | `132` Kotlin + `4` XML | `68` suites (`72` test files) | `354` (baseline) | High logic/security coverage; gaps concentrated in UI interactions, domain validation models/usecases, `NavHost` runtime graph, `Service` root resolution/reconnect, and visible-subtree/container detector edge cases |
+| **`:core:domain`** | `41` (`39` source logic files + interfaces) | `11` suites (`+2` Wave 1) | `64` (`+14` Wave 1) | Direct domain models & use-cases covered; remaining edge behaviors tracked in Wave 3/4 data & latency harnesses |
+| **`:core:data`** | `19` | `19` suites (`+1` Wave 1) | `77` (`+3` Wave 1) | Multi-day streak gap & post-`purgeAllUsageData` preference preservation (`DataClearAndStreakEdgeTest`, Wave 3); concurrent burst latency (`RoomTransactionLatencyTest`, Wave 4) |
+| **`:core:designsystem`** | `21` | `4` suites (`+2` Wave 1) | `18` (`+8` Wave 1) | `FloatingCounterPill` recomposition stability count (`OverlayLeakAndRecompositionTest` / Wave 4) |
+| **`:app`** | `51` Kotlin + `4` XML (`src/main`) | `42` suites (`+3` Wave 1) | `227` (`+7` Wave 1) | Real `NavHost` runtime backstack, activity/process recreation, orientation rotation & reconnect recovery (Wave 3); depth-20/450-node traversal, `isVisibleToUser` subtree isolation, `SeekBar` fingerprint invariance, `resolveRootForEvent` fallback, & DevMode counter integration (Wave 2); latency & leak stress harnesses (Wave 4) |
+| **Total** | `132` Kotlin + `4` XML | `76` suites (`+8` Wave 1) | `386` (`+32` Wave 1, `0` fail, `0` skip) | Remaining gaps mapped cleanly to Waves 2, 3, and 4 |
 
 ---
 
@@ -62,9 +62,9 @@
 
 ---
 
-## 3. Infrastructure Prerequisite (Wave 1)
+## 3. Infrastructure Configuration (Wave 1 Verified)
 To execute real Compose UI node assertions inside Robolectric JVM unit tests without requiring external dependencies or network fetches:
-- Reuse `libs.androidx.compose.ui.test.junit4`, `libs.androidx.compose.ui.test.manifest`, and `libs.robolectric` (all already resolved and checksum-pinned in `gradle/verification-metadata.xml`):
-  - Add `testImplementation(platform(libs.androidx.compose.bom))` and `testImplementation(libs.androidx.compose.ui.test.junit4)` to `app/build.gradle.kts` (`debugImplementation(libs.androidx.compose.ui.test.manifest)` is already present).
-  - Add `testOptions { unitTests.isIncludeAndroidResources = true }`, `testImplementation(libs.robolectric)`, and `testImplementation(libs.androidx.compose.ui.test.junit4)` to `core/designsystem/build.gradle.kts`.
-  - Verify `.\gradlew.bat --offline` preserves green dependency verification checksums with zero modifications to `gradle/verification-metadata.xml` or `libs.versions.toml`.
+- Reused `libs.androidx.compose.ui.test.junit4`, `libs.androidx.compose.ui.test.manifest`, and `libs.robolectric` (all already resolved and checksum-pinned in `gradle/verification-metadata.xml`):
+  - Updated `app/build.gradle.kts`: enabled `testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "1024m"; it.forkEvery = 8 } } }` (`forkEvery = 8` prevents static Compose `AndroidUiDispatcher` / `Recomposer` state accumulation across 40+ Robolectric suites in a single JVM) and added `testImplementation(platform(libs.androidx.compose.bom))` + `testImplementation(libs.androidx.compose.ui.test.junit4)`.
+  - Updated `core/designsystem/build.gradle.kts`: enabled `testOptions { unitTests.isIncludeAndroidResources = true }` and added `testImplementation(libs.robolectric)` + `testImplementation(platform(libs.androidx.compose.bom))` + `testImplementation(libs.androidx.compose.ui.test.junit4)`.
+  - Verified `.\gradlew.bat --offline` preserves green dependency verification checksums with zero modifications to `gradle/verification-metadata.xml` or `libs.versions.toml`.
