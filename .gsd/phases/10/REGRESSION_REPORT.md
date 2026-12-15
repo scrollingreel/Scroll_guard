@@ -1,8 +1,8 @@
 # End-to-End Application Regression Report & Test Matrix
 
-**Phase:** Phase 10 — Automated Testing & Performance (Waves 3 & 5)  
+**Phase:** Phase 10 — Automated Testing & Performance (Wave 3 Complete; Wave 5 Final Gate Pending)  
 **Document:** `.gsd/phases/10/REGRESSION_REPORT.md`  
-**Status:** Baseline Regression Matrix Prepared — **Wave 3 & Wave 5 Execution PENDING**
+**Status:** Wave 3 Track A Automated E2E Suites Passed (`NavHostEndToEndIntegrationTest` `2/2`, `ProcessRecreationAndRecoveryTest` `2/2`, `OverlayRotationAndRevocationTest` `2/2`, `DataClearAndStreakEdgeTest` `3/3`) — **Live Hardware Verification PENDING (Zero Attached ADB Devices) & Wave 5 Gate Pending**
 
 ---
 
@@ -11,42 +11,42 @@
 ### 1.1 First Launch, Onboarding & Migration
 | ID | Scenario | Automated Coverage | Hardware / Manual Check | Status |
 |---|---|---|---|---|
-| **REG-ONB-01** | Fresh install starts at `Onboarding` (`consent=false`, `onboardingCompleted=false`) | `OnboardingNavigationIntegrationTest` + planned `NavHostEndToEndIntegrationTest` | Launch fresh `com.scrollguard.android.debug` via `adb shell pm clear` | PENDING |
-| **REG-ONB-02** | Navigate all 4 slides (`WELCOME -> SUPPORTED_APPS -> LIMITS_AND_COUNTER -> ACCESSIBILITY_PERMISSION`) | `OnboardingScreenTest` + UI semantics upgrade (Wave 1/3) | Swipe & click Next across 4 slides on `vivo V2146` | PENDING |
-| **REG-ONB-03** | Skip or Complete onboarding lands on `Dashboard` with `Onboarding` popped from back-stack (`inclusive=true`) | `NavHostEndToEndIntegrationTest` | Press system Back on Dashboard -> exits app (no Onboarding loop) | PENDING |
-| **REG-ONB-04** | Skip or Decline Disclosure never implies consent (`isConsentGranted == false`) & allows Dashboard access | `OnboardingNavigationIntegrationTest` + `ProminentDisclosureScreenTest` | Decline on Disclosure -> Dashboard remains usable | PENDING |
-| **REG-ONB-05** | Existing installation migration & Settings -> Reopen Onboarding preserves limits, consent & history | `OnboardingNavigationIntegrationTest` + `NavHostEndToEndIntegrationTest` | Re-visit Onboarding from Settings and verify Room + DataStore unchanged | PENDING |
+| **REG-ONB-01** | Fresh install starts at `Onboarding` (`consent=false`, `onboardingCompleted=false`) | `OnboardingNavigationIntegrationTest` + `NavHostEndToEndIntegrationTest` (**PASS**) | Launch fresh `com.scrollguard.android.debug` via `adb shell pm clear` | Auto PASS / HW PENDING |
+| **REG-ONB-02** | Navigate all 4 slides (`WELCOME -> SUPPORTED_APPS -> LIMITS_AND_COUNTER -> ACCESSIBILITY_DISCLOSURE`) | `OnboardingScreenTest` + `NavHostEndToEndIntegrationTest` (**PASS**) | Swipe & click Next across 4 slides on `vivo V2146` | Auto PASS / HW PENDING |
+| **REG-ONB-03** | Skip or Complete onboarding lands on `Dashboard` with `Onboarding` popped from back-stack (`inclusive=true`) | `NavHostEndToEndIntegrationTest` (**PASS**) | Press system Back on Dashboard -> exits app (no Onboarding loop) | Auto PASS / HW PENDING |
+| **REG-ONB-04** | Skip or Decline Disclosure never implies consent (`isConsentGranted == false`) & allows Dashboard access | `OnboardingNavigationIntegrationTest` + `ProminentDisclosureScreenTest` + `NavHostEndToEndIntegrationTest` (**PASS**) | Decline on Disclosure -> Dashboard remains usable | Auto PASS / HW PENDING |
+| **REG-ONB-05** | Existing installation migration & Settings -> Reopen Onboarding preserves limits, consent & history | `OnboardingNavigationIntegrationTest` + `NavHostEndToEndIntegrationTest` (**PASS**) | Re-visit Onboarding from Settings and verify Room + DataStore unchanged | Auto PASS / HW PENDING |
 
 ### 1.2 Usage Tracking & Pipeline Idempotency
 | ID | Scenario | Automated Coverage | Hardware / Manual Check | Status |
 |---|---|---|---|---|
-| **REG-TRK-01** | Enter short-video surface, swipe to next item -> distinct epoch `eventId`s counted in Room | `DetectorServiceIntegrationTest` + Wave 2 tests | Live IG/YT/FB Reels & Shorts check (`REAL_DEVICE_TEST_RESULTS.md`) | PENDING |
-| **REG-TRK-02** | Repeated callbacks / SeekBar progress ticks on same item -> duplicate `eventId` rejected cleanly | `EventIdempotencyTest` + `VisibilityAndFingerprintMatcherTest` | Dwell 15s on single Reel/Short without swiping | PENDING |
-| **REG-TRK-03** | Reactive Dashboard, Analytics & Overlay update from Room SSoT (`daily_stats`) | `OverlayEndToEndIntegrationTest` + `DashboardViewModelTest` | Observe live pill increment & return to ScrollGuard Dashboard | PENDING |
-| **REG-TRK-04** | Midnight local boundary (`00:00`) reset & multi-day streak transition without historical loss | `MidnightResetEngineTest`, `TimezoneChangeTest`, `StreakResetBoundaryTest` | Simulate clock rollover `23:59 -> 00:01` | PENDING |
+| **REG-TRK-01** | Enter short-video surface, swipe to next item -> distinct epoch `eventId`s counted in Room | `DetectorServiceIntegrationTest` + Wave 2 tests (**PASS**) | Live IG/YT/FB Reels & Shorts check (`REAL_DEVICE_TEST_RESULTS.md`) | Auto PASS / HW PENDING |
+| **REG-TRK-02** | Repeated callbacks / SeekBar progress ticks on same item -> duplicate `eventId` rejected cleanly | `EventIdempotencyTest` + `VisibilityAndFingerprintMatcherTest` (**PASS**) | Dwell 15s on single Reel/Short without swiping | Auto PASS / HW PENDING |
+| **REG-TRK-03** | Reactive Dashboard, Analytics & Overlay update from Room SSoT (`daily_stats`) | `OverlayEndToEndIntegrationTest` + `DashboardViewModelTest` (**PASS**) | Observe live pill increment & return to ScrollGuard Dashboard | Auto PASS / HW PENDING |
+| **REG-TRK-04** | Midnight local boundary (`00:00`), streak progression & limit-exceeded reset + timezone-safe rebuild without historical loss | `MidnightResetEngineTest`, `TimezoneChangeTest`, `DataClearAndStreakEdgeTest` (**PASS**) | Simulate clock rollover `23:59 -> 00:01` | Auto PASS / HW PENDING |
 
 ### 1.3 Daily Limits & Mindful Interventions
 | ID | Scenario | Automated Coverage | Hardware / Manual Check | Status |
 |---|---|---|---|---|
-| **REG-LIM-01** | Per-app limit updates (`Dashboard` quick dialog & `Settings`) propagate to Overlay immediately | `SettingsNavigationIntegrationTest` + `QuickLimitAdjustmentDialogTest` | Adjust IG limit down on Dashboard -> return to IG Reels | PENDING |
-| **REG-LIM-02** | Global limit toggle & cap overrides remaining per-app allowance correctly | `QuotaStateTest`, `CheckLimitUseCaseTest` | Enable Global limit & exceed combined total across IG + YT | PENDING |
-| **REG-LIM-03** | Floating counter pill shows `count / limit` with 100% touch passthrough | `AccessibilityOverlayManagerTest`, `OverlayComponentsUiTest` | `FCP-01`..`FCP-12` on `vivo V2146` | PENDING |
-| **REG-LIM-04** | Exhausting quota replaces pill with `DailyLimitBlockingScreen`; `Back to Feed` / `Open Dashboard` / system Back dismiss cleanly | `LimitInterventionTest`, `OverlayCoordinatorTest` | `LIS-01`..`LIS-05` on `vivo V2146` | PENDING |
+| **REG-LIM-01** | Per-app limit updates (`Dashboard` quick dialog & `Settings`) propagate to Overlay immediately | `SettingsNavigationIntegrationTest` + `ServiceStatusCardAndDialogTest` (**PASS**) | Adjust IG limit down on Dashboard -> return to IG Reels | Auto PASS / HW PENDING |
+| **REG-LIM-02** | Global limit toggle & cap overrides remaining per-app allowance correctly | `QuotaStateTest`, `CheckLimitUseCaseTest`, `NavHostEndToEndIntegrationTest` (**PASS**) | Enable Global limit & exceed combined total across IG + YT | Auto PASS / HW PENDING |
+| **REG-LIM-03** | Floating counter pill shows `count / limit` with 100% touch passthrough | `AccessibilityOverlayManagerTest`, `OverlayComponentsUiTest` (**PASS**) | `FCP-01`..`FCP-12` on `vivo V2146` | Auto PASS / HW PENDING |
+| **REG-LIM-04** | Exhausting quota replaces pill with `DailyLimitBlockingScreen`; `Back to Feed` / `Open Dashboard` / system Back dismiss cleanly | `LimitInterventionTest`, `OverlayCoordinatorTest`, `OverlayComponentsUiTest` (**PASS**) | `LIS-01`..`LIS-05` on `vivo V2146` | Auto PASS / HW PENDING |
 
 ### 1.4 Settings, Privacy Center & Consent Revocation
 | ID | Scenario | Automated Coverage | Hardware / Manual Check | Status |
 |---|---|---|---|---|
-| **REG-PRV-01** | Navigate `Settings -> Privacy Center -> Disclosure` and Back returns along exact stack | `NavHostEndToEndIntegrationTest` | Interactive click traversal on device | PENDING |
-| **REG-PRV-02** | Consent revocation clears active overlays, halts `onAccessibilityEvent` processing, resets baselines, preserves limits/history, and displays OS Accessibility Settings guidance | `OverlayRevocationSecurityTest` + `PrivacyCenterScreenTest` | Revoke consent while overlay active (`XP-04`) | PENDING |
-| **REG-PRV-03** | Reset Daily Limits preserves history & consent; Clear History zeroes Profile lifetime stats & preserves preferences | `SettingsNavigationIntegrationTest` + `ClearHistoryPreservesPreferencesDataTest` | Inspect Dashboard/Profile/Settings after Clear History | PENDING |
-| **REG-PRV-04** | Diagnostic Developer Mode toggle persists cleanly; disabling clears `DiagnosticEventRingBuffer` counters & events | `DiagnosticViewModelTest` + `DiagnosticScreenTest` | Toggle DevMode off & back on | PENDING |
+| **REG-PRV-01** | Navigate `Settings -> Privacy Center -> Disclosure` and Back returns along exact stack | `NavHostEndToEndIntegrationTest` (**PASS**) | Interactive click traversal on device | Auto PASS / HW PENDING |
+| **REG-PRV-02** | Consent revocation clears active overlays, halts `onAccessibilityEvent` processing, resets baselines, preserves limits/history, and displays OS Accessibility Settings guidance | `OverlayRevocationSecurityTest`, `OverlayRotationAndRevocationTest`, `PrivacyCenterScreenTest` (**PASS**) | Revoke consent while overlay active (`XP-04`) | Auto PASS / HW PENDING |
+| **REG-PRV-03** | Reset Daily Limits preserves history & consent; Clear History zeroes Profile lifetime stats & preserves preferences | `SettingsNavigationIntegrationTest` + `DataClearAndStreakEdgeTest` (**PASS**) | Inspect Dashboard/Profile/Settings after Clear History | Auto PASS / HW PENDING |
+| **REG-PRV-04** | Diagnostic Developer Mode toggle persists cleanly; disabling clears `DiagnosticEventRingBuffer` counters & events | `DiagnosticViewModelTest` + `DiagnosticScreenTest` + `ProcessRecreationAndRecoveryTest` (**PASS**) | Toggle DevMode off & back on | Auto PASS / HW PENDING |
 
 ### 1.5 Navigation, Recreation & Failure Recovery
 | ID | Scenario | Automated Coverage | Hardware / Manual Check | Status |
 |---|---|---|---|---|
-| **REG-NAV-01** | All 4 bottom nav destinations (`Today`, `Trends`, `Profile`, `Settings`) switch cleanly with `launchSingleTop` & `restoreState` (no duplicate stack frames) | `NavHostEndToEndIntegrationTest` | Rapidly tap across 4 tabs + Back press | PENDING |
-| **REG-NAV-02** | Activity / Process recreation & screen rotation preserve UI state, Room flows, and active overlay safety | `ProcessRecreationLifecycleTest`, `OverlayRotationAndRevocationTest` | Enable Don't Keep Activities / rotate during Reels & Dashboard | PENDING |
-| **REG-REC-01** | Service disconnect (`onInterrupt`/`onDestroy`) -> reconnect establishes cold-start baseline without phantom `+1` | `AccessibilityServiceLifecycleAndRootTest` | Toggle ScrollGuard Accessibility off/on in OS Settings (`XP-03`) | PENDING |
+| **REG-NAV-01** | All 4 bottom nav destinations (`Today`, `Trends`, `Profile`, `Settings`) switch cleanly with `launchSingleTop` & `restoreState` (no duplicate stack frames) | `NavHostEndToEndIntegrationTest` (**PASS**) | Rapidly tap across 4 tabs + Back press | Auto PASS / HW PENDING |
+| **REG-NAV-02** | Activity / Process recreation & screen rotation preserve UI state, Room flows, and active overlay safety | `ProcessRecreationAndRecoveryTest`, `OverlayRotationAndRevocationTest` (**PASS**) | Enable Don't Keep Activities / rotate during Reels & Dashboard | Auto PASS / HW PENDING |
+| **REG-REC-01** | Service disconnect (`onInterrupt`/`onDestroy`) -> reconnect establishes cold-start baseline without phantom `+1` | `ProcessRecreationAndRecoveryTest` (**PASS**) | Toggle ScrollGuard Accessibility off/on in OS Settings (`XP-03`) | Auto PASS / HW PENDING |
 
 ---
 
