@@ -1,6 +1,6 @@
 # Automated Test Coverage Audit & Matrix
 
-**Phase:** Phase 10 — Automated Testing & Performance (Wave 1 Complete; Wave 2–4 Suites Planned)  
+**Phase:** Phase 10 — Automated Testing & Performance (Waves 1–5 Track A Complete; Track B Hardware Pending)  
 **Document:** `.gsd/phases/10/TEST_COVERAGE_MATRIX.md`  
 **Audit Method:** Direct file inventory, source inspection & full unfiltered offline test execution across `:core:domain`, `:core:data`, `:core:designsystem`, and `:app` (`--offline --rerun-tasks`)
 
@@ -8,15 +8,15 @@
 
 ## 1. Module Coverage Summary
 
-> **Verification Note (Wave 1 Observed):** Unfiltered `.\gradlew.bat --offline :core:domain:test :core:data:testDebugUnitTest :core:designsystem:testDebugUnitTest :app:testDebugUnitTest --rerun-tasks` executed on working tree (`e57723e` + 9 preserved detector files + Wave 1 additions) with **386 tests across 76 suites passing (`0 failures`, `0 errors`, `0 skipped`)**, up from the `354` baseline tests across `68` suites (`+8` new suites, `+32` new tests).
+> **Verification Note (Wave 5 Final Observed):** Unfiltered `.\gradlew.bat --offline :core:domain:test :core:data:testDebugUnitTest :core:designsystem:testDebugUnitTest :app:testDebugUnitTest` passed with **412 tests across 86 suites passing (`0 failures`, `0 errors`, `0 skipped`)**, up from the `354` baseline tests across `68` suites (`+18` new suites, `+58` new tests).
 
-| Module | `src/main` Kotlin Files | Current Test Suites | Current Test Cases | Primary Remaining Coverage Gaps (Targeted in Waves 2–4) |
+| Module | `src/main` Kotlin Files | Current Test Suites | Current Test Cases | Primary Status |
 |---|---|---|---|---|
-| **`:core:domain`** | `41` (`39` source logic files + interfaces) | `11` suites (`+2` Wave 1) | `64` (`+14` Wave 1) | Direct domain models & use-cases covered; remaining edge behaviors tracked in Wave 3/4 data & latency harnesses |
-| **`:core:data`** | `19` | `19` suites (`+1` Wave 1) | `77` (`+3` Wave 1) | Multi-day streak gap & post-`purgeAllUsageData` preference preservation (`DataClearAndStreakEdgeTest`, Wave 3); concurrent burst latency (`RoomTransactionLatencyTest`, Wave 4) |
-| **`:core:designsystem`** | `21` | `4` suites (`+2` Wave 1) | `18` (`+8` Wave 1) | `FloatingCounterPill` recomposition stability count (`OverlayLeakAndRecompositionTest` / Wave 4) |
-| **`:app`** | `51` Kotlin + `4` XML (`src/main`) | `42` suites (`+3` Wave 1) | `227` (`+7` Wave 1) | Real `NavHost` runtime backstack, activity/process recreation, orientation rotation & reconnect recovery (Wave 3); depth-20/450-node traversal, `isVisibleToUser` subtree isolation, `SeekBar` fingerprint invariance, `resolveRootForEvent` fallback, & DevMode counter integration (Wave 2); latency & leak stress harnesses (Wave 4) |
-| **Total** | `132` Kotlin + `4` XML | `76` suites (`+8` Wave 1) | `386` (`+32` Wave 1, `0` fail, `0` skip) | Remaining gaps mapped cleanly to Waves 2, 3, and 4 |
+| **`:core:domain`** | `41` (`39` source logic files + interfaces) | `11` suites (`+2` Wave 1) | `64` (`+14` Wave 1) | All domain models, bounds & use-cases covered (`0` fail, `0` skip) |
+| **`:core:data`** | `19` | `21` suites (`+3` Waves 1, 3, 4) | `81` (`+7` Waves 1, 3, 4) | Room concurrency, `RebuildDailyStatsUseCase`, multi-day streak reset & DevMode ring-buffer covered (`0` fail, `0` skip) |
+| **`:core:designsystem`** | `21` | `4` suites (`+2` Wave 1) | `18` (`+8` Wave 1) | Compose UI overlay pill, blocking screen, charts, buttons & `2.0x` font scaling covered (`0` fail, `0` skip) |
+| **`:app`** | `51` Kotlin + `4` XML (`src/main`) | `50` suites (`+11` Waves 1–4) | `249` (`+29` Waves 1–4) | Compose screens/dialogs, real `NavHost` E2E, activity recreation, rotation/revocation, depth-20/visibility/fingerprint detector regressions & 1,000-iteration latency/leak harnesses covered (`0` fail, `0` skip) |
+| **Total** | `132` Kotlin + `4` XML | `86` suites (`+18` Phase 10) | `412` (`+58` Phase 10, `0` fail, `0` skip) | Track A Automated 100% PASS; Track B Physical Hardware PENDING |
 
 ---
 

@@ -1,8 +1,8 @@
 # End-to-End Application Regression Report & Test Matrix
 
-**Phase:** Phase 10 — Automated Testing & Performance (Wave 3 Complete; Wave 5 Final Gate Pending)  
+**Phase:** Phase 10 — Automated Testing & Performance (Waves 3–5 Track A Complete; Track B Hardware Pending)  
 **Document:** `.gsd/phases/10/REGRESSION_REPORT.md`  
-**Status:** Wave 3 Track A Automated E2E Suites Passed (`NavHostEndToEndIntegrationTest` `2/2`, `ProcessRecreationAndRecoveryTest` `2/2`, `OverlayRotationAndRevocationTest` `2/2`, `DataClearAndStreakEdgeTest` `3/3`) — **Live Hardware Verification PENDING (Zero Attached ADB Devices) & Wave 5 Gate Pending**
+**Status:** Track A Automated E2E Suites & Full Wave 5 Gate Passed (`412/412` tests across `86` suites, `assembleDebug`, `assembleRelease`, `lintDebug`, `lintRelease`, `verify-android-env.ps1`, `aapt2 dump permissions`) — **Live Hardware Verification PENDING (Zero Attached ADB Devices)**
 
 ---
 
@@ -50,13 +50,13 @@
 
 ---
 
-## 2. Build, Static Security & Supply-Chain Regression Gate (Wave 5 Targets)
+## 2. Build, Static Security & Supply-Chain Regression Gate (Wave 5 Verified)
 
 | Gate Command | Expected Acceptance Outcome | Baseline Status | Wave 5 Status |
 |---|---|---|---|
-| `.\gradlew.bat --offline :core:domain:test :core:data:testDebugUnitTest :core:designsystem:testDebugUnitTest :app:testDebugUnitTest` | `0` failures, `0` skipped, all modules offline SHA-256 verified | *Baseline Check Running* | PENDING |
-| `.\gradlew.bat assembleDebug` & `.\gradlew.bat lintDebug` | Build succeeds; `0` lint errors | Passed on `e440a28` | PENDING |
-| `.\gradlew.bat assembleRelease` & `.\gradlew.bat lintRelease` | R8 minified APK builds cleanly; log stripping & keep rules intact; `0` lint errors | Passed on `e440a28` | PENDING |
-| `powershell -ExecutionPolicy Bypass -File .\scripts\verify-android-env.ps1` | All checks pass; zero `INTERNET`, zero `SYSTEM_ALERT_WINDOW`, zero unintended exports | Passed on `e440a28` | PENDING |
-| `aapt2 dump permissions` (debug & release APKs) + `adb shell dumpsys package` | Zero network or extra permissions in compiled binary manifests | Passed on `e440a28` (`adb` live check pending) | PENDING |
-| `git status` uncommitted preservation audit | All pre-existing user changes intact; zero untracked build artifacts staged | Preserved at planning baseline | PENDING |
+| `.\gradlew.bat --offline :core:domain:test :core:data:testDebugUnitTest :core:designsystem:testDebugUnitTest :app:testDebugUnitTest` | `0` failures, `0` skipped, all modules offline SHA-256 verified | `354/354` across `68` suites | **PASS (`412/412` across `86` suites, `0` fail, `0` skip)** |
+| `.\gradlew.bat --offline assembleDebug` & `lintDebug` | Build succeeds; `0` lint errors | Passed on `e440a28` | **PASS (`BUILD SUCCESSFUL`, `0` lint errors)** |
+| `.\gradlew.bat --offline assembleRelease` & `lintRelease` | R8 minified APK builds cleanly; log stripping & keep rules intact; `0` lint errors | Passed on `e440a28` | **PASS (`BUILD SUCCESSFUL`, `PrivacySafeLogger` stripped in `mapping.txt`)** |
+| `powershell -ExecutionPolicy Bypass -File .\scripts\verify-android-env.ps1` | All checks pass; zero `INTERNET`, zero `SYSTEM_ALERT_WINDOW`, zero unintended exports | Passed on `e440a28` | **PASS (`10/10` checks passed, `0` warnings, `0` blockers)** |
+| `aapt2 dump permissions` (debug & release APKs) + `adb shell dumpsys package` | Zero network or extra permissions in compiled binary manifests | Passed on `e440a28` (`adb` live check pending) | **PASS APKs (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only; live `adb` PENDING)** |
+| `git status` uncommitted preservation audit | All pre-existing user changes intact; zero untracked build artifacts staged | Preserved at planning baseline | **PASS (All 9 detector/diagnostic files preserved untouched)** |

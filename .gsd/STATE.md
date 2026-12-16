@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T18:35:00+05:30
+updated: 2026-12-16T19:50:00+05:30
 ---
 
 # Project State — ScrollGuard
@@ -7,18 +7,17 @@ updated: 2026-12-14T18:35:00+05:30
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 10 — Automated Testing & Performance  
-**Status:** 📋 Planned (Waves 1–5 planned in `.gsd/phases/10/`; awaiting explicit authorization to execute; 9 uncommitted detector/diagnostic files preserved in working tree)  
-**Plan:** 5 plans created (`.gsd/phases/10/01-PLAN.md` through `05-PLAN.md`), plus `TEST_COVERAGE_MATRIX.md`, `REAL_DEVICE_TEST_RESULTS.md`, `PERFORMANCE_REPORT.md`, `REGRESSION_REPORT.md`, and `VERIFICATION.md`
+**Phase:** Phase 10 Automated Verification Complete -> Entering Phase 11 (Google Play Release Preparation)  
+**Status:** ✅ Phase 10 Waves 1–5 Track A Complete (`412/412` tests across `86` suites, Release/Debug APKs & Lint PASS, `verify-android-env.ps1` `10/10` PASS; physical handset `vivo V2146` disconnected so Track B remains pending hardware); 9 pre-existing uncommitted detector/diagnostic files preserved untouched.  
+**Plan:** Proceeding to Phase 11 (`11.1`–`11.3`) and Phase 12 repo-scoped release deliverables (`12.1`–`12.2`).
 
-## Accomplished: Phase 9 Waves 1–5 (Security Hardening)
+## Accomplished: Phase 10 Waves 1–5 (Automated Testing & Performance)
 
-Executed and empirically verified Phase 9 Security Hardening across Waves 1–5:
-- **Wave 1 (`6ff335d`):** Upgraded `scripts/verify-android-env.ps1` to full namespace-aware XML DOM checks across source, debug merged, and release merged manifests + comment-stripped source scanning; created `ManifestSecurityAuditTest.kt` (`4/4` passing).
-- **Wave 2 (`663cd8f`):** Added `res/xml/data_extraction_rules.xml` & `backup_rules.xml`; wired 30-day `PurgeOldUsageUseCase` pruning into `MidnightResetEngine`; added SQLite `PRAGMA wal_checkpoint(TRUNCATE)` & `VACUUM` compaction to `UsageRepositoryImpl.clearAllHistory()`; replaced blocking `Thread.sleep` with `kotlinx.coroutines.delay`; refactored `PrivacySafeLogger` (`FLAG_DEBUGGABLE` gating, broadened `@handle`/phone/path redaction, `safeExceptionTag` replacing all 10 `${e.message}` sites, `Log.println` removal); gated `DiagnosticEventRingBuffer` recording on Dev Mode and `dump()`/`PROBE` on `isDebuggableBuild()` (`StorageHardeningTest`: `3/3`, `PrivacyBoundarySecurityTest`: `6/6`).
-- **Wave 3 (`8c35884`):** Added non-target package short-circuit in `ScrollGuardAccessibilityService.handleAccessibilityEvent` before `resolveRootForEvent()`; added atomic `overlayEpoch` + `isServiceDetached` + `isStopped` revocation guards in `AccessibilityOverlayManager` & `OverlayCoordinator`; scrubbed external `Intent` extras/URIs in `MainActivity` and unified safe Settings launching (`OverlayRevocationSecurityTest`: `4/4`, `ComponentIntentSecurityTest`: `2/2`).
-- **Wave 4 (`0992455`):** Removed `signingConfigs.getByName("debug")` from `release` buildType (`app/build.gradle.kts`, external keystore support, `.gitignore`); hardened R8 `-assumenosideeffects` (`app/proguard-rules.pro`) & Room/`ShortVideoApp` consumer rules (`core/data/consumer-rules.pro`); verified R8 `mapping.txt` & release merged manifest; generated SHA-256 `gradle/verification-metadata.xml` (`ReleaseBuildConfigAuditTest`: `5/5`).
-- **Wave 5:** Verified unfiltered multi-module test suite (`354/354` passing across 68 suites: `:app` `220`, `:core:data` `74`, `:core:designsystem` `10`, `:core:domain` `50`), `assembleDebug`, `lintDebug`, `assembleRelease`, `lintRelease`, `aapt2 dump permissions` on both APKs, and `verify-android-env.ps1` (`10 passed, 0 warnings`).
+- **Wave 1 (`0e3e9d4`):** Enabled offline Compose UI Robolectric tests (`forkEvery = 8`, `ui-test-junit4`, `isIncludeAndroidResources = true`); added 8 suites / 32 tests (`386/386` across 76 suites).
+- **Wave 2 (`6a5b8f8`):** Added detector & pipeline regressions (`VisibilityAndFingerprintMatcherTest`, `DeepTraversalAndRootResolutionTest`, `PipelineDiagnosticCountersIntegrationTest`); `85/85` detector & accessibility tests pass atop all 9 preserved detector files.
+- **Wave 3 (`de0fd7a`):** Added `DataClearAndStreakEdgeTest`, `NavHostEndToEndIntegrationTest`, `ProcessRecreationAndRecoveryTest`, `OverlayRotationAndRevocationTest`.
+- **Wave 4 (`1dcb067`):** Added `PipelineLatencyAndBufferTest`, `OverlayLeakAndRecompositionTest`, `RoomTransactionLatencyTest`.
+- **Wave 5:** Verified unfiltered multi-module suite (`412/412` tests passing across `86` suites: `:core:domain` `11/64`, `:core:data` `21/81`, `:core:designsystem` `4/18`, `:app` `50/249`), `assembleDebug`, `assembleRelease`, `lintDebug`, `lintRelease`, `aapt2 dump permissions`, R8 `PrivacySafeLogger` stripping, and `verify-android-env.ps1` (`10/10` passed, `0` warnings). Production `pipeline.onEvent` (`devMode=false`, `450` nodes, `N=1000`): `p50=2.608ms`, `p95=5.244ms`, `p99=7.467ms` (`< 16ms`).
 
 ## Prior Accomplishments
 

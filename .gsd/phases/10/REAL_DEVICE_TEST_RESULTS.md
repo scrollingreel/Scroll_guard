@@ -1,8 +1,8 @@
 # Real-Device Detection Validation & Test Results
 
-**Phase:** Phase 10 — Automated Testing & Performance (Wave 2 Track A Complete; Track B Hardware PENDING)  
+**Phase:** Phase 10 — Automated Testing & Performance (Waves 2–5 Track A Complete; Track B Hardware PENDING)  
 **Document:** `.gsd/phases/10/REAL_DEVICE_TEST_RESULTS.md`  
-**Status:** Track A Automated Detector & Pipeline Regression Suites Passed (`85/85` detector & accessibility tests) — **Track B Live Physical-Device Validation PENDING (No ADB Device Attached During Wave 2 Execution)**  
+**Status:** Track A Automated Detector & Pipeline Regression Suites Passed (`85/85` targeted detector & accessibility tests; `412/412` full unfiltered Wave 5 suite) — **Track B Live Physical-Device Validation PENDING (No ADB Device Attached Across Waves 2–5: `adb devices -l` empty)**  
 **Verification Policy:** Automated tests and static audits NEVER substitute for live on-device verification. No physical scenario below may be marked PASS without empirical execution and recorded evidence on physical hardware.
 
 ---

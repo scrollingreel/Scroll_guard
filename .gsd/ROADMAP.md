@@ -148,16 +148,16 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 10: Automated Testing and Performance Testing
-**Status:** 📋 Planned (Waves 1–5 Ready for Review)  
+**Status:** ✅ Automated Waves 1–5 Complete (Track B Live Hardware Pending)  
 **Objective:** Validate ScrollGuard's complete functionality across unit, integration, and Compose UI suites, resolve & verify multi-platform real-device detection across Instagram/YouTube/Facebook, measure latency/PSS/battery/frame performance, and produce an empirically verified release candidate.  
 **Requirements:** NFR-02, NFR-04, NFR-05 (plus regression re-verification of REQ-01..REQ-17, NFR-01, NFR-03, NFR-06, NFR-07)  
 **Depends on:** Phase 9  
 **Plans:**
-- [ ] Plan 10.1: Automated Test Coverage Audit & Test Infrastructure (Wave 1)
-- [ ] Plan 10.2: Real-Device Detection Validation & Accuracy (Wave 2 — High Priority)
-- [ ] Plan 10.3: End-to-End Regression & Application Testing (Wave 3)
-- [ ] Plan 10.4: Performance, Battery & Memory Optimization (Wave 4)
-- [ ] Plan 10.5: Final QA, Regression & Release Candidate Verification (Wave 5)
+- [x] Plan 10.1: Automated Test Coverage Audit & Test Infrastructure (Wave 1, `0e3e9d4`)
+- [x] Plan 10.2: Real-Device Detection Validation & Accuracy (Wave 2, `6a5b8f8` — Track A Auto PASS / Track B Hardware Pending)
+- [x] Plan 10.3: End-to-End Regression, Navigation & Lifecycle Recovery (Wave 3, `de0fd7a` — Track A Auto PASS / Track B Hardware Pending)
+- [x] Plan 10.4: Performance, Battery & Memory Benchmarking (Wave 4, `1dcb067` — JVM `<16ms` PASS / `dumpsys` Hardware Pending)
+- [x] Plan 10.5: Final Unfiltered QA, Build/Lint, SHA-256 & Security Release Candidate Verification (Wave 5 — `412/412` tests, `assembleDebug`/`assembleRelease`/`lintDebug`/`lintRelease`, `verify-android-env.ps1`, `aapt2`)
 
 ---
 
@@ -197,10 +197,10 @@ updated: 2026-10-08T01:20:30Z
 | 7 | Dashboard, Profile & Analytics | ✅ | 3/3 | 100% |
 | 8 | Onboarding & Play Disclosure | ✅ | 3/3 | 100% |
 | 9 | Security Hardening | ✅ | 5/5 | 100% |
-| 10 | Testing & Performance | 📋 | 0/5 | 0% |
-| 11 | Play Release Preparation | ⬜ | 0/3 | 0% |
+| 10 | Testing & Performance | ✅ Automated | 5/5 | 100% Auto (HW Pending) |
+| 11 | Play Release Preparation | 🔄 In Progress | 0/3 | 0% |
 | 12 | Closed Testing & Launch | ⬜ | 0/2 | 0% |
 
 ---
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-16*
