@@ -6,6 +6,28 @@
 
 ## Sessions
 
+### Session: 2026-12-18 20:40
+
+#### Objective
+Complete all remaining ScrollGuard project phases (`Phase 11: Google Play Release Preparation` & `Phase 12: Closed Testing and Production Launch` repo-scoped deliverables) and run final unfiltered multi-module verification while preserving the 9 pre-existing uncommitted detector files.
+
+#### Accomplished
+- ✅ **Phase 11 (`4887f40`):**
+  - Authored `.gsd/phases/11/{11.1-PLAN,11.2-PLAN,11.3-PLAN}.md`, `PRIVACY_POLICY.md`, static `docs/privacy-policy.html`, `DATA_SAFETY_MAPPING.md`, `ACCESSIBILITY_DECLARATION_AND_VIDEO_SCRIPT.md`, `PLAY_STORE_LISTING.md` (`App Name 28/30`, `Short Description 74/80`), `RELEASE_SIGNING_AND_BUNDLE.md`, and `.gsd/phases/11/VERIFICATION.md`.
+  - Added in-app *Privacy Policy & Retention* Card 7 to `PrivacyCenterScreen.kt` + Compose `PrivacyPolicyCardUiTest.kt` (`1/1`).
+  - Added ScrollGuard Material 3 adaptive vector launcher icons (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, `ic_launcher.xml`, `ic_launcher_round.xml`), wired `android:icon`/`roundIcon` in `AndroidManifest.xml`, removed `"MissingApplicationIcon"` suppression in `app/build.gradle.kts`, added `keystore.properties.example`, and tightened `ManifestSecurityAuditTest` + `ReleaseBuildConfigAuditTest`.
+- ✅ **Phase 12:**
+  - Authored `.gsd/phases/12/{12.1-PLAN,12.2-PLAN,CLOSED_TESTING_CHECKLIST,FEEDBACK_TRIAGE_RUNBOOK,PRODUCTION_LAUNCH_CHECKLIST,VERIFICATION}.md` aligned with Google Play 12-tester / 14-day closed test rules, OEM validation, Zero-PII detector triage, and `10% -> 25% -> 50% -> 100%` staged rollout.
+- ✅ **Final Unfiltered Verification Gate:**
+  - `:core:domain:test` (`11` suites, `64` tests), `:core:data:testDebugUnitTest` (`21` suites, `81` tests), `:core:designsystem:testDebugUnitTest` (`4` suites, `18` tests), `:app:testDebugUnitTest` (`51` suites, `250` tests) -> **`87` suites / `413` tests passing (`0` fail, `0` err, `0` skip, `--offline --rerun-tasks`)**.
+  - `:app:bundleRelease` (`app-release.aab` = `3,470,002` bytes), `assembleDebug` (`13,816,211` bytes), `assembleRelease` (`1,512,440` bytes), `lintDebug` & `lintRelease` (`0` errors without icon suppression), `aapt2 dump permissions` (strictly `.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), and `verify-android-env.ps1` (`10/10` passed across `221` Kotlin files).
+
+#### Handoff Notes
+- `adb.exe devices -l` returned empty (`List of devices attached`); physical hardware validation, local upload keystore generation, public HTTPS privacy policy hosting, Unlisted review video recording, and Play Console closed testing/publication remain **Pending External Execution**.
+- All 9 pre-existing uncommitted detector/diagnostic working-tree files remain cleanly preserved untouched.
+
+---
+
 ### Session: 2026-12-16 19:50
 
 #### Objective

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-16T19:50:00+05:30
+updated: 2026-12-18T20:40:00+05:30
 ---
 
 # Project State — ScrollGuard
@@ -7,17 +7,15 @@ updated: 2026-12-16T19:50:00+05:30
 ## Current Position
 
 **Milestone:** v1.0  
-**Phase:** Phase 10 Automated Verification Complete -> Entering Phase 11 (Google Play Release Preparation)  
-**Status:** ✅ Phase 10 Waves 1–5 Track A Complete (`412/412` tests across `86` suites, Release/Debug APKs & Lint PASS, `verify-android-env.ps1` `10/10` PASS; physical handset `vivo V2146` disconnected so Track B remains pending hardware); 9 pre-existing uncommitted detector/diagnostic files preserved untouched.  
-**Plan:** Proceeding to Phase 11 (`11.1`–`11.3`) and Phase 12 repo-scoped release deliverables (`12.1`–`12.2`).
+**Phase:** Phases 0–12 Repo-Scoped Engineering & Release Readiness COMPLETE  
+**Status:** ✅ **Automated QA (`413/413` across `87` suites), Release `.aab` (`3,470,002` bytes), Debug/Release APKs, Debug/Release Lint (`0` errors), and `verify-android-env.ps1` (`10/10` passed) COMPLETE.** External hardware sign-off (`vivo V2146`, `adb devices -l` empty), local upload keystore signing, HTTPS privacy policy hosting, Unlisted review video, and Play Console closed testing/rollout remain **PENDING EXTERNAL EXECUTION**. Pre-existing 9 uncommitted detector/diagnostic files preserved untouched.
+**Plan:** All Phases `0`–`12` planned and repo deliverables completed (`VERIFICATION.md` under `.gsd/phases/10`, `11`, `12`).
 
-## Accomplished: Phase 10 Waves 1–5 (Automated Testing & Performance)
+## Accomplished Across Phases 10–12
 
-- **Wave 1 (`0e3e9d4`):** Enabled offline Compose UI Robolectric tests (`forkEvery = 8`, `ui-test-junit4`, `isIncludeAndroidResources = true`); added 8 suites / 32 tests (`386/386` across 76 suites).
-- **Wave 2 (`6a5b8f8`):** Added detector & pipeline regressions (`VisibilityAndFingerprintMatcherTest`, `DeepTraversalAndRootResolutionTest`, `PipelineDiagnosticCountersIntegrationTest`); `85/85` detector & accessibility tests pass atop all 9 preserved detector files.
-- **Wave 3 (`de0fd7a`):** Added `DataClearAndStreakEdgeTest`, `NavHostEndToEndIntegrationTest`, `ProcessRecreationAndRecoveryTest`, `OverlayRotationAndRevocationTest`.
-- **Wave 4 (`1dcb067`):** Added `PipelineLatencyAndBufferTest`, `OverlayLeakAndRecompositionTest`, `RoomTransactionLatencyTest`.
-- **Wave 5:** Verified unfiltered multi-module suite (`412/412` tests passing across `86` suites: `:core:domain` `11/64`, `:core:data` `21/81`, `:core:designsystem` `4/18`, `:app` `50/249`), `assembleDebug`, `assembleRelease`, `lintDebug`, `lintRelease`, `aapt2 dump permissions`, R8 `PrivacySafeLogger` stripping, and `verify-android-env.ps1` (`10/10` passed, `0` warnings). Production `pipeline.onEvent` (`devMode=false`, `450` nodes, `N=1000`): `p50=2.608ms`, `p95=5.244ms`, `p99=7.467ms` (`< 16ms`).
+- **Phase 10 (`0e3e9d4`, `6a5b8f8`, `de0fd7a`, `1dcb067`, `8d3a8b4`):** Track A automated unit/integration/Compose UI/latency/leak/regression suite completed; Track B physical hardware protocol authored (`REAL_DEVICE_TEST_RESULTS.md`, `PERFORMANCE_REPORT.md` — pending live device attachment).
+- **Phase 11 (`4887f40`):** Added `PRIVACY_POLICY.md`, standalone `docs/privacy-policy.html`, `DATA_SAFETY_MAPPING.md`, `ACCESSIBILITY_DECLARATION_AND_VIDEO_SCRIPT.md`, `PLAY_STORE_LISTING.md`, in-app Card 7 (*Privacy Policy & Retention* in `PrivacyCenterScreen.kt` + `PrivacyPolicyCardUiTest`), adaptive vector launcher icons (`ic_launcher*.xml`) eliminating `MissingApplicationIcon` lint suppression, `keystore.properties.example`, and built/verified `app-release.aab` cleanly offline.
+- **Phase 12:** Created `12.1-PLAN.md`, `12.2-PLAN.md`, `CLOSED_TESTING_CHECKLIST.md` (aligned to 12-tester/14-day closed testing rule), `FEEDBACK_TRIAGE_RUNBOOK.md`, `PRODUCTION_LAUNCH_CHECKLIST.md`, and `VERIFICATION.md` (`87` suites / `413` tests passing offline, `0` fail, `0` skip).
 
 ## Prior Accomplishments
 

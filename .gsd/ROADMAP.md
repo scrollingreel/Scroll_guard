@@ -162,24 +162,24 @@ updated: 2026-10-08T01:20:30Z
 ---
 
 ### Phase 11: Google Play Release Preparation
-**Status:** ⬜ Not Started  
+**Status:** ✅ Repo Deliverables Complete (External Play Console Forms, Keystore & Video Recording Pending)  
 **Objective:** Prepare Google Play Console declaration assets: AccessibilityService declaration video script, Data Safety questionnaire answers, privacy policy, and signed release bundle.  
 **Requirements:** NFR-07  
 **Depends on:** Phase 10  
 **Plans:**
-- [ ] Plan 11.1: Privacy Policy document and Google Play Data Safety declaration mapping.
-- [ ] Plan 11.2: Accessibility declaration video script and Play Store copy.
-- [ ] Plan 11.3: Release signing config and Android App Bundle (.aab) generation.
+- [x] Plan 11.1: Privacy Policy document (`PRIVACY_POLICY.md`, `docs/privacy-policy.html`), in-app retention card (`PrivacyCenterScreen.kt`), and Google Play Data Safety mapping (`DATA_SAFETY_MAPPING.md`).
+- [x] Plan 11.2: Accessibility declaration & video script (`ACCESSIBILITY_DECLARATION_AND_VIDEO_SCRIPT.md`) and Play Store listing copy (`PLAY_STORE_LISTING.md`).
+- [x] Plan 11.3: Adaptive vector launcher icons (`ic_launcher*.xml`, removed `MissingApplicationIcon`), externalized signing template (`keystore.properties.example`), and `:app:bundleRelease` `.aab` verification (`4887f40`).
 
 ---
 
 ### Phase 12: Closed Testing and Production Launch
-**Status:** ⬜ Not Started  
+**Status:** ✅ Repo Runbooks & Final QA Complete (Live Closed Test Track & Store Publication Pending External Execution)  
 **Objective:** Execute closed internal testing track, collect telemetry from real test devices, address edge-case UI variations, and finalize store publishing.  
 **Depends on:** Phase 11  
 **Plans:**
-- [ ] Plan 12.1: Closed testing checklist, feedback triage, and bug fixes.
-- [ ] Plan 12.2: Production release checklist and Play Store publication.
+- [x] Plan 12.1: Closed testing checklist (`CLOSED_TESTING_CHECKLIST.md`) and Zero-PII feedback triage runbook (`FEEDBACK_TRIAGE_RUNBOOK.md`).
+- [x] Plan 12.2: Production release checklist & Play Store rollout playbook (`PRODUCTION_LAUNCH_CHECKLIST.md`, `.gsd/phases/12/VERIFICATION.md`).
 
 ---
 
@@ -198,9 +198,9 @@ updated: 2026-10-08T01:20:30Z
 | 8 | Onboarding & Play Disclosure | ✅ | 3/3 | 100% |
 | 9 | Security Hardening | ✅ | 5/5 | 100% |
 | 10 | Testing & Performance | ✅ Automated | 5/5 | 100% Auto (HW Pending) |
-| 11 | Play Release Preparation | 🔄 In Progress | 0/3 | 0% |
-| 12 | Closed Testing & Launch | ⬜ | 0/2 | 0% |
+| 11 | Play Release Preparation | ✅ Repo Assets | 3/3 | 100% Repo (Console/Key Pending) |
+| 12 | Closed Testing & Launch | ✅ Repo Runbooks | 2/2 | 100% Repo (Track/Launch Pending) |
 
 ---
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-18*

@@ -61,10 +61,13 @@
 - [x] Execute Phase 9 Waves 1-5: Security Hardening `high` — 2026-12-06 ✓ 2026-12-11
 - [x] Plan Phase 10: Automated Testing & Performance (Coverage Matrix, Real-Device Protocol, Performance Protocol, Regression Report, Verification Gate, Waves 1-5) `high` — 2026-12-14 ✓ 2026-12-14
 - [x] Execute Phase 10 Waves 1–5 Track A Automated Verification (`86` suites / `412` tests / `0` fail, `assembleDebug`/`assembleRelease`/`lintDebug`/`lintRelease`, `verify-android-env.ps1`, `aapt2`) `high` — 2026-12-14 ✓ 2026-12-16
+- [x] Complete Phase 11 Repo-Scoped Release Assets (`PRIVACY_POLICY.md`, `docs/privacy-policy.html`, `DATA_SAFETY_MAPPING.md`, `ACCESSIBILITY_DECLARATION_AND_VIDEO_SCRIPT.md`, `PLAY_STORE_LISTING.md`, adaptive vector icons, `MissingApplicationIcon` resolved, `:app:bundleRelease` `.aab` built cleanly) `high` — 2026-12-18 ✓ 2026-12-18
+- [x] Complete Phase 12 Repo-Scoped Launch Runbooks & Final QA (`CLOSED_TESTING_CHECKLIST.md`, `FEEDBACK_TRIAGE_RUNBOOK.md`, `PRODUCTION_LAUNCH_CHECKLIST.md`, `87` suites / `413` tests passing offline) `high` — 2026-12-18 ✓ 2026-12-18
 - [ ] Execute physical-device short-video detection (`IG`/`YT`/`FB`), PSS (`dumpsys meminfo`), battery (`batterystats`), and jank (`gfxinfo`) checks on attached Android handset (`vivo V2146` API 33) `high` — 2026-12-14
+- [ ] Provision local upload keystore (`keystore.properties`), host `docs/privacy-policy.html` on public HTTPS, capture Play Store graphics & Unlisted YouTube demo video, run Closed Testing (`12` testers / `14` days if post-Nov-2023 personal account), and publish via staged Play Console rollout `high` — 2026-12-18
 - [ ] Explore subtle drag/snap interaction for floating pill without interfering with host app gestures `medium` — 2026-10-08
 - [ ] Investigate localized short-form time estimation models for reclaimed time profile metrics `low` — 2026-10-08
 
 ---
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-18*
