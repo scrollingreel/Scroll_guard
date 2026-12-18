@@ -54,6 +54,11 @@ class ReleaseBuildConfigAuditTest {
         assertTrue(content.contains("isDebuggable = false"))
         assertTrue(content.contains("isMinifyEnabled = true"))
         assertTrue(content.contains("isShrinkResources = true"))
+        assertFalse(
+            "MissingApplicationIcon must no longer be suppressed now that adaptive launcher icons ship",
+            content.contains("MissingApplicationIcon")
+        )
+        assertTrue(resolveRepoFile("keystore.properties.example").exists())
     }
 
     @Test

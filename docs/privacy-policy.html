@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ScrollGuard</title>
+  <style>
+    :root {
+      --bg: #0A0E17;
+      --surface: #131B2E;
+      --border: #334155;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #8B5CF6;
+      --mint: #10B981;
+      --warn: #F59E0B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    h1, h2, h3 { color: var(--text); margin-top: 1.5em; }
+    h1 { margin-top: 0; font-size: 1.9rem; }
+    h2 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    code {
+      background: #1E293B;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #E2E8F0;
+      font-size: 0.9em;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--mint);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .notice {
+      background: rgba(139, 92, 246, 0.12);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge">100% On-Device &amp; Zero INTERNET Permission</div>
+    <h1>Privacy Policy — ScrollGuard</h1>
+    <p>
+      <strong>Effective Date:</strong> December 16, 2026<br />
+      <strong>Application ID:</strong> <code>com.scrollguard.android</code><br />
+      <strong>Developer / Entity Name:</strong> [DEVELOPER ENTITY NAME — Replace Before Publishing]<br />
+      <strong>Privacy Contact:</strong> [PRIVACY CONTACT EMAIL — Replace Before Publishing]
+    </p>
+
+    <div class="notice">
+      <p style="margin: 0;">
+        ScrollGuard does <strong>not</strong> declare <code>android.permission.INTERNET</code>, contains zero analytics or advertising SDKs, and never transmits any personal data off your device.
+      </p>
+    </div>
+
+    <h2>1. Purpose &amp; Offline Guarantee</h2>
+    <p>
+      ScrollGuard is a digital wellbeing utility helping users track and manage daily short-form video consumption in Instagram Reels, YouTube Shorts, and Facebook Reels. All processing, usage storage, preference limits, and intervention overlays execute strictly inside your Android device's private storage.
+    </p>
+
+    <h2>2. AccessibilityService API Usage &amp; Boundaries</h2>
+    <p>
+      ScrollGuard provides an optional <code>AccessibilityService</code> (<code>android:isAccessibilityTool="false"</code>) gated behind explicit in-app Prominent Disclosure and affirmative user consent prior to opening Android Accessibility Settings.
+    </p>
+    <ul>
+      <li><strong>Strict Package Scoping:</strong> Only <code>com.instagram.android</code>, <code>com.google.android.youtube</code>, and <code>com.facebook.katana</code> are declared and routed.</li>
+      <li><strong>Disabled Privileged Capabilities:</strong> Gestures (<code>canPerformGestures="false"</code>), screen capture (<code>canTakeScreenshot="false"</code>), and key filtering (<code>canRequestFilterKeyEvents="false"</code>) are disabled.</li>
+      <li><strong>Ephemeral Structural Inspection Only:</strong> Only layout node view IDs, class names, scrollability, visibility booleans, hierarchy depth, and non-PII container hashes are inspected transiently in memory to identify short-video surfaces.</li>
+      <li><strong>Never Accessed or Stored:</strong> Post captions, comments, usernames, direct messages, passwords, keystrokes, audio/video streams, screenshots, and URLs are never collected or saved.</li>
+    </ul>
+
+    <h2>3. Local Storage, Backups &amp; Retention</h2>
+    <ul>
+      <li><strong>Local SQLite (Room):</strong> Records normalized count metrics (<code>usage_events</code>, <code>daily_stats</code>, <code>streaks</code>) strictly on-device. Raw <code>usage_events</code> rows older than 30 days are pruned automatically.</li>
+      <li><strong>Local Preferences (DataStore):</strong> Stores numerical daily limits, onboarding state, consent boolean, and opt-in diagnostic toggle locally.</li>
+      <li><strong>Cloud Backup Disabled:</strong> Manifest configures <code>android:allowBackup="false"</code> with explicit <code>data_extraction_rules.xml</code> and <code>backup_rules.xml</code> exclusions covering databases, files, shared preferences, and root storage.</li>
+      <li><strong>Permanent Deletion:</strong> Users may wipe all stored usage history anytime via <strong>Settings &gt; Data Management &gt; Clear History</strong> (with SQLite <code>VACUUM</code> compaction).</li>
+    </ul>
+
+    <h2>4. Revoking Consent</h2>
+    <p>
+      Users may revoke consent anytime via <strong>Settings &gt; Privacy Center</strong>, which immediately halts monitoring, clears active overlays, and resets detector baselines. Android requires users to manually switch off the OS Accessibility setting via the provided Android Settings shortcut.
+    </p>
+
+    <h2>5. Contact</h2>
+    <p>
+      Privacy questions may be sent to <strong>[PRIVACY CONTACT EMAIL — Replace Before Publishing]</strong>.
+    </p>
+  </main>
+</body>
+</html>

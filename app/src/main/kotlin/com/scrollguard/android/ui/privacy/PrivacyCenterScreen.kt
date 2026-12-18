@@ -344,6 +344,27 @@ fun PrivacyCenterContent(
                 }
             }
 
+            Spacer(modifier = Modifier.height(spacing.medium))
+
+            // Card 7: In-App Privacy Policy & Retention Disclosure (NFR-07)
+            PrivacySectionCard(
+                title = "Privacy Policy & Retention",
+                accentColor = colors.primary
+            ) {
+                Text(
+                    text = "ScrollGuard operates 100% on-device with zero analytics SDKs, zero cloud servers, and Android cloud backup disabled.",
+                    style = typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(spacing.small))
+                Text(
+                    text = "• Detailed session event logs automatically prune after 30 days\n• Daily counts and streak history stay on-device until you clear them\n• Clear History wipes local database rows and compacts storage\n• ScrollGuard ships zero advertising IDs or third-party trackers",
+                    style = typography.labelMedium,
+                    color = colors.textMuted,
+                    lineHeight = 20.sp
+                )
+            }
+
             Spacer(modifier = Modifier.height(spacing.large))
         }
 

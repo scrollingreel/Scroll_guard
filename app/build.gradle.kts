@@ -99,7 +99,7 @@ android {
 
     lint {
         abortOnError = true
-        disable += listOf("PropertyEscape", "MissingApplicationIcon")
+        disable += listOf("PropertyEscape")
     }
 
     packaging {

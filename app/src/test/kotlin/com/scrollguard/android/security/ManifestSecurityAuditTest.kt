@@ -95,6 +95,16 @@ class ManifestSecurityAuditTest {
                 "@xml/backup_rules",
                 androidAttr(appElem, "fullBackupContent")
             )
+            assertEquals(
+                "[$label] android:icon must reference @mipmap/ic_launcher for Play Store readiness",
+                "@mipmap/ic_launcher",
+                androidAttr(appElem, "icon")
+            )
+            assertEquals(
+                "[$label] android:roundIcon must reference @mipmap/ic_launcher_round",
+                "@mipmap/ic_launcher_round",
+                androidAttr(appElem, "roundIcon")
+            )
 
             val isRelease = label == "release-merged"
             val children = appElem.childNodes

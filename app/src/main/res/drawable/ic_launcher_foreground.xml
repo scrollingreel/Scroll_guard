@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle inner violet glow -->
+    <path
+        android:fillColor="#1F8B5CF6"
+        android:pathData="M54,28 L77,37 L77,57 C77,70 65,78.5 54,82 C43,78.5 31,70 31,57 L31,37 Z" />
+    <!-- Primary ScrollGuard shield border (keeps inside 66dp adaptive safe zone) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8B5CF6"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,28 L77,37 L77,57 C77,70 65,78.5 54,82 C43,78.5 31,70 31,57 L31,37 Z" />
+    <!-- Emerald Mint mindful checkmark emblem -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#10B981"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M43,54.5 L51,62.5 L66,46.5" />
+</vector>
