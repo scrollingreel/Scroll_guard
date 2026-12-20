@@ -47,24 +47,30 @@ object ScrollBuddyMoodResolver {
     }
 
     /**
-     * Returns the pastel accent token matching [mood] on dark-first slate surfaces.
+     * Returns the pastel glass accent token matching [mood] on dark midnight-indigo surfaces.
+     *
+     * - 0–49% (FRESH): Mint
+     * - 50–69% (OKAY): Lavender
+     * - 70–84% (GETTING_TIRED): Soft amber
+     * - 85–99% (VERY_TIRED): Warm coral
+     * - 100%+ (RESTING): Muted violet
      */
     fun accentColor(mood: ScrollBuddyMood, colors: ScrollGuardColors): Color = when (mood) {
         ScrollBuddyMood.FRESH -> colors.successLight
-        ScrollBuddyMood.OKAY -> colors.infoBlue
+        ScrollBuddyMood.OKAY -> colors.lavender
         ScrollBuddyMood.GETTING_TIRED -> colors.softYellow
         ScrollBuddyMood.VERY_TIRED -> colors.softCoral
-        ScrollBuddyMood.RESTING -> colors.lavender
+        ScrollBuddyMood.RESTING -> colors.primaryLight
     }
 
     /**
-     * Resolves a calm dark-surface border tint for floating overlays and badges.
+     * Resolves a delicate luminous border tint for frosted-glass overlays and cards.
      */
     fun borderColor(mood: ScrollBuddyMood, colors: ScrollGuardColors): Color = when (mood) {
-        ScrollBuddyMood.FRESH -> colors.pillBorder
-        ScrollBuddyMood.OKAY -> colors.infoBlue.copy(alpha = 0.55f)
+        ScrollBuddyMood.FRESH -> colors.successLight.copy(alpha = 0.55f)
+        ScrollBuddyMood.OKAY -> colors.lavender.copy(alpha = 0.60f)
         ScrollBuddyMood.GETTING_TIRED -> colors.softYellow.copy(alpha = 0.65f)
-        ScrollBuddyMood.VERY_TIRED -> colors.softCoral.copy(alpha = 0.80f)
-        ScrollBuddyMood.RESTING -> colors.lavender.copy(alpha = 0.80f)
+        ScrollBuddyMood.VERY_TIRED -> colors.softCoral.copy(alpha = 0.78f)
+        ScrollBuddyMood.RESTING -> colors.primaryLight.copy(alpha = 0.78f)
     }
 }

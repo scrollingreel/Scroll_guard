@@ -42,8 +42,8 @@ class ProminentDisclosureScreenTest {
 
         composeRule.onNodeWithText("Accessibility Permission").assertIsDisplayed()
         composeRule.onNodeWithText("Why ScrollGuard Needs Accessibility").assertIsDisplayed()
-        composeRule.onNodeWithText("What We Access").assertIsDisplayed()
-        composeRule.onNodeWithText("What We NEVER Access").assertIsDisplayed()
+        composeRule.onNodeWithText("What We Access").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("What We NEVER Access").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("100% On-Device Privacy Guarantee").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Not Now / Decline").performScrollTo().performClick()

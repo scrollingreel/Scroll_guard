@@ -40,10 +40,15 @@ import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
 import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
 import com.scrollguard.core.designsystem.component.BarChartEntry
 import com.scrollguard.core.designsystem.component.DonutSlice
+import com.scrollguard.core.designsystem.component.GlassBackdrop
+import com.scrollguard.core.designsystem.component.GlassCard
+import com.scrollguard.core.designsystem.component.GlassStatusBadge
+import com.scrollguard.core.designsystem.component.GlassSurface
 import com.scrollguard.core.designsystem.component.MetricCard
 import com.scrollguard.core.designsystem.component.MetricCardData
 import com.scrollguard.core.designsystem.component.PlatformShareDonut
 import com.scrollguard.core.designsystem.component.UsageBarChart
+import com.scrollguard.core.designsystem.theme.PillShape
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 import com.scrollguard.core.domain.model.DailyUsageSummary
@@ -86,16 +91,14 @@ fun AnalyticsContent(
     modifier: Modifier = Modifier
 ) {
     val colors = ScrollGuardTheme.colors
-    val shapes = ScrollGuardTheme.shapes
     val spacing = ScrollGuardTheme.spacing
     val typography = ScrollGuardTheme.typography
     val scrollState = rememberScrollState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .testTag("AnalyticsScreen")
+    GlassBackdrop(
+        modifier = modifier.testTag("AnalyticsScreen"),
+        topOrbColor = colors.primary,
+        bottomOrbColor = colors.lavender
     ) {
         Column(
             modifier = Modifier
@@ -109,7 +112,7 @@ fun AnalyticsContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Analytics",
                         style = typography.titleLarge,
@@ -123,7 +126,7 @@ fun AnalyticsContent(
                     )
                 }
 
-                // Time Range Segmented Control
+                // Time Range Frosted Segmented Control
                 TimeRangeSelector(
                     selectedRange = uiState.selectedRange,
                     onRangeSelected = onSelectRange
@@ -133,7 +136,7 @@ fun AnalyticsContent(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             if (uiState.isEmpty) {
-                // Friendly ScrollBuddy Empty State for New Users
+                // Friendly ScrollBuddy Glass Empty State for New Users
                 CuteEmptyState(
                     title = "No usage history yet",
                     description = "Start watching short videos to see your daily consumption patterns, peak times, and platform breakdown here.",
@@ -154,34 +157,35 @@ fun AnalyticsContent(
                 } else {
                     ScrollBuddyMood.FRESH
                 }
+                val avgAccent = ScrollBuddyMoodResolver.accentColor(avgMood, colors)
 
-                // ScrollBuddy Summary Reaction Row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shapes.card)
-                        .background(colors.surface)
-                        .glassmorphicBorder(shape = shapes.card)
-                        .padding(horizontal = spacing.medium, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                // ScrollBuddy Summary Reaction Glass Card
+                GlassCard(
+                    accentTint = avgAccent,
+                    contentPadding = 14.dp
                 ) {
-                    ScrollBuddy(mood = avgMood, size = 40.dp, showAura = true)
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Period Mood: ${avgMood.moodLabel}",
-                            style = typography.titleMedium,
-                            color = colors.textPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp
-                        )
-                        Text(
-                            text = avgMood.message,
-                            style = typography.labelMedium,
-                            color = colors.textSecondary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        ScrollBuddy(mood = avgMood, size = 42.dp, showAura = true)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Period Mood: ${avgMood.moodLabel}",
+                                style = typography.titleMedium,
+                                color = colors.textPrimary,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 15.sp
+                            )
+                            Text(
+                                text = avgMood.message,
+                                style = typography.labelMedium,
+                                color = colors.textSecondary
+                            )
+                        }
+                        MoodMessage(mood = avgMood, textOverride = avgMood.badgeLabel)
                     }
-                    MoodMessage(mood = avgMood, textOverride = avgMood.badgeLabel)
                 }
 
                 Spacer(modifier = Modifier.height(spacing.medium))
@@ -220,57 +224,45 @@ fun AnalyticsContent(
 
                 Spacer(modifier = Modifier.height(spacing.medium))
 
-                // Daily Consumption Bar Chart Card
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shapes.card)
-                        .background(colors.surface)
-                        .glassmorphicBorder(shape = shapes.card)
-                        .padding(spacing.medium)
-                        .testTag("DailyTrendChartCard")
+                // Daily Consumption Bar Chart Glass Card
+                GlassCard(
+                    modifier = Modifier.testTag("DailyTrendChartCard"),
+                    shape = ScrollGuardTheme.shapes.largeCard,
+                    contentPadding = spacing.medium
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "DAILY CONSUMPTION TREND",
-                                color = colors.textSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.sp
-                            )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "DAILY CONSUMPTION TREND",
+                            color = colors.textSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 1.sp
+                        )
 
-                            Text(
-                                text = "Tap bar to inspect",
-                                color = colors.textMuted,
-                                fontSize = 11.sp
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(spacing.small))
-
-                        val effectiveDailyLimit = if (uiState.limits.globalLimitEnabled) {
-                            uiState.limits.globalLimitCount
-                        } else {
-                            uiState.limits.instagramLimit + uiState.limits.youtubeLimit + uiState.limits.facebookLimit
-                        }
-
-                        val barEntries = remember(uiState.chartData) {
-                            uiState.chartData.map { BarChartEntry(it.dateKey, it.totalCount) }
-                        }
-
-                        UsageBarChart(
-                            data = barEntries,
-                            dailyLimit = effectiveDailyLimit,
-                            selectedIndex = uiState.selectedDayIndex,
-                            onBarSelected = { index, _ -> onSelectBar(index, uiState.chartData[index]) },
-                            height = 200.dp
+                        GlassStatusBadge(
+                            label = "Tap bar",
+                            accentColor = colors.primaryLight,
+                            showDot = false
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(spacing.small))
+
+                    val barEntries = remember(uiState.chartData) {
+                        uiState.chartData.map { BarChartEntry(it.dateKey, it.totalCount) }
+                    }
+
+                    UsageBarChart(
+                        data = barEntries,
+                        dailyLimit = effectiveDailyLimit,
+                        selectedIndex = uiState.selectedDayIndex,
+                        onBarSelected = { index, _ -> onSelectBar(index, uiState.chartData[index]) },
+                        height = 200.dp
+                    )
                 }
 
                 // Selected Day Deep-Dive Inspection Card
@@ -290,53 +282,43 @@ fun AnalyticsContent(
 
                 Spacer(modifier = Modifier.height(spacing.medium))
 
-                // Platform Distribution Donut Card
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(shapes.card)
-                        .background(colors.surface)
-                        .glassmorphicBorder(shape = shapes.card)
-                        .padding(spacing.medium)
-                        .testTag("PlatformDistributionCard")
+                // Platform Distribution Donut Glass Card
+                GlassCard(
+                    modifier = Modifier.testTag("PlatformDistributionCard"),
+                    shape = ScrollGuardTheme.shapes.largeCard,
+                    contentPadding = spacing.medium
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "PLATFORM DISTRIBUTION",
-                            color = colors.textSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.sp
-                        )
+                    Text(
+                        text = "PLATFORM DISTRIBUTION",
+                        color = colors.textSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.sp
+                    )
 
-                        Spacer(modifier = Modifier.height(spacing.medium))
+                    Spacer(modifier = Modifier.height(spacing.medium))
 
-                        val donutSlices = remember(uiState.platformBreakdown) {
-                            listOf(
-                                DonutSlice("Instagram", uiState.platformBreakdown[ShortVideoApp.INSTAGRAM] ?: 0, Color(0xFFE1306C)),
-                                DonutSlice("YouTube", uiState.platformBreakdown[ShortVideoApp.YOUTUBE] ?: 0, Color(0xFFFF0000)),
-                                DonutSlice("Facebook", uiState.platformBreakdown[ShortVideoApp.FACEBOOK] ?: 0, Color(0xFF1877F2))
-                            )
-                        }
-
-                        PlatformShareDonut(
-                            slices = donutSlices
+                    val donutSlices = remember(uiState.platformBreakdown) {
+                        listOf(
+                            DonutSlice("Instagram", uiState.platformBreakdown[ShortVideoApp.INSTAGRAM] ?: 0, Color(0xFFE1306C)),
+                            DonutSlice("YouTube", uiState.platformBreakdown[ShortVideoApp.YOUTUBE] ?: 0, Color(0xFFFF0000)),
+                            DonutSlice("Facebook", uiState.platformBreakdown[ShortVideoApp.FACEBOOK] ?: 0, Color(0xFF1877F2))
                         )
                     }
+
+                    PlatformShareDonut(
+                        slices = donutSlices
+                    )
                 }
 
-                // Peak Day Insight Card
+                // Peak Day Insight Glass Card
                 uiState.peakDay?.let { peak ->
                     Spacer(modifier = Modifier.height(spacing.medium))
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(shapes.card)
-                            .background(colors.surface)
-                            .glassmorphicBorder(shape = shapes.card)
-                            .padding(spacing.medium)
-                            .testTag("PeakDayCard")
+                    GlassCard(
+                        modifier = Modifier.testTag("PeakDayCard"),
+                        accentTint = colors.warning,
+                        contentPadding = spacing.medium
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -344,12 +326,17 @@ fun AnalyticsContent(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(colors.warning.copy(alpha = 0.15f)),
+                                    .background(colors.warning.copy(alpha = 0.16f))
+                                    .glassmorphicBorder(
+                                        shape = CircleShape,
+                                        startColor = colors.warning.copy(alpha = 0.55f),
+                                        endColor = colors.warning.copy(alpha = 0.18f)
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = "⚡", fontSize = 16.sp)
+                                Text(text = "⚡", fontSize = 18.sp)
                             }
 
                             Column {
@@ -368,9 +355,9 @@ fun AnalyticsContent(
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(spacing.large))
             }
+
+            Spacer(modifier = Modifier.height(96.dp))
         }
     }
 }
@@ -383,30 +370,32 @@ private fun TimeRangeSelector(
     val colors = ScrollGuardTheme.colors
     val spacing = ScrollGuardTheme.spacing
 
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(colors.surfaceContainerHighest)
-            .padding(2.dp)
-            .testTag("TimeRangeSelector")
+    GlassSurface(
+        modifier = Modifier.testTag("TimeRangeSelector"),
+        shape = PillShape,
+        contentPadding = 3.dp
     ) {
-        AnalyticsTimeRange.entries.forEach { range ->
-            val isSelected = range == selectedRange
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(percent = 50))
-                    .background(if (isSelected) colors.primary else Color.Transparent)
-                    .clickable { onRangeSelected(range) }
-                    .padding(horizontal = spacing.medium, vertical = 6.dp)
-                    .testTag("RangeButton_${range.name}"),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = range.label,
-                    color = if (isSelected) colors.textPrimary else colors.textMuted,
-                    fontSize = 12.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AnalyticsTimeRange.entries.forEach { range ->
+                val isSelected = range == selectedRange
+                Box(
+                    modifier = Modifier
+                        .clip(PillShape)
+                        .background(
+                            if (isSelected) colors.primary.copy(alpha = 0.88f) else Color.Transparent
+                        )
+                        .clickable { onRangeSelected(range) }
+                        .padding(horizontal = spacing.medium, vertical = 6.dp)
+                        .testTag("RangeButton_${range.name}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = range.label,
+                        color = if (isSelected) Color.White else colors.textMuted,
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                }
             }
         }
     }
@@ -418,61 +407,56 @@ private fun SelectedDayCard(
     onDismiss: () -> Unit
 ) {
     val colors = ScrollGuardTheme.colors
-    val shapes = ScrollGuardTheme.shapes
     val spacing = ScrollGuardTheme.spacing
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shapes.card)
-            .background(colors.surfaceVariant)
-            .glassmorphicBorder(shape = shapes.card)
-            .padding(spacing.medium)
-            .testTag("SelectedDayDetailCard")
+    GlassCard(
+        modifier = Modifier.testTag("SelectedDayDetailCard"),
+        accentTint = colors.primaryLight,
+        contentPadding = spacing.medium
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = formatFullDate(day.dateKey),
-                    color = colors.textPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = formatFullDate(day.dateKey),
+                color = colors.textPrimary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
 
-                Text(
-                    text = "${day.totalCount} total videos",
-                    color = colors.primary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            GlassStatusBadge(
+                label = "${day.totalCount} total videos",
+                accentColor = colors.primaryLight,
+                showDot = false
+            )
+        }
 
-            Spacer(modifier = Modifier.height(spacing.small))
+        Spacer(modifier = Modifier.height(spacing.small))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Instagram: ${day.instagramCount}",
-                    color = Color(0xFFE1306C),
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = "YouTube: ${day.youtubeCount}",
-                    color = Color(0xFFFF0000),
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = "Facebook: ${day.facebookCount}",
-                    color = Color(0xFF1877F2),
-                    fontSize = 12.sp
-                )
-            }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.small)
+        ) {
+            Text(
+                text = "IG: ${day.instagramCount}",
+                color = Color(0xFFF472B6),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = "YT: ${day.youtubeCount}",
+                color = Color(0xFFFB7185),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = "FB: ${day.facebookCount}",
+                color = Color(0xFF60A5FA),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }

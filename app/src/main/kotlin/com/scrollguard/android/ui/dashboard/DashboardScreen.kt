@@ -1,6 +1,5 @@
 package com.scrollguard.android.ui.dashboard
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -37,11 +33,14 @@ import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
 import com.scrollguard.core.designsystem.buddy.WellbeingGreeting
 import com.scrollguard.core.designsystem.component.AppUsageCard
 import com.scrollguard.core.designsystem.component.AppUsageData
+import com.scrollguard.core.designsystem.component.GlassBackdrop
+import com.scrollguard.core.designsystem.component.GlassCard
+import com.scrollguard.core.designsystem.component.GlassSectionHeader
+import com.scrollguard.core.designsystem.component.GlassStatusBadge
 import com.scrollguard.core.designsystem.component.MetricCard
 import com.scrollguard.core.designsystem.component.MetricCardData
 import com.scrollguard.core.designsystem.component.UsageProgressRing
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
-import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 import com.scrollguard.core.domain.model.ShortVideoApp
 
 /**
@@ -86,11 +85,13 @@ fun DashboardContent(
     val typography = ScrollGuardTheme.typography
     val scrollState = rememberScrollState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .testTag("DashboardScreen")
+    val mood = uiState.buddyMood
+    val moodAccent = ScrollBuddyMoodResolver.accentColor(mood, colors)
+
+    GlassBackdrop(
+        modifier = modifier.testTag("DashboardScreen"),
+        topOrbColor = moodAccent,
+        bottomOrbColor = colors.lavender
     ) {
         Column(
             modifier = Modifier
@@ -98,121 +99,101 @@ fun DashboardContent(
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.medium, vertical = spacing.large)
         ) {
-            val mood = uiState.buddyMood
-            val moodAccent = ScrollBuddyMoodResolver.accentColor(mood, colors)
-
             // Header Section with ScrollBuddy Greeting
             WellbeingGreeting(
                 mood = mood,
                 subtitle = "Today's digital wellbeing overview",
                 trailingBadge = if (uiState.streak.currentStreakDays > 0) {
                     {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(percent = 50))
-                                .background(colors.success.copy(alpha = 0.15f))
-                                .glassmorphicBorder(shape = RoundedCornerShape(percent = 50))
-                                .padding(horizontal = spacing.small, vertical = 4.dp)
-                                .testTag("StreakBadge")
-                        ) {
-                            Text(
-                                text = "${uiState.streak.currentStreakDays}d streak",
-                                color = colors.successLight,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        GlassStatusBadge(
+                            label = "${uiState.streak.currentStreakDays}d streak",
+                            accentColor = colors.successLight,
+                            modifier = Modifier.testTag("StreakBadge")
+                        )
                     }
                 } else null
             )
 
             Spacer(modifier = Modifier.height(spacing.medium))
 
-            // Hero Quota Consumption Card with Soft Radial Mood Glow
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shapes.largeCard)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                moodAccent.copy(alpha = 0.10f),
-                                colors.surface
-                            )
-                        )
-                    )
-                    .glassmorphicBorder(shape = shapes.largeCard)
-                    .padding(spacing.large)
-                    .testTag("HeroQuotaCard"),
-                contentAlignment = Alignment.Center
+            // Hero Frosted-Glass Quota Consumption Card
+            GlassCard(
+                modifier = Modifier.testTag("HeroQuotaCard"),
+                shape = shapes.largeCard,
+                accentTint = moodAccent,
+                contentPadding = spacing.large,
+                elevation = 10.dp
             ) {
-                SoftAmbientGlow(
-                    color = moodAccent,
-                    size = 220.dp,
-                    alpha = 0.12f
-                )
-
-                Column(
+                Box(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = if (uiState.limits.globalLimitEnabled) "GLOBAL DAILY QUOTA" else "TOTAL DAILY CONSUMPTION",
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp
+                    SoftAmbientGlow(
+                        color = moodAccent,
+                        size = 220.dp,
+                        alpha = 0.14f
                     )
 
-                    Spacer(modifier = Modifier.height(spacing.medium))
-
-                    UsageProgressRing(
-                        progress = uiState.overallProgress,
-                        size = 160.dp,
-                        strokeWidth = 12.dp,
-                        accentColorOverride = moodAccent,
-                        modifier = Modifier.testTag("UsageProgressRing")
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            ScrollBuddy(
-                                mood = mood,
-                                size = 34.dp,
-                                showAura = false,
-                                animateEntrance = true
-                            )
-                            Text(
-                                text = "${uiState.totalWatched}",
-                                style = typography.heroStatistic,
-                                color = colors.textPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "of ${uiState.effectiveTargetLimit}",
-                                style = typography.labelMedium,
-                                color = colors.textMuted
-                            )
+                        GlassStatusBadge(
+                            label = if (uiState.limits.globalLimitEnabled) "GLOBAL DAILY QUOTA" else "TOTAL DAILY CONSUMPTION",
+                            accentColor = colors.lavender,
+                            showDot = false
+                        )
+
+                        Spacer(modifier = Modifier.height(spacing.medium))
+
+                        UsageProgressRing(
+                            progress = uiState.overallProgress,
+                            size = 168.dp,
+                            strokeWidth = 12.dp,
+                            accentColorOverride = moodAccent,
+                            modifier = Modifier.testTag("UsageProgressRing")
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                ScrollBuddy(
+                                    mood = mood,
+                                    size = 38.dp,
+                                    showAura = false,
+                                    animateEntrance = true
+                                )
+                                Text(
+                                    text = "${uiState.totalWatched}",
+                                    style = typography.heroStatistic,
+                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "of ${uiState.effectiveTargetLimit}",
+                                    style = typography.labelMedium,
+                                    color = colors.textMuted
+                                )
+                            }
                         }
+
+                        Spacer(modifier = Modifier.height(spacing.medium))
+
+                        MoodMessage(mood = mood)
+
+                        Spacer(modifier = Modifier.height(spacing.small))
+
+                        val statusHeadline = when {
+                            uiState.isAnyLimitExceeded -> "Daily limit reached. Take a mindful break."
+                            uiState.overallProgress >= 0.8f -> "Approaching daily threshold."
+                            else -> "${uiState.remainingAllowance} reels remaining today"
+                        }
+
+                        Text(
+                            text = statusHeadline,
+                            color = colors.textSecondary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
                     }
-
-                    Spacer(modifier = Modifier.height(spacing.medium))
-
-                    MoodMessage(mood = mood)
-
-                    Spacer(modifier = Modifier.height(spacing.small))
-
-                    val statusHeadline = when {
-                        uiState.isAnyLimitExceeded -> "Daily limit reached. Take a mindful break."
-                        uiState.overallProgress >= 0.8f -> "Approaching daily threshold."
-                        else -> "${uiState.remainingAllowance} reels remaining today"
-                    }
-
-                    Text(
-                        text = statusHeadline,
-                        color = colors.textSecondary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center
-                    )
                 }
             }
 
@@ -250,27 +231,13 @@ fun DashboardContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(spacing.large))
+            Spacer(modifier = Modifier.height(96.dp))
 
             // Platform Quotas Breakdown Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Platforms",
-                    style = typography.titleMedium,
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    text = "Tap to adjust limit",
-                    style = typography.labelMedium,
-                    color = colors.textMuted
-                )
-            }
+            GlassSectionHeader(
+                title = "Platforms",
+                trailingText = "Tap to adjust limit"
+            )
 
             Spacer(modifier = Modifier.height(spacing.small))
 
@@ -313,7 +280,7 @@ fun DashboardContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(spacing.large))
+            Spacer(modifier = Modifier.height(96.dp))
 
             // System Operational Status Card
             ServiceStatusCard(
@@ -333,7 +300,7 @@ fun DashboardContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(spacing.large))
+            Spacer(modifier = Modifier.height(96.dp))
         }
 
         // Quick Limit Adjustment Modal Dialog

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.pointerInput
@@ -179,38 +180,45 @@ fun UsageBarChart(
 
                 val isSelected = i == effectiveSelectedIndex
 
-                // Determine bar color
-                val barColor = when {
-                    dailyLimit != null && item.count >= dailyLimit -> colors.error
-                    dailyLimit != null && item.count >= (dailyLimit * 0.8f) -> colors.warning
-                    else -> colors.primary
+                // Determine pastel bar colors
+                val (barTopColor, barBottomColor) = when {
+                    dailyLimit != null && item.count >= dailyLimit -> colors.softCoral to colors.error.copy(alpha = 0.65f)
+                    dailyLimit != null && item.count >= (dailyLimit * 0.8f) -> colors.softYellow to colors.warning.copy(alpha = 0.65f)
+                    else -> colors.lavender to colors.primary.copy(alpha = 0.72f)
                 }
 
-                // Draw background slot track
+                // Draw frosted background slot track
                 drawRoundRect(
-                    color = colors.surfaceContainerHighest.copy(alpha = 0.25f),
+                    color = Color.White.copy(alpha = 0.06f),
                     topLeft = Offset(barLeft, topPadding),
                     size = Size(barWidth, chartHeight),
-                    cornerRadius = cornerRadius
+                    cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                 )
 
-                // Draw active bar
+                // Draw active pastel gradient bar
                 if (barHeight > 0f) {
-                    val activeColor = if (isSelected) barColor else barColor.copy(alpha = 0.85f)
+                    val alphaScale = if (isSelected) 1.0f else 0.86f
                     drawRoundRect(
-                        color = activeColor,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                barTopColor.copy(alpha = alphaScale),
+                                barBottomColor.copy(alpha = alphaScale)
+                            ),
+                            startY = barTop,
+                            endY = barTop + barHeight
+                        ),
                         topLeft = Offset(barLeft, barTop),
                         size = Size(barWidth, barHeight),
-                        cornerRadius = cornerRadius
+                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                     )
 
-                    // Draw selection highlight cap
+                    // Draw subtle luminous highlight cap on selected bar
                     if (isSelected) {
                         drawRoundRect(
-                            color = colors.textPrimary,
+                            color = Color.White.copy(alpha = 0.90f),
                             topLeft = Offset(barLeft, barTop),
                             size = Size(barWidth, 3.dp.toPx()),
-                            cornerRadius = cornerRadius
+                            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                         )
                     }
                 }

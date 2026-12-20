@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,14 +46,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.scrollguard.android.ui.status.ServiceStatusCard
 import com.scrollguard.core.designsystem.buddy.ScrollBuddy
 import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.component.GlassBackdrop
+import com.scrollguard.core.designsystem.component.GlassCard
+import com.scrollguard.core.designsystem.component.GlassStatusBadge
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.component.ScrollGuardDialog
-import com.scrollguard.core.designsystem.theme.CardShape
-import com.scrollguard.core.designsystem.theme.DimensionTokens
-import com.scrollguard.core.designsystem.theme.PillShape
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
-import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 import com.scrollguard.core.domain.model.ShortVideoApp
 import kotlin.math.roundToInt
 
@@ -122,25 +120,40 @@ fun SettingsContent(
     val typography = ScrollGuardTheme.typography
 
     if (uiState.isLoading) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .testTag("SettingsLoadingState"),
-            contentAlignment = Alignment.Center
+        GlassBackdrop(
+            modifier = modifier.testTag("SettingsLoadingState"),
+            topOrbColor = colors.lavender,
+            bottomOrbColor = colors.primary
         ) {
-            CircularProgressIndicator(color = colors.primary)
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                GlassCard(
+                    modifier = Modifier.padding(horizontal = 48.dp),
+                    contentPadding = 24.dp
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        CircularProgressIndicator(color = colors.primaryLight)
+                        Text(
+                            text = "Loading preferences...",
+                            style = typography.labelMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                }
+            }
         }
         return
     }
 
     val scrollState = rememberScrollState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .testTag("SettingsScreen")
+    GlassBackdrop(
+        modifier = modifier.testTag("SettingsScreen"),
+        topOrbColor = colors.lavender,
+        bottomOrbColor = colors.successLight
     ) {
         Column(
             modifier = Modifier
@@ -169,21 +182,17 @@ fun SettingsContent(
                 }
                 ScrollBuddy(
                     mood = ScrollBuddyMood.OKAY,
-                    size = 40.dp,
+                    size = 42.dp,
                     showAura = true
                 )
             }
 
             if (uiState.feedbackMessage != null) {
                 Spacer(modifier = Modifier.height(spacing.medium))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(CardShape)
-                        .background(colors.success.copy(alpha = 0.15f))
-                        .border(DimensionTokens.BorderThin, colors.success, CardShape)
-                        .padding(spacing.medium)
-                        .testTag("SettingsFeedbackBanner")
+                GlassCard(
+                    accentTint = colors.successLight,
+                    contentPadding = 14.dp,
+                    modifier = Modifier.testTag("SettingsFeedbackBanner")
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -193,7 +202,7 @@ fun SettingsContent(
                         Text(
                             text = uiState.feedbackMessage,
                             style = typography.bodyMedium,
-                            color = colors.success,
+                            color = colors.successLight,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f)
                         )
@@ -209,12 +218,15 @@ fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.large))
 
             // Card 1: Daily Usage Limits
-            SettingsSectionCard(title = "Daily Quotas & Limits") {
+            SettingsSectionCard(
+                title = "Daily Quotas & Limits",
+                accentTint = colors.lavender
+            ) {
                 LimitSliderRow(
                     label = "Instagram Reels",
                     currentValue = uiState.limits.instagramLimit,
                     valueRange = 5f..500f,
-                    accentColor = colors.primary,
+                    accentColor = Color(0xFFF472B6),
                     testTagPrefix = "InstagramLimit",
                     onValueCommitted = { value ->
                         onUpdateAppLimit(ShortVideoApp.INSTAGRAM, value)
@@ -240,7 +252,7 @@ fun SettingsContent(
                     label = "Facebook Reels",
                     currentValue = uiState.limits.facebookLimit,
                     valueRange = 5f..500f,
-                    accentColor = colors.warning,
+                    accentColor = Color(0xFF60A5FA),
                     testTagPrefix = "FacebookLimit",
                     onValueCommitted = { value ->
                         onUpdateAppLimit(ShortVideoApp.FACEBOOK, value)
@@ -248,7 +260,7 @@ fun SettingsContent(
                 )
 
                 Spacer(modifier = Modifier.height(spacing.medium))
-                HorizontalDivider(color = colors.borderSubtle)
+                HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
                 Spacer(modifier = Modifier.height(spacing.medium))
 
                 // Global Daily Limit Toggle
@@ -277,7 +289,8 @@ fun SettingsContent(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = colors.primary
+                            checkedTrackColor = colors.primary,
+                            uncheckedTrackColor = Color.White.copy(alpha = 0.12f)
                         ),
                         modifier = Modifier.testTag("GlobalLimitSwitch")
                     )
@@ -289,7 +302,7 @@ fun SettingsContent(
                         label = "Global Cap Allowance",
                         currentValue = uiState.limits.globalLimitCount,
                         valueRange = 5f..1000f,
-                        accentColor = colors.success,
+                        accentColor = colors.successLight,
                         testTagPrefix = "GlobalLimit",
                         onValueCommitted = { value ->
                             onUpdateGlobalLimit(true, value)
@@ -310,7 +323,10 @@ fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             // Card 3: Privacy & Data Center
-            SettingsSectionCard(title = "Privacy & Data Center") {
+            SettingsSectionCard(
+                title = "Privacy & Data Center",
+                accentTint = colors.successLight
+            ) {
                 Text(
                     text = "Inspect data boundaries, review Prominent Disclosure, or revoke affirmative Accessibility consent.",
                     style = typography.bodyMedium,
@@ -330,7 +346,10 @@ fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             // Card 4: Data Management
-            SettingsSectionCard(title = "Data Management") {
+            SettingsSectionCard(
+                title = "Data Management",
+                accentTint = colors.error
+            ) {
                 Text(
                     text = "Reset daily limits to defaults or permanently wipe all retained local history (events, daily summaries, and streaks). History clearing preserves your configured limits and consent.",
                     style = typography.bodyMedium,
@@ -360,7 +379,10 @@ fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             // Card 5: Diagnostics & About ScrollGuard
-            SettingsSectionCard(title = "About & Diagnostics") {
+            SettingsSectionCard(
+                title = "About & Diagnostics",
+                accentTint = colors.primaryLight
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +406,8 @@ fun SettingsContent(
                         onCheckedChange = onToggleDevMode,
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
-                            checkedTrackColor = colors.primary
+                            checkedTrackColor = colors.primary,
+                            uncheckedTrackColor = Color.White.copy(alpha = 0.12f)
                         ),
                         modifier = Modifier.testTag("DiagnosticDevModeSwitch")
                     )
@@ -403,7 +426,7 @@ fun SettingsContent(
                 }
 
                 Spacer(modifier = Modifier.height(spacing.medium))
-                HorizontalDivider(color = colors.borderSubtle)
+                HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
                 Spacer(modifier = Modifier.height(spacing.medium))
 
                 Row(
@@ -427,22 +450,11 @@ fun SettingsContent(
 
                 Spacer(modifier = Modifier.height(spacing.small))
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(PillShape)
-                        .background(colors.success.copy(alpha = 0.1f))
-                        .border(DimensionTokens.BorderThin, colors.success.copy(alpha = 0.4f), PillShape)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Zero-Internet Offline Architecture Verified",
-                        style = typography.labelSmall,
-                        color = colors.success,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                GlassStatusBadge(
+                    label = "Zero-Internet Offline Architecture Verified",
+                    accentColor = colors.successLight,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(spacing.medium))
 
@@ -456,7 +468,7 @@ fun SettingsContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(spacing.extraLarge))
+            Spacer(modifier = Modifier.height(96.dp))
         }
 
         // Dialogs
@@ -492,29 +504,25 @@ fun SettingsContent(
 private fun SettingsSectionCard(
     title: String,
     modifier: Modifier = Modifier,
+    accentTint: Color? = null,
     content: @Composable () -> Unit
 ) {
     val colors = ScrollGuardTheme.colors
     val spacing = ScrollGuardTheme.spacing
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .glassmorphicBorder(shape = CardShape)
-            .padding(spacing.medium)
+    GlassCard(
+        modifier = modifier,
+        accentTint = accentTint,
+        contentPadding = spacing.medium
     ) {
-        Column {
-            Text(
-                text = title,
-                style = ScrollGuardTheme.typography.titleMedium,
-                color = colors.textPrimary,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = spacing.medium)
-            )
-            content()
-        }
+        Text(
+            text = title,
+            style = ScrollGuardTheme.typography.titleMedium,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = spacing.medium)
+        )
+        content()
     }
 }
 

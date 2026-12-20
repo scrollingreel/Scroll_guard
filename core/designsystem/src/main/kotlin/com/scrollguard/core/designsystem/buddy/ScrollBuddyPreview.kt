@@ -22,7 +22,7 @@ import com.scrollguard.core.designsystem.overlay.DailyLimitBlockingScreen
 import com.scrollguard.core.designsystem.overlay.FloatingCounterPill
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 
-@Preview(name = "ScrollBuddy All Moods", showBackground = true, backgroundColor = 0xFF0A0E17)
+@Preview(name = "ScrollBuddy All Moods", showBackground = true, backgroundColor = 0xFF070B16)
 @Composable
 private fun ScrollBuddyAllMoodsPreview() {
     ScrollGuardTheme {
@@ -65,7 +65,7 @@ private fun ScrollBuddyAllMoodsPreview() {
     }
 }
 
-@Preview(name = "Floating Counter Pills — All Moods", showBackground = true, backgroundColor = 0xFF0A0E17)
+@Preview(name = "Floating Counter Pills — All Moods", showBackground = true, backgroundColor = 0xFF070B16)
 @Composable
 private fun FloatingCounterMoodPillsPreview() {
     ScrollGuardTheme {
@@ -90,7 +90,7 @@ private fun FloatingCounterMoodPillsPreview() {
     }
 }
 
-@Preview(name = "ScrollBuddy Cute Empty State", showBackground = true, backgroundColor = 0xFF0A0E17)
+@Preview(name = "ScrollBuddy Cute Empty State", showBackground = true, backgroundColor = 0xFF070B16)
 @Composable
 private fun CuteEmptyStatePreview() {
     ScrollGuardTheme {
@@ -109,7 +109,7 @@ private fun CuteEmptyStatePreview() {
     }
 }
 
-@Preview(name = "Limit Intervention — Resting ScrollBuddy", showBackground = true, backgroundColor = 0xFF0A0E17)
+@Preview(name = "Limit Intervention — Resting ScrollBuddy", showBackground = true, backgroundColor = 0xFF070B16)
 @Composable
 private fun LimitInterventionRestingPreview() {
     ScrollGuardTheme {

@@ -1,7 +1,6 @@
 package com.scrollguard.android.ui.diagnostic
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,17 +21,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.scrollguard.core.designsystem.component.GlassCard
+import com.scrollguard.core.designsystem.component.GlassStatusBadge
+import com.scrollguard.core.designsystem.component.GlassSurface
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
-import com.scrollguard.core.designsystem.theme.CardShape
-import com.scrollguard.core.designsystem.theme.DimensionTokens
-import com.scrollguard.core.designsystem.theme.PillShape
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 import com.scrollguard.core.domain.model.DetectorHealth
 import com.scrollguard.core.domain.model.ShortVideoApp
 
 /**
- * Compact dashboard card presenting live detector health telemetry across
+ * Compact frosted-glass dashboard card presenting live detector health telemetry across
  * Instagram, YouTube, and Facebook (REQ-08, REQ-17).
  */
 @Composable
@@ -49,99 +48,81 @@ fun DiagnosticCard(
     // Show card if developer mode is enabled or if detection reliability is degraded
     if (!isDevModeEnabled && !hasDegradedDetector) return
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(ScrollGuardTheme.colors.surface)
-            .border(
-                width = DimensionTokens.BorderThin,
-                color = if (hasDegradedDetector) ScrollGuardTheme.colors.warning else ScrollGuardTheme.colors.borderSubtle,
-                shape = CardShape
-            )
-            .padding(16.dp)
+    val colors = ScrollGuardTheme.colors
+    GlassCard(
+        modifier = modifier,
+        accentTint = if (hasDegradedDetector) colors.warningLight else colors.lavender,
+        contentPadding = 16.dp
     ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Detector Telemetry",
-                    style = ScrollGuardTheme.typography.titleMedium,
-                    color = ScrollGuardTheme.colors.textPrimary,
-                    fontWeight = FontWeight.SemiBold
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Detector Telemetry",
+                style = ScrollGuardTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
 
-                if (isDevModeEnabled) {
-                    Box(
-                        modifier = Modifier
-                            .clip(PillShape)
-                            .background(ScrollGuardTheme.colors.primary.copy(alpha = 0.15f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "DEV MODE",
-                            style = ScrollGuardTheme.typography.labelSmall,
-                            color = ScrollGuardTheme.colors.primary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Platform Health Badges
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PlatformHealthBadge(
-                    appName = "Instagram",
-                    health = healthMap[ShortVideoApp.INSTAGRAM] ?: DetectorHealth.Unknown,
-                    modifier = Modifier.weight(1f)
-                )
-                PlatformHealthBadge(
-                    appName = "YouTube",
-                    health = healthMap[ShortVideoApp.YOUTUBE] ?: DetectorHealth.Unknown,
-                    modifier = Modifier.weight(1f)
-                )
-                PlatformHealthBadge(
-                    appName = "Facebook",
-                    health = healthMap[ShortVideoApp.FACEBOOK] ?: DetectorHealth.Unknown,
-                    modifier = Modifier.weight(1f)
+            if (isDevModeEnabled) {
+                GlassStatusBadge(
+                    label = "DEV MODE",
+                    accentColor = colors.lavender,
+                    showDot = true
                 )
             }
+        }
 
-            if (hasDegradedDetector) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(CardShape)
-                        .background(ScrollGuardTheme.colors.warning.copy(alpha = 0.12f))
-                        .padding(10.dp)
-                ) {
-                    Text(
-                        text = "Detection Notice: Layout shifts detected in one or more apps. ScrollGuard fails safe without false over-counting.",
-                        style = ScrollGuardTheme.typography.bodyMedium,
-                        color = ScrollGuardTheme.colors.warning,
-                        fontSize = 12.sp
-                    )
-                }
-            }
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            ScrollGuardButton(
-                text = "View Live Diagnostics",
-                onClick = onOpenDiagnostics,
-                variant = ScrollGuardButtonVariant.Secondary,
-                modifier = Modifier.fillMaxWidth()
+        // Platform Health Badges
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PlatformHealthBadge(
+                appName = "Instagram",
+                health = healthMap[ShortVideoApp.INSTAGRAM] ?: DetectorHealth.Unknown,
+                modifier = Modifier.weight(1f)
+            )
+            PlatformHealthBadge(
+                appName = "YouTube",
+                health = healthMap[ShortVideoApp.YOUTUBE] ?: DetectorHealth.Unknown,
+                modifier = Modifier.weight(1f)
+            )
+            PlatformHealthBadge(
+                appName = "Facebook",
+                health = healthMap[ShortVideoApp.FACEBOOK] ?: DetectorHealth.Unknown,
+                modifier = Modifier.weight(1f)
             )
         }
+
+        if (hasDegradedDetector) {
+            Spacer(modifier = Modifier.height(12.dp))
+            GlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                accentTint = colors.warningLight,
+                contentPadding = 10.dp
+            ) {
+                Text(
+                    text = "Detection Notice: Layout shifts detected in one or more apps. ScrollGuard fails safe without false over-counting.",
+                    style = ScrollGuardTheme.typography.bodyMedium,
+                    color = colors.warningLight,
+                    fontSize = 12.sp
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        ScrollGuardButton(
+            text = "View Live Diagnostics",
+            onClick = onOpenDiagnostics,
+            variant = ScrollGuardButtonVariant.Secondary,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -151,33 +132,31 @@ private fun PlatformHealthBadge(
     health: DetectorHealth,
     modifier: Modifier = Modifier
 ) {
+    val colors = ScrollGuardTheme.colors
     val (dotColor, statusLabel) = when (health) {
-        DetectorHealth.Healthy -> Color(0xFF22C55E) to "Healthy"
-        DetectorHealth.Unknown -> Color(0xFF94A3B8) to "Unknown"
-        DetectorHealth.Degraded -> Color(0xFFEAB308) to "Degraded"
-        DetectorHealth.Unavailable -> Color(0xFFEF4444) to "Unavailable"
+        DetectorHealth.Healthy -> colors.successLight to "Healthy"
+        DetectorHealth.Unknown -> colors.textMuted to "Unknown"
+        DetectorHealth.Degraded -> colors.warningLight to "Degraded"
+        DetectorHealth.Unavailable -> colors.error to "Unavailable"
     }
 
-    Box(
-        modifier = modifier
-            .clip(CardShape)
-            .background(ScrollGuardTheme.colors.background)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
-        contentAlignment = Alignment.Center
+    GlassSurface(
+        modifier = modifier,
+        accentTint = dotColor,
+        contentPadding = 8.dp
     ) {
         Column(
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = appName,
                 style = ScrollGuardTheme.typography.labelSmall,
-                color = ScrollGuardTheme.colors.textSecondary,
+                color = colors.textSecondary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(6.dp)

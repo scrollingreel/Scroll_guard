@@ -3,6 +3,7 @@ package com.scrollguard.android.overlay
 import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -463,6 +464,21 @@ class AccessibilityOverlayManager @Inject constructor(
                 gravity = Gravity.TOP or Gravity.END
                 x = marginX
                 y = marginY
+
+                // Enable real Android cross-window backdrop blur on API 31+ when supported by the OS
+                // (requires zero extra permissions and zero screenshot capture); gracefully falls back
+                // to Compose translucent frosted gradients + hairline borders on older/OEM devices.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    try {
+                        val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                        if (wm?.isCrossWindowBlurEnabled == true) {
+                            flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                            blurBehindRadius = (18 * density).toInt()
+                        }
+                    } catch (_: Exception) {
+                        // Graceful fallback to translucent frosted glass styling
+                    }
+                }
             }
         }
 

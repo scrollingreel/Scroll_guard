@@ -35,6 +35,8 @@ import com.scrollguard.android.ui.onboarding.OnboardingViewModel
 import com.scrollguard.android.ui.privacy.PrivacyCenterScreen
 import com.scrollguard.android.ui.profile.ProfileScreen
 import com.scrollguard.android.ui.settings.SettingsScreen
+import androidx.compose.ui.graphics.Color
+import com.scrollguard.core.designsystem.component.GlassBackdrop
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 
 /**
@@ -84,23 +86,28 @@ fun ScrollGuardNavHost(
         NavDestinations.PrivacyCenter
     )
 
-    Scaffold(
-        bottomBar = {
-            if (!isFullScreenDestination) {
-                ScrollGuardBottomNavBar(
-                    navController = navController,
-                    currentRoute = currentRoute
-                )
-            }
-        },
-        containerColor = ScrollGuardTheme.colors.background,
-        modifier = modifier.fillMaxSize()
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = resolvedStartDestination,
-            modifier = Modifier.padding(innerPadding)
-        ) {
+    GlassBackdrop(
+        modifier = modifier.fillMaxSize(),
+        topOrbColor = ScrollGuardTheme.colors.primary,
+        bottomOrbColor = ScrollGuardTheme.colors.lavender
+    ) {
+        Scaffold(
+            bottomBar = {
+                if (!isFullScreenDestination) {
+                    ScrollGuardBottomNavBar(
+                        navController = navController,
+                        currentRoute = currentRoute
+                    )
+                }
+            },
+            containerColor = Color.Transparent,
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = resolvedStartDestination,
+                modifier = Modifier.padding(innerPadding)
+            ) {
             composable(NavDestinations.Onboarding) {
                 OnboardingScreen(
                     onNavigateToDisclosure = {
@@ -188,6 +195,7 @@ fun ScrollGuardNavHost(
                     viewModel = accessibilityViewModel
                 )
             }
+        }
         }
     }
 }

@@ -24,7 +24,7 @@ enum class ScrollBuddyMood(
     OKAY(
         emoji = "🙂",
         moodLabel = "Okay",
-        message = "Enjoying your day!",
+        message = "Having a good day!",
         badgeLabel = "Nice & steady"
     ),
     GETTING_TIRED(

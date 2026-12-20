@@ -47,62 +47,50 @@ fun MetricCard(
     val spacing = ScrollGuardTheme.spacing
     val typography = ScrollGuardTheme.typography
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shapes.card)
-            .background(colors.surface)
-            .glassmorphicBorder(shape = shapes.card)
-            .padding(spacing.medium)
+    GlassCard(
+        modifier = modifier,
+        shape = shapes.card,
+        contentPadding = spacing.medium,
+        elevation = 6.dp
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = data.title.uppercase(),
-                    color = colors.textSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.sp
-                )
-
-                if (data.trendText != null) {
-                    val badgeColor = if (data.trendPositive == true) colors.success else colors.textMuted
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(percent = 50))
-                            .background(badgeColor.copy(alpha = 0.15f))
-                            .padding(horizontal = spacing.small, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = data.trendText,
-                            color = badgeColor,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(spacing.small))
-
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = data.value,
-                style = typography.heroStatistic,
-                color = colors.textPrimary
+                text = data.title.uppercase(),
+                color = colors.textSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp
             )
 
-            if (data.caption != null) {
-                Spacer(modifier = Modifier.height(spacing.extraSmall))
-                Text(
-                    text = data.caption,
-                    color = colors.textMuted,
-                    fontSize = 13.sp
+            if (data.trendText != null) {
+                val badgeColor = if (data.trendPositive == true) colors.successLight else colors.lavender
+                GlassStatusBadge(
+                    label = data.trendText,
+                    accentColor = badgeColor,
+                    showDot = false
                 )
             }
+        }
+
+        Spacer(modifier = Modifier.height(spacing.small))
+
+        Text(
+            text = data.value,
+            style = typography.heroStatistic,
+            color = colors.textPrimary
+        )
+
+        if (data.caption != null) {
+            Spacer(modifier = Modifier.height(spacing.extraSmall))
+            Text(
+                text = data.caption,
+                color = colors.textMuted,
+                fontSize = 12.sp
+            )
         }
     }
 }

@@ -46,17 +46,16 @@ fun ScrollGuardDialog(
         onDismissRequest = onDismissRequest,
         modifier = modifier
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shapes.dialog)
-                .background(colors.surface)
-                .glassmorphicBorder(shape = shapes.dialog)
-                .padding(spacing.large)
+        GlassCard(
+            shape = shapes.dialog,
+            contentPadding = spacing.large,
+            elevation = 12.dp
         ) {
             if (icon != null) {
                 Box(
-                    modifier = Modifier.padding(bottom = spacing.medium),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = spacing.medium),
                     contentAlignment = Alignment.Center
                 ) {
                     icon()

@@ -103,16 +103,16 @@ fun ScrollGuardTheme(
 }
 
 /**
- * Utility modifier: Glassmorphic Gradient Border.
+ * Utility modifier: Frosted Glassmorphic Gradient Border.
  *
- * Produces a restrained 1dp gradient outline that gives cards a subtle luminous
- * edge without needing expensive runtime GPU blur shaders.
+ * Renders a delicate 1dp white-to-lavender directional edge highlight across cards,
+ * pills, dialogs, and navigation docks without requiring expensive GPU blur shaders.
  */
 fun Modifier.glassmorphicBorder(
     shape: Shape = CardShape,
     borderWidth: Dp = DimensionTokens.BorderThin,
-    startColor: Color = Color(0x66334155), // Slate-700 at 40%
-    endColor: Color = Color(0x1A334155)    // Slate-700 at 10%
+    startColor: Color = GlassBorderHighlight,
+    endColor: Color = GlassBorderLavender
 ): Modifier = this.border(
     width = borderWidth,
     brush = Brush.linearGradient(listOf(startColor, endColor)),

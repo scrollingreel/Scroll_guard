@@ -157,11 +157,11 @@ fun MoodMessage(
     Box(
         modifier = modifier
             .clip(PillShape)
-            .background(accent.copy(alpha = 0.14f))
-            .border(
-                width = DimensionTokens.BorderThin,
-                color = accent.copy(alpha = 0.35f),
-                shape = PillShape
+            .background(accent.copy(alpha = 0.16f))
+            .glassmorphicBorder(
+                shape = PillShape,
+                startColor = accent.copy(alpha = 0.55f),
+                endColor = accent.copy(alpha = 0.22f)
             )
             .padding(horizontal = 12.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
@@ -256,13 +256,17 @@ fun CuteEmptyState(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        accent.copy(alpha = 0.08f),
+                        accent.copy(alpha = 0.12f),
                         colors.surface
                     )
                 )
             )
-            .glassmorphicBorder(shape = shapes.largeCard)
-            .padding(vertical = 12.dp)
+            .glassmorphicBorder(
+                shape = shapes.largeCard,
+                startColor = accent.copy(alpha = 0.35f),
+                endColor = Color.White.copy(alpha = 0.10f)
+            )
+            .padding(vertical = 14.dp)
     ) {
         EmptyStateView(
             title = title,
@@ -271,13 +275,12 @@ fun CuteEmptyState(
             onActionClicked = onActionClicked,
             icon = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    ScrollBuddy(
+                    ScrollBuddyIllustration(
                         mood = mood,
-                        size = 76.dp,
-                        showAura = true,
-                        animateEntrance = true
+                        size = 96.dp,
+                        buddySize = 54.dp
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     MoodMessage(mood = mood)
                 }
             }

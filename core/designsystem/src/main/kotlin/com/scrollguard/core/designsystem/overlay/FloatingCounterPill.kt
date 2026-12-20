@@ -67,29 +67,41 @@ fun FloatingCounterPill(
         label = "pillBorderColor"
     )
 
-    val pillShape = RoundedCornerShape(percent = 50)
+    val pillShape = RoundedCornerShape(26.dp)
 
     Box(
         modifier = modifier
             .shadow(
-                elevation = 6.dp,
+                elevation = 10.dp,
                 shape = pillShape,
-                ambientColor = Color.Black.copy(alpha = 0.5f),
-                spotColor = Color.Black.copy(alpha = 0.5f)
+                ambientColor = moodAccent.copy(alpha = 0.42f),
+                spotColor = Color.Black.copy(alpha = 0.55f)
             )
-            .widthIn(min = 78.dp, max = DimensionTokens.PillMaxWidth)
-            .heightIn(min = 30.dp, max = DimensionTokens.PillMaxHeight)
+            .widthIn(min = 104.dp, max = DimensionTokens.PillMaxWidth)
+            .heightIn(min = 38.dp, max = DimensionTokens.PillMaxHeight)
             .clip(pillShape)
+            // Deep frosted dark-purple/slate glass scrim preserving high contrast over any video
             .background(PillBackground)
+            // Subtle directional translucent frosted glass sheen + mood accent wash
             .background(
-                Brush.horizontalGradient(
+                Brush.linearGradient(
                     colors = listOf(
-                        moodAccent.copy(alpha = 0.14f),
+                        Color.White.copy(alpha = 0.16f),
+                        moodAccent.copy(alpha = 0.16f),
                         Color.Transparent
                     )
                 )
             )
-            .border(width = DimensionTokens.BorderThin, color = animatedBorderColor, shape = pillShape)
+            .border(
+                width = DimensionTokens.BorderThin,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.52f),
+                        animatedBorderColor
+                    )
+                ),
+                shape = pillShape
+            )
             .padding(horizontal = DimensionTokens.PillHorizontalPadding, vertical = DimensionTokens.PillVerticalPadding)
             .semantics {
                 // Accessibility talkback description preserving exact count phrase + mood
@@ -105,7 +117,7 @@ fun FloatingCounterPill(
         ) {
             ScrollBuddy(
                 mood = state.mood,
-                size = 18.dp,
+                size = 20.dp,
                 showAura = false,
                 reducedMotion = reducedMotion
             )

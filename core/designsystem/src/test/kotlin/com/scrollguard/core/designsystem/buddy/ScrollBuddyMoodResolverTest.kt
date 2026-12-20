@@ -35,7 +35,7 @@ class ScrollBuddyMoodResolverTest {
         assertEquals("Feeling fresh!", ScrollBuddyMood.FRESH.message)
 
         assertEquals("🙂", ScrollBuddyMood.OKAY.emoji)
-        assertEquals("Enjoying your day!", ScrollBuddyMood.OKAY.message)
+        assertEquals("Having a good day!", ScrollBuddyMood.OKAY.message)
 
         assertEquals("😮‍💨", ScrollBuddyMood.GETTING_TIRED.emoji)
         assertEquals("Getting a little tired...", ScrollBuddyMood.GETTING_TIRED.message)

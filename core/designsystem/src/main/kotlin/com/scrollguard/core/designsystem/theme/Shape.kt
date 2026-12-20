@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.dp
  * ScrollGuard Corner & Surface Shapes.
  */
 
-val SmallShape = RoundedCornerShape(8.dp)
-val ButtonShape = RoundedCornerShape(12.dp)
-val CardShape = RoundedCornerShape(16.dp)
-val LargeCardShape = RoundedCornerShape(24.dp)
-val DialogShape = RoundedCornerShape(24.dp)
+val SmallShape = RoundedCornerShape(10.dp)
+val ButtonShape = RoundedCornerShape(16.dp)
+val CardShape = RoundedCornerShape(22.dp)
+val LargeCardShape = RoundedCornerShape(28.dp)
+val DialogShape = RoundedCornerShape(28.dp)
 val PillShape = RoundedCornerShape(percent = 50)
 
 @Immutable

@@ -1,7 +1,6 @@
 package com.scrollguard.android.ui.privacy
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,16 +38,15 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.scrollguard.android.navigation.launchAccessibilitySettings
 import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
-import com.scrollguard.core.designsystem.buddy.ScrollBuddy
-import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.GlassShieldIllustration
+import com.scrollguard.core.designsystem.component.GlassBackdrop
+import com.scrollguard.core.designsystem.component.GlassCard
+import com.scrollguard.core.designsystem.component.GlassStatusBadge
+import com.scrollguard.core.designsystem.component.GlassSurface
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.component.ScrollGuardDialog
-import com.scrollguard.core.designsystem.theme.CardShape
-import com.scrollguard.core.designsystem.theme.DimensionTokens
-import com.scrollguard.core.designsystem.theme.PillShape
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
-import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 import com.scrollguard.core.domain.model.AccessibilityServiceState
 
 /**
@@ -96,11 +94,10 @@ fun PrivacyCenterContent(
     val typography = ScrollGuardTheme.typography
     val scrollState = rememberScrollState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .testTag("PrivacyCenterScreen")
+    GlassBackdrop(
+        modifier = modifier.testTag("PrivacyCenterScreen"),
+        topOrbColor = colors.successLight,
+        bottomOrbColor = colors.lavender
     ) {
         Column(
             modifier = Modifier
@@ -115,17 +112,22 @@ fun PrivacyCenterContent(
                     .padding(bottom = spacing.medium),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = onNavigateBack,
-                    modifier = Modifier.testTag("PrivacyCenterBackButton")
+                GlassSurface(
+                    shape = CircleShape,
+                    modifier = Modifier.size(42.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to Settings",
-                        tint = colors.textPrimary
-                    )
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.testTag("PrivacyCenterBackButton")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Settings",
+                            tint = colors.textPrimary
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(spacing.small))
+                Spacer(modifier = Modifier.width(spacing.medium))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Privacy Center",
@@ -139,10 +141,9 @@ fun PrivacyCenterContent(
                         color = colors.textSecondary
                     )
                 }
-                ScrollBuddy(
-                    mood = ScrollBuddyMood.FRESH,
-                    size = 38.dp,
-                    showAura = true
+                GlassShieldIllustration(
+                    size = 48.dp,
+                    accentColor = colors.successLight
                 )
             }
 
@@ -268,25 +269,11 @@ fun PrivacyCenterContent(
                         color = colors.textPrimary,
                         fontWeight = FontWeight.Medium
                     )
-                    Box(
-                        modifier = Modifier
-                            .clip(PillShape)
-                            .background(if (isConsentGranted) colors.success.copy(alpha = 0.2f) else colors.surfaceVariant)
-                            .border(
-                                width = DimensionTokens.BorderThin,
-                                color = if (isConsentGranted) colors.success else colors.borderSubtle,
-                                shape = PillShape
-                            )
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                            .testTag("ConsentStatusBadge")
-                    ) {
-                        Text(
-                            text = if (isConsentGranted) "Granted" else "Not Granted",
-                            color = if (isConsentGranted) colors.success else colors.textSecondary,
-                            style = typography.labelSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    GlassStatusBadge(
+                        label = if (isConsentGranted) "Granted" else "Not Granted",
+                        accentColor = if (isConsentGranted) colors.successLight else colors.textSecondary,
+                        modifier = Modifier.testTag("ConsentStatusBadge")
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(spacing.small))
@@ -404,34 +391,29 @@ private fun PrivacySectionCard(
     val colors = ScrollGuardTheme.colors
     val spacing = ScrollGuardTheme.spacing
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .background(colors.surface)
-            .glassmorphicBorder(shape = CardShape)
-            .padding(spacing.medium)
+    GlassCard(
+        modifier = modifier,
+        accentTint = accentColor,
+        contentPadding = spacing.medium
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = spacing.small)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(accentColor)
-                )
-                Spacer(modifier = Modifier.width(spacing.small))
-                Text(
-                    text = title,
-                    style = ScrollGuardTheme.typography.titleMedium,
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            content()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(bottom = spacing.small)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(accentColor)
+            )
+            Spacer(modifier = Modifier.width(spacing.small))
+            Text(
+                text = title,
+                style = ScrollGuardTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
         }
+        content()
     }
 }

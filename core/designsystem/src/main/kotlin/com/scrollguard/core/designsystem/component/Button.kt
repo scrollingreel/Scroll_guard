@@ -60,24 +60,40 @@ fun ScrollGuardButton(
     val (backgroundModifier, textColor) = when (variant) {
         ScrollGuardButtonVariant.Primary -> {
             val gradient = if (enabled) {
-                Brush.horizontalGradient(listOf(colors.primary, colors.primaryDark))
+                Brush.horizontalGradient(listOf(colors.primaryLight, colors.primary, colors.primaryDark))
             } else {
-                Brush.horizontalGradient(listOf(colors.textMuted.copy(alpha = 0.4f), colors.textMuted.copy(alpha = 0.3f)))
+                Brush.horizontalGradient(listOf(colors.textMuted.copy(alpha = 0.35f), colors.textMuted.copy(alpha = 0.25f)))
             }
-            Modifier.background(gradient, shape = shapes.button) to Color.White
+            Modifier
+                .background(gradient, shape = shapes.button)
+                .glassmorphicBorder(
+                    shape = shapes.button,
+                    startColor = Color.White.copy(alpha = if (enabled) 0.42f else 0.14f),
+                    endColor = colors.lavender.copy(alpha = if (enabled) 0.20f else 0.08f)
+                ) to Color.White
         }
         ScrollGuardButtonVariant.Secondary -> {
-            val bg = if (enabled) colors.surfaceVariant.copy(alpha = 0.6f) else colors.surfaceVariant.copy(alpha = 0.2f)
+            val bg = if (enabled) colors.surface else colors.surfaceVariant.copy(alpha = 0.25f)
             Modifier
                 .background(bg, shape = shapes.button)
                 .glassmorphicBorder(shape = shapes.button) to if (enabled) colors.textPrimary else colors.textMuted
         }
         ScrollGuardButtonVariant.Danger -> {
-            val bg = if (enabled) colors.error else colors.error.copy(alpha = 0.4f)
-            Modifier.background(bg, shape = shapes.button) to Color.White
+            val gradient = if (enabled) {
+                Brush.horizontalGradient(listOf(colors.softCoral, colors.error))
+            } else {
+                Brush.horizontalGradient(listOf(colors.error.copy(alpha = 0.35f), colors.error.copy(alpha = 0.25f)))
+            }
+            Modifier
+                .background(gradient, shape = shapes.button)
+                .glassmorphicBorder(
+                    shape = shapes.button,
+                    startColor = Color.White.copy(alpha = 0.34f),
+                    endColor = colors.softCoral.copy(alpha = 0.20f)
+                ) to Color.White
         }
         ScrollGuardButtonVariant.Ghost -> {
-            Modifier to if (enabled) colors.primaryLight else colors.textMuted
+            Modifier to if (enabled) colors.lavender else colors.textMuted
         }
     }
 

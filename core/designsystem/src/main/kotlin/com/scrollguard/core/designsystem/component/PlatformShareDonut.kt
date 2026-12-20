@@ -27,7 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.scrollguard.core.designsystem.theme.PillShape
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
+import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 
 /**
  * Immutable data slice for [PlatformShareDonut].
@@ -102,19 +104,32 @@ fun PlatformShareDonut(
                 }
             }
 
-            // Center slot
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "$total",
-                    style = typography.largeStatistic,
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "total videos",
-                    style = typography.labelSmall,
-                    color = colors.textMuted
-                )
+            // Translucent frosted center halo
+            Box(
+                modifier = Modifier
+                    .size(size - strokeWidth * 2.4f)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.04f))
+                    .glassmorphicBorder(
+                        shape = CircleShape,
+                        startColor = Color.White.copy(alpha = 0.14f),
+                        endColor = colors.lavender.copy(alpha = 0.06f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "$total",
+                        style = typography.largeStatistic,
+                        color = colors.textPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "total videos",
+                        style = typography.labelSmall,
+                        color = colors.textMuted
+                    )
+                }
             }
         }
 
@@ -152,7 +167,15 @@ private fun LegendItem(
     val percentage = if (total > 0) ((count.toFloat() / total) * 100).toInt() else 0
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .clip(PillShape)
+            .background(brandColor.copy(alpha = 0.10f))
+            .glassmorphicBorder(
+                shape = PillShape,
+                startColor = brandColor.copy(alpha = 0.35f),
+                endColor = Color.White.copy(alpha = 0.08f)
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(

@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -20,21 +18,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollguard.core.designsystem.buddy.MoodMessage
-import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyIllustration
 import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
-import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
+import com.scrollguard.core.designsystem.component.GlassBackdrop
+import com.scrollguard.core.designsystem.component.GlassCard
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
-import com.scrollguard.core.designsystem.theme.DarkBackground
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
-import com.scrollguard.core.designsystem.theme.glassmorphicBorder
 
 /**
  * DailyLimitBlockingScreen.
@@ -61,19 +57,11 @@ fun DailyLimitBlockingScreen(
 
     val scrollState = rememberScrollState()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(DarkBackground),
-        contentAlignment = Alignment.Center
+    GlassBackdrop(
+        modifier = modifier,
+        topOrbColor = colors.lavender,
+        bottomOrbColor = colors.primary
     ) {
-        // Subtle ambient radial glow behind the resting ScrollBuddy mascot
-        SoftAmbientGlow(
-            color = colors.lavender,
-            size = 340.dp,
-            alpha = 0.16f
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -82,15 +70,14 @@ fun DailyLimitBlockingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Resting ScrollBuddy companion
-            ScrollBuddy(
+            // Resting ScrollBuddy companion illustration
+            ScrollBuddyIllustration(
                 mood = ScrollBuddyMood.RESTING,
-                size = 84.dp,
-                showAura = true,
-                animateEntrance = true
+                size = 168.dp,
+                buddySize = 84.dp
             )
 
-            Spacer(modifier = Modifier.height(spacing.medium))
+            Spacer(modifier = Modifier.height(spacing.small))
 
             MoodMessage(mood = ScrollBuddyMood.RESTING)
 
@@ -119,71 +106,68 @@ fun DailyLimitBlockingScreen(
 
             Spacer(modifier = Modifier.height(spacing.large))
 
-            // Summary Card (Glassmorphic)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shapes.card)
-                    .background(colors.surface)
-                    .glassmorphicBorder(shape = shapes.card)
-                    .padding(spacing.large)
+            // Summary Frosted-Glass Card
+            GlassCard(
+                shape = shapes.largeCard,
+                accentTint = colors.lavender,
+                contentPadding = spacing.large,
+                elevation = 10.dp
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = "WATCHED TODAY",
-                                color = colors.textMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "${state.consumedCount} / ${state.dailyLimit}",
-                                style = typography.largeStatistic,
-                                color = colors.error
-                            )
-                        }
-
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = "RECLAIMED TIME",
-                                color = colors.textMuted,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = state.reclaimedTimeFormatted,
-                                style = typography.largeStatistic,
-                                color = colors.success
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(spacing.medium))
-
-                    // Reset notice banner
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(colors.surfaceContainerHighest.copy(alpha = 0.5f))
-                            .padding(horizontal = spacing.medium, vertical = spacing.small),
-                        contentAlignment = Alignment.Center
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
                         Text(
-                            text = state.resetTimeNotice,
-                            color = colors.textSecondary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
+                            text = "WATCHED TODAY",
+                            color = colors.textMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "${state.consumedCount} / ${state.dailyLimit}",
+                            style = typography.largeStatistic,
+                            color = colors.error
                         )
                     }
+
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "RECLAIMED TIME",
+                            color = colors.textMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = state.reclaimedTimeFormatted,
+                            style = typography.largeStatistic,
+                            color = colors.successLight
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(spacing.medium))
+
+                // Frosted reset notice banner
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .padding(horizontal = spacing.medium, vertical = spacing.small),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.resetTimeNotice,
+                        color = colors.textSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 

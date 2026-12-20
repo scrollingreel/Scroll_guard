@@ -59,14 +59,14 @@ fun AppUsageCard(
     val spacing = ScrollGuardTheme.spacing
     val typography = ScrollGuardTheme.typography
 
-    Box(
+    GlassSurface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shapes.card)
-            .background(colors.surface)
-            .glassmorphicBorder(shape = shapes.card)
-            .clickable(onClick = onClick)
-            .padding(spacing.medium)
+            .clickable(onClick = onClick),
+        shape = shapes.card,
+        accentTint = if (data.isLimitExceeded) colors.softCoral else data.brandColor.copy(alpha = 0.35f),
+        contentPadding = spacing.medium,
+        elevation = 4.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -76,14 +76,22 @@ fun AppUsageCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(spacing.small)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(10.dp)
+                            .size(28.dp)
                             .clip(CircleShape)
-                            .background(data.brandColor)
-                    )
+                            .background(data.brandColor.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(data.brandColor)
+                        )
+                    }
                     Text(
                         text = data.appName,
                         color = colors.textPrimary,
@@ -95,7 +103,7 @@ fun AppUsageCard(
                 Text(
                     text = "${data.watchedCount} / ${data.dailyLimit}",
                     style = typography.largeStatistic,
-                    color = if (data.isLimitExceeded) colors.error else colors.textPrimary
+                    color = if (data.isLimitExceeded) colors.softCoral else colors.textPrimary
                 )
             }
 
@@ -116,8 +124,8 @@ fun AppUsageCard(
                 }
 
                 val statusColor = when {
-                    data.isLimitExceeded -> colors.error
-                    data.progress >= 0.8f -> colors.warning
+                    data.isLimitExceeded -> colors.softCoral
+                    data.progress >= 0.8f -> colors.softYellow
                     else -> colors.textMuted
                 }
 
