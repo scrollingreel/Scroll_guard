@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.scrollguard.android.navigation.launchAccessibilitySettings
 import com.scrollguard.android.ui.disclosure.AccessibilityViewModel
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.component.ScrollGuardDialog
@@ -124,7 +126,7 @@ fun PrivacyCenterContent(
                     )
                 }
                 Spacer(modifier = Modifier.width(spacing.small))
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Privacy Center",
                         style = typography.titleLarge,
@@ -137,6 +139,11 @@ fun PrivacyCenterContent(
                         color = colors.textSecondary
                     )
                 }
+                ScrollBuddy(
+                    mood = ScrollBuddyMood.FRESH,
+                    size = 38.dp,
+                    showAura = true
+                )
             }
 
             // Card 1: 100% Offline Architecture

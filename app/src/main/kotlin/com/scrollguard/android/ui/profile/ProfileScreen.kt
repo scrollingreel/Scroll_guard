@@ -30,6 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.scrollguard.core.designsystem.buddy.MoodMessage
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
 import com.scrollguard.core.designsystem.component.MetricCard
 import com.scrollguard.core.designsystem.component.MetricCardData
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
@@ -110,10 +114,17 @@ fun ProfileScreenContent(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 2. Hero Streak Card
+        // 2. Hero Streak Card with celebrating ScrollBuddy
+        val hasUnlockedMilestone = uiState.milestones.any { it.isUnlocked }
+        val profileBuddyMood = when {
+            uiState.streak.currentStreakDays > 0 || hasUnlockedMilestone -> ScrollBuddyMood.FRESH
+            else -> ScrollBuddyMood.OKAY
+        }
         HeroStreakCard(
             currentStreak = uiState.streak.currentStreakDays,
-            bestStreak = uiState.streak.bestStreakDays
+            bestStreak = uiState.streak.bestStreakDays,
+            buddyMood = profileBuddyMood,
+            unlockedCount = uiState.milestones.count { it.isUnlocked }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -309,8 +320,11 @@ fun ProfileScreenContent(
 private fun HeroStreakCard(
     currentStreak: Int,
     bestStreak: Int,
+    buddyMood: ScrollBuddyMood = ScrollBuddyMood.FRESH,
+    unlockedCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val colors = ScrollGuardTheme.colors
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -320,66 +334,113 @@ private fun HeroStreakCard(
             .glassmorphicBorder(shape = RoundedCornerShape(20.dp))
             .padding(20.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Current Streak
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.Start
+        SoftAmbientGlow(
+            color = colors.successLight,
+            size = 180.dp,
+            alpha = 0.08f,
+            modifier = Modifier.align(Alignment.TopEnd)
+        )
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "Current Streak",
-                    style = ScrollGuardTheme.typography.labelMedium,
-                    color = TextSecondary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "$currentStreak Days",
-                    style = ScrollGuardTheme.typography.largeStatistic,
-                    fontWeight = FontWeight.Bold,
-                    color = EmeraldMint
-                )
-                Text(
-                    text = if (currentStreak > 0) "Limits honored daily" else "Start fresh today",
-                    style = ScrollGuardTheme.typography.labelSmall,
-                    color = TextMuted
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ScrollBuddy(
+                        mood = buddyMood,
+                        size = 46.dp,
+                        showAura = true,
+                        animateEntrance = true
+                    )
+                    Column {
+                        Text(
+                            text = if (unlockedCount > 0) "Celebrating $unlockedCount milestones!" else "Building mindful habits",
+                            style = ScrollGuardTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
+                        Text(
+                            text = if (currentStreak > 0) "ScrollBuddy is energized!" else "Start your streak today",
+                            style = ScrollGuardTheme.typography.labelMedium,
+                            color = TextSecondary
+                        )
+                    }
+                }
+                MoodMessage(
+                    mood = buddyMood,
+                    textOverride = if (currentStreak > 0) "On fire" else "Ready"
                 )
             }
 
-            // Subtle vertical separator
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .height(48.dp)
-                    .background(DarkSurfaceVariant)
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Best Streak
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp),
-                horizontalAlignment = Alignment.Start
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Personal Best",
-                    style = ScrollGuardTheme.typography.labelMedium,
-                    color = TextSecondary
+                // Current Streak
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "Current Streak",
+                        style = ScrollGuardTheme.typography.labelMedium,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "$currentStreak Days",
+                        style = ScrollGuardTheme.typography.largeStatistic,
+                        fontWeight = FontWeight.Bold,
+                        color = EmeraldMint
+                    )
+                    Text(
+                        text = if (currentStreak > 0) "Limits honored daily" else "Start fresh today",
+                        style = ScrollGuardTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                }
+
+                // Subtle vertical separator
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(48.dp)
+                        .background(DarkSurfaceVariant)
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "$bestStreak Days",
-                    style = ScrollGuardTheme.typography.largeStatistic,
-                    fontWeight = FontWeight.Bold,
-                    color = ElectricVioletLight
-                )
-                Text(
-                    text = "Longest discipline record",
-                    style = ScrollGuardTheme.typography.labelSmall,
-                    color = TextMuted
-                )
+
+                // Best Streak
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 16.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "Personal Best",
+                        style = ScrollGuardTheme.typography.labelMedium,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "$bestStreak Days",
+                        style = ScrollGuardTheme.typography.largeStatistic,
+                        fontWeight = FontWeight.Bold,
+                        color = ElectricVioletLight
+                    )
+                    Text(
+                        text = "Longest discipline record",
+                        style = ScrollGuardTheme.typography.labelSmall,
+                        color = TextMuted
+                    )
+                }
             }
         }
     }

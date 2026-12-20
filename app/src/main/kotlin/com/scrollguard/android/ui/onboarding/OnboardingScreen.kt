@@ -43,6 +43,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.scrollguard.core.designsystem.buddy.MoodMessage
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
+import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.theme.BorderSubtle
@@ -276,6 +281,17 @@ private fun OnboardingSlideItem(
     page: OnboardingPage,
     modifier: Modifier = Modifier
 ) {
+    val slideMood = when (page) {
+        OnboardingPage.WELCOME -> ScrollBuddyMood.FRESH
+        OnboardingPage.SUPPORTED_APPS -> ScrollBuddyMood.OKAY
+        OnboardingPage.LIMITS_AND_COUNTER -> ScrollBuddyMood.GETTING_TIRED
+        OnboardingPage.ACCESSIBILITY_DISCLOSURE -> ScrollBuddyMood.FRESH
+    }
+    val slideAccent = ScrollBuddyMoodResolver.accentColor(
+        slideMood,
+        ScrollGuardTheme.colors
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -283,13 +299,41 @@ private fun OnboardingSlideItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Visual Vector Illustration
-        OnboardingCanvasIllustration(
-            iconKey = page.iconKey,
-            modifier = Modifier.size(160.dp)
+        // Visual Vector Illustration with soft ScrollBuddy companion badge
+        Box(contentAlignment = Alignment.Center) {
+            SoftAmbientGlow(
+                color = slideAccent,
+                size = 210.dp,
+                alpha = 0.14f
+            )
+            OnboardingCanvasIllustration(
+                iconKey = page.iconKey,
+                modifier = Modifier.size(160.dp)
+            )
+            ScrollBuddy(
+                mood = slideMood,
+                size = 46.dp,
+                showAura = true,
+                animateEntrance = true,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(4.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        MoodMessage(
+            mood = slideMood,
+            textOverride = when (page) {
+                OnboardingPage.WELCOME -> "Meet ScrollBuddy — your calm companion!"
+                OnboardingPage.SUPPORTED_APPS -> "IG Reels, YT Shorts & FB Reels"
+                OnboardingPage.LIMITS_AND_COUNTER -> "Gets sleepier as your limit nears"
+                OnboardingPage.ACCESSIBILITY_DISCLOSURE -> "100% offline, always your choice"
+            }
         )
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // Title
         Text(

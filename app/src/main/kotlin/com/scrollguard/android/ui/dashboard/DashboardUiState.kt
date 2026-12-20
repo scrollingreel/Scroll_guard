@@ -1,6 +1,8 @@
 package com.scrollguard.android.ui.dashboard
 
 import androidx.compose.runtime.Immutable
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
 import com.scrollguard.core.domain.model.AccessibilityServiceState
 import com.scrollguard.core.domain.model.DailyUsageSummary
 import com.scrollguard.core.domain.model.DetectorHealth
@@ -80,4 +82,11 @@ data class DashboardUiState(
                 todaySummary.instagramCount >= limits.instagramLimit ||
                 todaySummary.youtubeCount >= limits.youtubeLimit ||
                 todaySummary.facebookCount >= limits.facebookLimit
+
+    /**
+     * Deterministic ScrollBuddy mood synchronized with the Dashboard's effective target limit
+     * and hero circular progress ring.
+     */
+    val buddyMood: ScrollBuddyMood
+        get() = ScrollBuddyMoodResolver.resolve(totalWatched, effectiveTargetLimit)
 }

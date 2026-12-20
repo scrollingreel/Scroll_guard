@@ -2,6 +2,9 @@ package com.scrollguard.core.designsystem.overlay
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -12,9 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,56 +24,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
+import com.scrollguard.core.designsystem.buddy.rememberReducedMotionEnabled
 import com.scrollguard.core.designsystem.theme.DimensionTokens
 import com.scrollguard.core.designsystem.theme.PillBackground
 import com.scrollguard.core.designsystem.theme.PillText
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 
 /**
- * Floating Counter Pill Component.
+ * Floating Counter Pill Component featuring the live ScrollBuddy mood companion.
  *
  * Rendered within Android's TYPE_ACCESSIBILITY_OVERLAY window over supported short-video
  * views (Instagram Reels, YouTube Shorts, Facebook Reels).
  *
- * Design Constraints:
- * 1. Compact Footprint: Maximum 96dp width x 34dp height to avoid blocking video content.
- * 2. Visual Stability: Uses OpenType "tnum" tabular numbers to guarantee zero width jitter.
- * 3. Legibility Scrim: 94% opaque dark slate background guarantees high contrast over bright/dark video frames.
- * 4. Read-Only V1: Non-intrusive badge with no modal popup or touch hijacking.
+ * Design & Safety Constraints:
+ * 1. Compact Footprint: Unobtrusive rounded capsule (max 136dp x 38dp).
+ * 2. Visual Stability: Uses OpenType "tnum" tabular numbers to prevent width jitter.
+ * 3. Legibility Scrim: 94% opaque dark slate background guarantees crisp contrast over video.
+ * 4. Read-Only & Touch-Through: Hosted strictly under FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE.
  */
 @Composable
 fun FloatingCounterPill(
     state: CounterPillState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reducedMotion: Boolean = rememberReducedMotionEnabled()
 ) {
     val colors = ScrollGuardTheme.colors
     val typography = ScrollGuardTheme.typography
-
-    val targetBorderColor = when (state.urgency) {
-        PillUrgency.Normal -> colors.pillBorder
-        PillUrgency.Warning -> colors.pillDotWarning
-        PillUrgency.Exceeded -> colors.pillDotExceeded
-    }
+    val moodAccent = ScrollBuddyMoodResolver.accentColor(state.mood, colors)
+    val targetBorderColor = ScrollBuddyMoodResolver.borderColor(state.mood, colors)
 
     val animatedBorderColor by animateColorAsState(
         targetValue = targetBorderColor,
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else ScrollGuardTheme.motion.normalDurationMs),
         label = "pillBorderColor"
-    )
-
-    val targetDotColor = when (state.urgency) {
-        PillUrgency.Normal -> colors.pillDotActive
-        PillUrgency.Warning -> colors.pillDotWarning
-        PillUrgency.Exceeded -> colors.pillDotExceeded
-    }
-
-    val animatedDotColor by animateColorAsState(
-        targetValue = targetDotColor,
-        label = "pillDotColor"
     )
 
     val pillShape = RoundedCornerShape(percent = 50)
@@ -85,45 +77,63 @@ fun FloatingCounterPill(
                 ambientColor = Color.Black.copy(alpha = 0.5f),
                 spotColor = Color.Black.copy(alpha = 0.5f)
             )
-            .widthIn(min = 68.dp, max = DimensionTokens.PillMaxWidth)
-            .heightIn(min = 28.dp, max = DimensionTokens.PillMaxHeight)
+            .widthIn(min = 78.dp, max = DimensionTokens.PillMaxWidth)
+            .heightIn(min = 30.dp, max = DimensionTokens.PillMaxHeight)
             .clip(pillShape)
             .background(PillBackground)
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(
+                        moodAccent.copy(alpha = 0.14f),
+                        Color.Transparent
+                    )
+                )
+            )
             .border(width = DimensionTokens.BorderThin, color = animatedBorderColor, shape = pillShape)
             .padding(horizontal = DimensionTokens.PillHorizontalPadding, vertical = DimensionTokens.PillVerticalPadding)
             .semantics {
-                // Accessibility talkback description for the badge
-                text = AnnotatedString("ScrollGuard: ${state.currentCount} of ${state.dailyLimit} videos watched")
+                // Accessibility talkback description preserving exact count phrase + mood
+                text = AnnotatedString(
+                    "ScrollGuard: ${state.currentCount} of ${state.dailyLimit} videos watched. ScrollBuddy: ${state.mood.moodLabel}"
+                )
             },
         contentAlignment = Alignment.Center
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Micro status indicator dot
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(animatedDotColor)
+            ScrollBuddy(
+                mood = state.mood,
+                size = 18.dp,
+                showAura = false,
+                reducedMotion = reducedMotion
             )
 
-            // Tabular numeric counter text with slide animation on increment
-            AnimatedContent(
-                targetState = state.formattedText,
-                transitionSpec = {
-                    slideInVertically { height -> height / 2 } togetherWith
-                            slideOutVertically { height -> -height / 2 }
-                },
-                label = "counterTextAnimation"
-            ) { targetText ->
+            if (reducedMotion) {
                 Text(
-                    text = targetText,
+                    text = state.formattedText,
                     style = typography.counterPill,
                     color = PillText,
                     maxLines = 1
                 )
+            } else {
+                // Tabular numeric counter text with gentle vertical slide on increment
+                AnimatedContent(
+                    targetState = state.formattedText,
+                    transitionSpec = {
+                        (slideInVertically(tween(180)) { height -> height / 3 } + fadeIn(tween(180))) togetherWith
+                            (slideOutVertically(tween(140)) { height -> -height / 3 } + fadeOut(tween(140)))
+                    },
+                    label = "counterTextAnimation"
+                ) { targetText ->
+                    Text(
+                        text = targetText,
+                        style = typography.counterPill,
+                        color = PillText,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

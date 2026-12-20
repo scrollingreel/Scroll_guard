@@ -44,7 +44,7 @@ class OverlayComponentsUiTest {
         }
 
         composeRule.onNodeWithText("12 / 25").assertIsDisplayed()
-        composeRule.onNodeWithText("ScrollGuard: 12 of 25 videos watched").assertExists()
+        composeRule.onNodeWithText("ScrollGuard: 12 of 25 videos watched", substring = true).assertExists()
     }
 
     @Test

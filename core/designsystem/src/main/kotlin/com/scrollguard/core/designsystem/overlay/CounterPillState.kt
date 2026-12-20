@@ -1,6 +1,8 @@
 package com.scrollguard.core.designsystem.overlay
 
 import androidx.compose.runtime.Immutable
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
 
 /**
  * Urgency states for the floating counter pill.
@@ -22,7 +24,8 @@ data class CounterPillState(
     val currentCount: Int,
     val dailyLimit: Int,
     val appName: String = "",
-    val urgency: PillUrgency = calculateUrgency(currentCount, dailyLimit)
+    val urgency: PillUrgency = calculateUrgency(currentCount, dailyLimit),
+    val mood: ScrollBuddyMood = ScrollBuddyMoodResolver.resolve(currentCount, dailyLimit)
 ) {
     val formattedText: String
         get() = "$currentCount / $dailyLimit"

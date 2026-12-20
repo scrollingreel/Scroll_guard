@@ -2,6 +2,8 @@ package com.scrollguard.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.scrollguard.core.designsystem.buddy.rememberReducedMotionEnabled
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
 
 /**
@@ -84,17 +87,20 @@ fun UsageProgressRing(
     size: Dp = 128.dp,
     strokeWidth: Dp = 10.dp,
     trackColor: Color = ScrollGuardTheme.colors.surfaceContainerHighest,
+    accentColorOverride: Color? = null,
+    reducedMotion: Boolean = rememberReducedMotionEnabled(),
     content: (@Composable () -> Unit)? = null
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = ScrollGuardTheme.motion.progressSpring,
+        animationSpec = if (reducedMotion) snap() else ScrollGuardTheme.motion.progressSpring,
         label = "ringProgress"
     )
 
-    val targetColor = getProgressThresholdColor(progress)
+    val targetColor = accentColorOverride ?: getProgressThresholdColor(progress)
     val animatedColor by animateColorAsState(
         targetValue = targetColor,
+        animationSpec = if (reducedMotion) snap() else tween(ScrollGuardTheme.motion.normalDurationMs),
         label = "ringColor"
     )
 

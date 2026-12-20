@@ -26,6 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.scrollguard.core.designsystem.buddy.MoodMessage
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.theme.DarkBackground
@@ -63,19 +67,11 @@ fun DailyLimitBlockingScreen(
             .background(DarkBackground),
         contentAlignment = Alignment.Center
     ) {
-        // Subtle ambient radial glow behind the emblem
-        Box(
-            modifier = Modifier
-                .size(320.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        listOf(
-                            colors.primary.copy(alpha = 0.12f),
-                            Color.Transparent
-                        )
-                    )
-                )
+        // Subtle ambient radial glow behind the resting ScrollBuddy mascot
+        SoftAmbientGlow(
+            color = colors.lavender,
+            size = 340.dp,
+            alpha = 0.16f
         )
 
         Column(
@@ -86,23 +82,17 @@ fun DailyLimitBlockingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Emblem: Shield aura
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .background(colors.surfaceVariant.copy(alpha = 0.6f))
-                    .glassmorphicBorder(shape = CircleShape)
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(colors.primary)
-                )
-            }
+            // Resting ScrollBuddy companion
+            ScrollBuddy(
+                mood = ScrollBuddyMood.RESTING,
+                size = 84.dp,
+                showAura = true,
+                animateEntrance = true
+            )
+
+            Spacer(modifier = Modifier.height(spacing.medium))
+
+            MoodMessage(mood = ScrollBuddyMood.RESTING)
 
             Spacer(modifier = Modifier.height(spacing.large))
 

@@ -17,19 +17,24 @@ val DarkSurface = Color(0xFF131B2E)
 val DarkSurfaceVariant = Color(0xFF1E293B)
 val DarkSurfaceContainerHighest = Color(0xFF28354D)
 
-// Accents
+// Accents (Pastel-calibrated for calm dark-first digital wellbeing)
 val ElectricViolet = Color(0xFF8B5CF6)
 val ElectricVioletLight = Color(0xFFA78BFA)
 val ElectricVioletDark = Color(0xFF6D28D9)
+val PastelLavender = Color(0xFFC4B5FD)
 
 val EmeraldMint = Color(0xFF10B981)
 val EmeraldMintLight = Color(0xFF34D399)
 
 val WarningAmber = Color(0xFFF59E0B)
 val WarningAmberLight = Color(0xFFFBBF24)
+val SoftButterYellow = Color(0xFFFCD34D)
 
 val CriticalCoral = Color(0xFFEF4444)
 val CriticalCoralLight = Color(0xFFF87171)
+val SoftCoral = Color(0xFFFB7185)
+
+val MutedBlue = Color(0xFF60A5FA)
 
 // Typography & Content
 val TextPrimary = Color(0xFFF8FAFC)
@@ -82,7 +87,11 @@ data class ScrollGuardColors(
     val pillDotWarning: Color,
     val pillDotExceeded: Color,
     val scrim: Color,
-    val isDark: Boolean = true
+    val isDark: Boolean = true,
+    val lavender: Color = PastelLavender,
+    val infoBlue: Color = MutedBlue,
+    val softYellow: Color = SoftButterYellow,
+    val softCoral: Color = SoftCoral
 )
 
 /**

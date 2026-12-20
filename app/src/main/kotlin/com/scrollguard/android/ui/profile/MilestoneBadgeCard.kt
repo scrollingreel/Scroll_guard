@@ -63,8 +63,14 @@ fun MilestoneBadgeCard(
             .fillMaxWidth()
             .testTag("MilestoneBadgeCard_${milestone.id}")
             .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurface)
-            .glassmorphicBorder(shape = RoundedCornerShape(16.dp))
+            .background(
+                if (milestone.isUnlocked) EmeraldMint.copy(alpha = 0.08f) else DarkSurface
+            )
+            .border(
+                width = 1.dp,
+                color = if (milestone.isUnlocked) EmeraldMint.copy(alpha = 0.35f) else BorderSubtle,
+                shape = RoundedCornerShape(16.dp)
+            )
             .padding(16.dp)
     ) {
         Row(

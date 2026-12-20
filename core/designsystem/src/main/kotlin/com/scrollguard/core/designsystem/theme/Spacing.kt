@@ -30,10 +30,11 @@ object DimensionTokens {
     val MinTouchTarget: Dp = 48.dp
 
     /**
-     * Floating counter pill maximum dimensions to prevent content occlusion.
+     * Floating counter pill maximum dimensions to keep ScrollBuddy emoji + tabular counter unclipped
+     * while staying unobtrusive over short-video content.
      */
-    val PillMaxHeight: Dp = 34.dp
-    val PillMaxWidth: Dp = 96.dp
+    val PillMaxHeight: Dp = 38.dp
+    val PillMaxWidth: Dp = 136.dp
     val PillHorizontalPadding: Dp = 12.dp
     val PillVerticalPadding: Dp = 6.dp
 

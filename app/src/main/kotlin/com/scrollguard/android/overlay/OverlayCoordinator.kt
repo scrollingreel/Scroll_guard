@@ -109,10 +109,11 @@ class OverlayCoordinator @Inject constructor(
                         )
                     } else {
                         overlayManager.hideIntervention()
+                        val effectivePillQuota = resolveEffectivePillQuota(quotaState)
                         overlayManager.showPill(
                             app = quotaState.app,
-                            currentCount = quotaState.currentCount,
-                            dailyLimit = quotaState.dailyLimit,
+                            currentCount = effectivePillQuota.first,
+                            dailyLimit = effectivePillQuota.second,
                             isBlocked = false
                         )
                     }
@@ -173,6 +174,26 @@ class OverlayCoordinator @Inject constructor(
     }
 
     companion object {
+        /**
+         * Resolves the `(count, limit)` pair displayed on the floating counter pill so the
+         * visible count and ScrollBuddy mood always reflect the tightest quota driving intervention.
+         */
+        internal fun resolveEffectivePillQuota(quotaState: QuotaState): Pair<Int, Int> {
+            val globalLimit = quotaState.globalLimit
+            if (globalLimit != null && globalLimit > 0) {
+                val appRatio = if (quotaState.dailyLimit > 0) {
+                    quotaState.currentCount.toFloat() / quotaState.dailyLimit.toFloat()
+                } else 0f
+                val globalRatio = quotaState.totalCount.toFloat() / globalLimit.toFloat()
+                val appRemaining = (quotaState.dailyLimit - quotaState.currentCount).coerceAtLeast(0)
+                val globalRemaining = (globalLimit - quotaState.totalCount).coerceAtLeast(0)
+                if (globalRemaining < appRemaining || globalRatio >= appRatio) {
+                    return quotaState.totalCount to globalLimit
+                }
+            }
+            return quotaState.currentCount to quotaState.dailyLimit
+        }
+
         /**
          * Creates a lightweight no-op [OverlayCoordinator] instance for testing environments.
          */

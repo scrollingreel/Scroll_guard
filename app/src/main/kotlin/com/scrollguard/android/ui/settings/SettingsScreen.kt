@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.scrollguard.android.ui.status.ServiceStatusCard
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
 import com.scrollguard.core.designsystem.component.ScrollGuardButtonVariant
 import com.scrollguard.core.designsystem.component.ScrollGuardDialog
@@ -147,17 +149,30 @@ fun SettingsContent(
                 .padding(horizontal = spacing.medium, vertical = spacing.large)
         ) {
             // Header
-            Text(
-                text = "Settings",
-                style = typography.titleLarge,
-                color = colors.textPrimary,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Daily limits, privacy controls, and diagnostics",
-                style = typography.bodyMedium,
-                color = colors.textSecondary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Settings",
+                        style = typography.titleLarge,
+                        color = colors.textPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Daily limits, privacy controls, and diagnostics",
+                        style = typography.bodyMedium,
+                        color = colors.textSecondary
+                    )
+                }
+                ScrollBuddy(
+                    mood = ScrollBuddyMood.OKAY,
+                    size = 40.dp,
+                    showAura = true
+                )
+            }
 
             if (uiState.feedbackMessage != null) {
                 Spacer(modifier = Modifier.height(spacing.medium))

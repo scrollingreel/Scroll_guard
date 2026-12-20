@@ -33,9 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.scrollguard.core.designsystem.buddy.CuteEmptyState
+import com.scrollguard.core.designsystem.buddy.MoodMessage
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMood
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
 import com.scrollguard.core.designsystem.component.BarChartEntry
 import com.scrollguard.core.designsystem.component.DonutSlice
-import com.scrollguard.core.designsystem.component.EmptyStateView
 import com.scrollguard.core.designsystem.component.MetricCard
 import com.scrollguard.core.designsystem.component.MetricCardData
 import com.scrollguard.core.designsystem.component.PlatformShareDonut
@@ -129,16 +133,59 @@ fun AnalyticsContent(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             if (uiState.isEmpty) {
-                // Empty State for New Users
-                EmptyStateView(
+                // Friendly ScrollBuddy Empty State for New Users
+                CuteEmptyState(
                     title = "No usage history yet",
                     description = "Start watching short videos to see your daily consumption patterns, peak times, and platform breakdown here.",
+                    mood = ScrollBuddyMood.FRESH,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = spacing.extraLarge)
+                        .padding(top = spacing.large)
                         .testTag("AnalyticsEmptyState")
                 )
             } else {
+                val effectiveDailyLimit = if (uiState.limits.globalLimitEnabled) {
+                    uiState.limits.globalLimitCount
+                } else {
+                    uiState.limits.instagramLimit + uiState.limits.youtubeLimit + uiState.limits.facebookLimit
+                }
+                val avgMood = if (effectiveDailyLimit > 0) {
+                    ScrollBuddyMoodResolver.resolve(uiState.dailyAverage / effectiveDailyLimit.toFloat())
+                } else {
+                    ScrollBuddyMood.FRESH
+                }
+
+                // ScrollBuddy Summary Reaction Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shapes.card)
+                        .background(colors.surface)
+                        .glassmorphicBorder(shape = shapes.card)
+                        .padding(horizontal = spacing.medium, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ScrollBuddy(mood = avgMood, size = 40.dp, showAura = true)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Period Mood: ${avgMood.moodLabel}",
+                            style = typography.titleMedium,
+                            color = colors.textPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
+                        Text(
+                            text = avgMood.message,
+                            style = typography.labelMedium,
+                            color = colors.textSecondary
+                        )
+                    }
+                    MoodMessage(mood = avgMood, textOverride = avgMood.badgeLabel)
+                }
+
+                Spacer(modifier = Modifier.height(spacing.medium))
+
                 // Summary Metrics Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),

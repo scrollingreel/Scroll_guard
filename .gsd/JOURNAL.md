@@ -6,6 +6,31 @@
 
 ## Sessions
 
+### Session: 2026-12-20 19:38
+
+#### Objective
+Implement **ScrollGuard Creative UI Refresh & ScrollBuddy Mood Companion** across `:core:designsystem` and `:app` while preserving all detector/diagnostic working-tree edits, zero-`INTERNET` privacy guarantees, non-touchable overlay flags, and existing phase completion statuses.
+
+#### Accomplished
+- ✅ Created reusable **ScrollBuddy** mascot system under `core/designsystem/.../buddy/`:
+  - `ScrollBuddyMood.kt` (`FRESH`, `OKAY`, `GETTING_TIRED`, `VERY_TIRED`, `RESTING`)
+  - `ScrollBuddyMoodResolver.kt` (exact thresholds: `0–49%`, `50–69%`, `70–84%`, `85–99%`, `>=100%`, defensive `NaN`/negative/`0`-limit handling)
+  - `ScrollBuddyMotion.kt` (`rememberReducedMotionEnabled()` respecting `ANIMATOR_DURATION_SCALE == 0f`)
+  - `ScrollBuddy.kt` (`ScrollBuddy`, `MoodMessage`, `WellbeingGreeting`, `CuteEmptyState`, `SoftAmbientGlow`)
+  - `ScrollBuddyPreview.kt` + `app/.../ui/preview/ScrollBuddyScreensPreview.kt`
+- ✅ Extended `Color.kt` (`PastelLavender`, `SoftButterYellow`, `SoftCoral`, `MutedBlue`) and `Spacing.kt` (`PillMaxWidth = 136.dp`, `PillMaxHeight = 38.dp`).
+- ✅ Upgraded `CounterPillState`, `FloatingCounterPill` (emoji + tabular `count / limit`, `TYPE_ACCESSIBILITY_OVERLAY | FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE` preserved), `DailyLimitBlockingScreen` (resting `ScrollBuddy`), `UsageProgressRing` (`accentColorOverride` + reduced motion), and `OverlayCoordinator.resolveEffectivePillQuota` (global-cap sync when global cap is the tighter limiting quota).
+- ✅ Refreshed `DashboardScreen` + `DashboardUiState`, `OnboardingScreen`, `AnalyticsScreen`, `ProfileScreen` + `MilestoneBadgeCard`, `SettingsScreen`, and `PrivacyCenterScreen`.
+- ✅ Added `ScrollBuddyMoodResolverTest` (`3/3`), `ScrollBuddyUiTest` (`5/5`), `ScrollBuddyScreenIntegrationTest` (`5/5`), and updated `OverlayComponentsUiTest` (`4/4`).
+- ✅ Verified: **`91` suites / `431` tests (`0` fail, `0` err, `0` skip)**, `assembleDebug` (`13,816,270` bytes), `lintDebug` (`0` errors), `verify-android-env.ps1` (`10/10` passed across `232` Kotlin files).
+
+#### Handoff Notes
+- `adb.exe devices -l` returned empty (`PHONE_DISCONNECTED`), so live device install and emoji transition test remain pending phone reconnection.
+- All uncommitted detector/diagnostic files remain cleanly preserved outside this UI commit.
+- Project phase completion statuses remain unchanged.
+
+---
+
 ### Session: 2026-12-18 20:40
 
 #### Objective

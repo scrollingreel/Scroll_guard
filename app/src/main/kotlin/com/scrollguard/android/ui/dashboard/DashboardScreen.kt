@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +30,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.scrollguard.android.ui.diagnostic.DiagnosticCard
 import com.scrollguard.android.ui.status.ServiceStatusCard
+import com.scrollguard.core.designsystem.buddy.MoodMessage
+import com.scrollguard.core.designsystem.buddy.ScrollBuddy
+import com.scrollguard.core.designsystem.buddy.ScrollBuddyMoodResolver
+import com.scrollguard.core.designsystem.buddy.SoftAmbientGlow
+import com.scrollguard.core.designsystem.buddy.WellbeingGreeting
 import com.scrollguard.core.designsystem.component.AppUsageCard
 import com.scrollguard.core.designsystem.component.AppUsageData
 import com.scrollguard.core.designsystem.component.MetricCard
@@ -92,57 +98,60 @@ fun DashboardContent(
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.medium, vertical = spacing.large)
         ) {
-            // Header Section
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "Dashboard",
-                        style = typography.titleLarge,
-                        color = colors.textPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Today's digital wellbeing overview",
-                        style = typography.bodyMedium,
-                        color = colors.textSecondary
-                    )
-                }
+            val mood = uiState.buddyMood
+            val moodAccent = ScrollBuddyMoodResolver.accentColor(mood, colors)
 
-                if (uiState.streak.currentStreakDays > 0) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(percent = 50))
-                            .background(colors.success.copy(alpha = 0.15f))
-                            .glassmorphicBorder(shape = RoundedCornerShape(percent = 50))
-                            .padding(horizontal = spacing.small, vertical = 4.dp)
-                            .testTag("StreakBadge")
-                    ) {
-                        Text(
-                            text = "${uiState.streak.currentStreakDays}d streak",
-                            color = colors.success,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+            // Header Section with ScrollBuddy Greeting
+            WellbeingGreeting(
+                mood = mood,
+                subtitle = "Today's digital wellbeing overview",
+                trailingBadge = if (uiState.streak.currentStreakDays > 0) {
+                    {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(percent = 50))
+                                .background(colors.success.copy(alpha = 0.15f))
+                                .glassmorphicBorder(shape = RoundedCornerShape(percent = 50))
+                                .padding(horizontal = spacing.small, vertical = 4.dp)
+                                .testTag("StreakBadge")
+                        ) {
+                            Text(
+                                text = "${uiState.streak.currentStreakDays}d streak",
+                                color = colors.successLight,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                }
-            }
+                } else null
+            )
 
             Spacer(modifier = Modifier.height(spacing.medium))
 
-            // Hero Quota Consumption Card
+            // Hero Quota Consumption Card with Soft Radial Mood Glow
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(shapes.card)
-                    .background(colors.surface)
-                    .glassmorphicBorder(shape = shapes.card)
-                    .padding(spacing.medium)
-                    .testTag("HeroQuotaCard")
+                    .clip(shapes.largeCard)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                moodAccent.copy(alpha = 0.10f),
+                                colors.surface
+                            )
+                        )
+                    )
+                    .glassmorphicBorder(shape = shapes.largeCard)
+                    .padding(spacing.large)
+                    .testTag("HeroQuotaCard"),
+                contentAlignment = Alignment.Center
             ) {
+                SoftAmbientGlow(
+                    color = moodAccent,
+                    size = 220.dp,
+                    alpha = 0.12f
+                )
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -159,11 +168,18 @@ fun DashboardContent(
 
                     UsageProgressRing(
                         progress = uiState.overallProgress,
-                        size = 148.dp,
+                        size = 160.dp,
                         strokeWidth = 12.dp,
+                        accentColorOverride = moodAccent,
                         modifier = Modifier.testTag("UsageProgressRing")
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ScrollBuddy(
+                                mood = mood,
+                                size = 34.dp,
+                                showAura = false,
+                                animateEntrance = true
+                            )
                             Text(
                                 text = "${uiState.totalWatched}",
                                 style = typography.heroStatistic,
@@ -180,23 +196,21 @@ fun DashboardContent(
 
                     Spacer(modifier = Modifier.height(spacing.medium))
 
+                    MoodMessage(mood = mood)
+
+                    Spacer(modifier = Modifier.height(spacing.small))
+
                     val statusHeadline = when {
                         uiState.isAnyLimitExceeded -> "Daily limit reached. Take a mindful break."
                         uiState.overallProgress >= 0.8f -> "Approaching daily threshold."
                         else -> "${uiState.remainingAllowance} reels remaining today"
                     }
 
-                    val statusColor = when {
-                        uiState.isAnyLimitExceeded -> colors.error
-                        uiState.overallProgress >= 0.8f -> colors.warning
-                        else -> colors.success
-                    }
-
                     Text(
                         text = statusHeadline,
-                        color = statusColor,
+                        color = colors.textSecondary,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
                     )
                 }
