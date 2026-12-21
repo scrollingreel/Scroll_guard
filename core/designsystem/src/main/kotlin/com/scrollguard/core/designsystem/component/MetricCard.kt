@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollguard.core.designsystem.theme.ScrollGuardTheme
@@ -61,9 +62,14 @@ fun MetricCard(
             Text(
                 text = data.title.uppercase(),
                 color = colors.textSecondary,
-                fontSize = 11.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp
+                letterSpacing = 0.8.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = if (data.trendText != null) 6.dp else 0.dp)
             )
 
             if (data.trendText != null) {
@@ -78,10 +84,18 @@ fun MetricCard(
 
         Spacer(modifier = Modifier.height(spacing.small))
 
+        val valueStyle = if (data.value.length >= 7) {
+            typography.heroStatistic.copy(fontSize = 26.sp, lineHeight = 32.sp)
+        } else {
+            typography.heroStatistic
+        }
         Text(
             text = data.value,
-            style = typography.heroStatistic,
-            color = colors.textPrimary
+            style = valueStyle,
+            color = colors.textPrimary,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
 
         if (data.caption != null) {

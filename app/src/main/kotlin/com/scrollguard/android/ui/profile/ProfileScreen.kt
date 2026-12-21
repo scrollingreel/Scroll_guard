@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -154,7 +156,9 @@ fun ProfileScreenContent(
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MetricCard(
@@ -163,7 +167,9 @@ fun ProfileScreenContent(
                         value = "${uiState.totalAvoidedVideos}",
                         caption = "Interventions respected"
                     ),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
 
                 MetricCard(
@@ -172,14 +178,18 @@ fun ProfileScreenContent(
                         value = uiState.reclaimedTime.formattedTimeSaved,
                         caption = "~35s per avoided video"
                     ),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MetricCard(
@@ -188,7 +198,9 @@ fun ProfileScreenContent(
                         value = "${uiState.totalWatchedVideos}",
                         caption = "Total recorded videos"
                     ),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
 
                 MetricCard(
@@ -197,7 +209,9 @@ fun ProfileScreenContent(
                         value = "${uiState.formattedDailyAverage}/day",
                         caption = "Historical consumption"
                     ),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
             }
 
@@ -396,7 +410,7 @@ private fun HeroStreakCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "$currentStreak Days",
+                    text = if (currentStreak == 1) "1 Day" else "$currentStreak Days",
                     style = ScrollGuardTheme.typography.largeStatistic,
                     fontWeight = FontWeight.Bold,
                     color = EmeraldMint
@@ -430,7 +444,7 @@ private fun HeroStreakCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "$bestStreak Days",
+                    text = if (bestStreak == 1) "1 Day" else "$bestStreak Days",
                     style = ScrollGuardTheme.typography.largeStatistic,
                     fontWeight = FontWeight.Bold,
                     color = ElectricVioletLight

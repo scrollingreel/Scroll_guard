@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -192,7 +194,9 @@ fun AnalyticsContent(
 
                 // Summary Metrics Row
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(spacing.small)
                 ) {
                     MetricCard(
@@ -205,12 +209,13 @@ fun AnalyticsContent(
                         ),
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .testTag("PeriodTotalCard")
                     )
 
                     MetricCard(
                         data = MetricCardData(
-                            title = "Daily Average",
+                            title = "Daily Avg",
                             value = String.format(Locale.getDefault(), "%.1f", uiState.dailyAverage),
                             caption = "Videos per day",
                             trendText = uiState.selectedRange.label,
@@ -218,6 +223,7 @@ fun AnalyticsContent(
                         ),
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .testTag("DailyAverageCard")
                     )
                 }

@@ -3,8 +3,10 @@ package com.scrollguard.android.ui.dashboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -201,7 +203,9 @@ fun DashboardContent(
 
             // Secondary Metrics Row
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(spacing.small)
             ) {
                 MetricCard(
@@ -214,24 +218,28 @@ fun DashboardContent(
                     ),
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .testTag("TimeReclaimedCard")
                 )
 
+                val curDays = uiState.streak.currentStreakDays
+                val bestDays = uiState.streak.bestStreakDays
                 MetricCard(
                     data = MetricCardData(
                         title = "Discipline",
-                        value = "${uiState.streak.currentStreakDays} Days",
-                        caption = "Best: ${uiState.streak.bestStreakDays} Days",
-                        trendText = if (uiState.streak.currentStreakDays > 0) "Active" else null,
+                        value = if (curDays == 1) "1 Day" else "$curDays Days",
+                        caption = "Best: ${if (bestDays == 1) "1 Day" else "$bestDays Days"}",
+                        trendText = if (curDays > 0) "Active" else null,
                         trendPositive = true
                     ),
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .testTag("StreakCard")
                 )
             }
 
-            Spacer(modifier = Modifier.height(96.dp))
+            Spacer(modifier = Modifier.height(spacing.large))
 
             // Platform Quotas Breakdown Header
             GlassSectionHeader(
