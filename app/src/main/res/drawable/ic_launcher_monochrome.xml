@@ -4,18 +4,31 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- ScrollBuddy monochrome outline for Material You themed icons -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M54,28 L77,37 L77,57 C77,70 65,78.5 54,82 C43,78.5 31,70 31,57 L31,37 Z" />
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.0"
+        android:pathData="M54,30.5 A24.5,24.5 0 1,1 53.99,30.5 Z" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.2"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M43,54.5 L51,62.5 L66,46.5" />
+        android:pathData="M42.5,53 Q45.75,48.5 49,53" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M59,53 Q62.25,48.5 65.5,53" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M48.5,61.5 Q54,66.8 59.5,61.5" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M77,26.5 L78.6,30.4 L82.5,32 L78.6,33.6 L77,37.5 L75.4,33.6 L71.5,32 L75.4,30.4 Z" />
 </vector>
