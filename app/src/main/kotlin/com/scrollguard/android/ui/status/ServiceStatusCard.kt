@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollguard.android.navigation.launchAccessibilitySettings
+import com.scrollguard.android.navigation.launchAppBatteryAndInfoSettings
 import com.scrollguard.core.designsystem.component.GlassCard
 import com.scrollguard.core.designsystem.component.GlassStatusBadge
 import com.scrollguard.core.designsystem.component.ScrollGuardButton
@@ -46,7 +47,9 @@ fun ServiceStatusCard(
 ) {
     val context = LocalContext.current
     var showDisableHelp by remember { mutableStateOf(false) }
+    var showKeepActiveHelp by remember { mutableStateOf(false) }
     var settingsLaunchFailed by remember { mutableStateOf(false) }
+    var batteryLaunchFailed by remember { mutableStateOf(false) }
     val colors = ScrollGuardTheme.colors
     val cardAccent = when (serviceState) {
         is AccessibilityServiceState.Connected -> colors.successLight
@@ -87,15 +90,31 @@ fun ServiceStatusCard(
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = if (showKeepActiveHelp) "Hide tips" else "Keep active",
+                        style = ScrollGuardTheme.typography.labelMedium,
+                        color = colors.successLight,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .clickable {
+                                showKeepActiveHelp = !showKeepActiveHelp
+                                if (showKeepActiveHelp) showDisableHelp = false
+                            }
+                            .padding(vertical = 4.dp, horizontal = 8.dp)
+                    )
                     Text(
                         text = if (showDisableHelp) "Hide instructions" else "How to disable",
                         style = ScrollGuardTheme.typography.labelMedium,
                         color = colors.primaryLight,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
-                            .clickable { showDisableHelp = !showDisableHelp }
+                            .clickable {
+                                showDisableHelp = !showDisableHelp
+                                if (showDisableHelp) showKeepActiveHelp = false
+                            }
                             .padding(vertical = 4.dp, horizontal = 8.dp)
                     )
                 }
@@ -125,6 +144,21 @@ fun ServiceStatusCard(
                         color = colors.warningLight
                     )
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = if (showKeepActiveHelp) "Hide tips" else "Keep it from turning off",
+                        style = ScrollGuardTheme.typography.labelMedium,
+                        color = colors.primaryLight,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .clickable { showKeepActiveHelp = !showKeepActiveHelp }
+                            .padding(vertical = 4.dp, horizontal = 8.dp)
+                    )
+                }
             }
 
             is AccessibilityServiceState.ConsentPending -> {
@@ -140,6 +174,49 @@ fun ServiceStatusCard(
                     variant = ScrollGuardButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+        }
+
+        AnimatedVisibility(visible = showKeepActiveHelp) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .clip(ButtonShape)
+                    .background(Color.White.copy(alpha = 0.06f))
+                    .padding(12.dp)
+            ) {
+                Text(
+                    text = "Prevent Auto-Disable (One-Time Setup):",
+                    style = ScrollGuardTheme.typography.labelMedium,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Android does not allow apps to lock Accessibility ON automatically. Update these settings once so your phone stops closing ScrollGuard:\n1. Battery -> Unrestricted (allow background use).\n2. Pause app activity if unused -> OFF.\n3. Autostart / Background running -> ON (Vivo, Xiaomi, Oppo).\n4. Lock ScrollGuard in Recent Apps.",
+                    style = ScrollGuardTheme.typography.labelSmall,
+                    color = colors.textSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                ScrollGuardButton(
+                    text = "Open App Settings",
+                    onClick = {
+                        batteryLaunchFailed = !launchAppBatteryAndInfoSettings(context)
+                    },
+                    variant = ScrollGuardButtonVariant.Secondary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (batteryLaunchFailed) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Unable to open App Settings automatically. Open Android Settings > Apps > ScrollGuard.",
+                        style = ScrollGuardTheme.typography.labelSmall,
+                        color = colors.warningLight
+                    )
+                }
             }
         }
 

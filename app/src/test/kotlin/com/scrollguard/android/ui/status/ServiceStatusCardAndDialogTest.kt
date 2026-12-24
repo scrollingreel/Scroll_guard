@@ -38,6 +38,9 @@ class ServiceStatusCardAndDialogTest {
         }
 
         composeRule.onNodeWithText("Active").assertIsDisplayed()
+        composeRule.onNodeWithText("Keep active").performClick()
+        composeRule.onNodeWithText("Prevent Auto-Disable (One-Time Setup):").assertIsDisplayed()
+        composeRule.onNodeWithText("Open App Settings").assertIsDisplayed()
         composeRule.onNodeWithText("How to disable").performClick()
         composeRule.onNodeWithText("How to Disable ScrollGuard Service:").assertIsDisplayed()
         composeRule.onNodeWithText("Hide instructions").performClick()
@@ -73,6 +76,8 @@ class ServiceStatusCardAndDialogTest {
 
         composeRule.onNodeWithText("Disabled in Settings").assertIsDisplayed()
         composeRule.onNodeWithText("Open Settings to Enable").assertIsDisplayed()
+        composeRule.onNodeWithText("Keep it from turning off").performClick()
+        composeRule.onNodeWithText("Prevent Auto-Disable (One-Time Setup):").assertIsDisplayed()
     }
 
     @Test

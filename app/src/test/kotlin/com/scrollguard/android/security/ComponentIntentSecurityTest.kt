@@ -12,6 +12,7 @@ import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.scrollguard.android.MainActivity
 import com.scrollguard.android.navigation.launchAccessibilitySettings
+import com.scrollguard.android.navigation.launchAppBatteryAndInfoSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -89,5 +90,59 @@ class ComponentIntentSecurityTest {
         val launchedIntent = Shadows.shadowOf(context as android.app.Application).nextStartedActivity
         assertTrue(launchedIntent?.action == Settings.ACTION_ACCESSIBILITY_SETTINGS)
         assertTrue((launchedIntent!!.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+    }
+
+    @Test
+    fun launchAppBatteryAndInfoSettings_launchesAppDetailsAndFallsBackToBatteryList() {
+        assertFalse(launchAppBatteryAndInfoSettings(context))
+
+        val shadowPm = Shadows.shadowOf(context.packageManager)
+        val batteryComponent = ComponentName("com.android.settings", "com.android.settings.Settings\$HighPowerApplicationsActivity")
+        val batteryInfo = ActivityInfo().apply {
+            packageName = batteryComponent.packageName
+            name = batteryComponent.className
+            exported = true
+            applicationInfo = android.content.pm.ApplicationInfo().apply {
+                packageName = batteryComponent.packageName
+            }
+        }
+        shadowPm.addOrUpdateActivity(batteryInfo)
+        shadowPm.addIntentFilterForActivity(
+            batteryComponent,
+            IntentFilter(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+            }
+        )
+
+        // Fallback when App Info activity is unavailable
+        assertTrue(launchAppBatteryAndInfoSettings(context))
+        val fallbackIntent = Shadows.shadowOf(context as android.app.Application).nextStartedActivity
+        assertTrue(fallbackIntent?.action == Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        assertTrue((fallbackIntent!!.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
+
+        // App Info takes priority once registered
+        val detailsComponent = ComponentName("com.android.settings", "com.android.settings.applications.InstalledAppDetails")
+        val detailsInfo = ActivityInfo().apply {
+            packageName = detailsComponent.packageName
+            name = detailsComponent.className
+            exported = true
+            applicationInfo = android.content.pm.ApplicationInfo().apply {
+                packageName = detailsComponent.packageName
+            }
+        }
+        shadowPm.addOrUpdateActivity(detailsInfo)
+        shadowPm.addIntentFilterForActivity(
+            detailsComponent,
+            IntentFilter(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme("package")
+            }
+        )
+
+        assertTrue(launchAppBatteryAndInfoSettings(context))
+        val detailsIntent = Shadows.shadowOf(context as android.app.Application).nextStartedActivity
+        assertTrue(detailsIntent?.action == Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        assertTrue(detailsIntent?.data?.schemeSpecificPart == context.packageName)
+        assertTrue((detailsIntent!!.flags and Intent.FLAG_ACTIVITY_NEW_TASK) != 0)
     }
 }
